@@ -11,6 +11,8 @@ beforeEach(() => {
   defaultServices.courtAppearanceService.setWarrantDate.mockResolvedValue([])
   defaultServices.courtAppearanceService.setCaseReferenceNumber.mockReturnValue([])
   defaultServices.courtAppearanceService.setCourtNameFromSelect.mockReturnValue([])
+  defaultServices.courtAppearanceService.setOverallSentenceLength.mockReturnValue([])
+  defaultServices.courtAppearanceService.setSentencingAppearanceOutcomeUuid.mockReturnValue([])
 })
 
 afterEach(() => {

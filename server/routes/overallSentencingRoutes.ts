@@ -171,7 +171,7 @@ export default class OverallSentencingRoutes extends BaseRoutes {
     }
 
     const isHmctsJourneyWithChargeOutcomesData =
-      courtAppearance.isCommonPlatformJourney && courtAppearance.offences?.some(it => it.outcomeUuid)
+      courtAppearance.isCommonPlatformJourney && courtAppearance.offences?.length
     if (isHmctsJourneyWithChargeOutcomesData) {
       return res.redirect(
         JourneyUrls.sentencingOverallCaseOutcome(

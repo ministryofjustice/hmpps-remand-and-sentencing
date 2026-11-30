@@ -303,7 +303,10 @@ export default class CourtDataIngestionRoutes extends BaseRoutes {
     )
 
     const overallCaseOutcomeForm = {
-      overallCaseOutcome: `${sessionAppearance.appearanceOutcomeUuid}|${sessionAppearance.relatedOffenceOutcomeUuid}`,
+      overallCaseOutcome:
+        sessionAppearance.appearanceOutcomeUuid && sessionAppearance.relatedOffenceOutcomeUuid
+          ? `${sessionAppearance.appearanceOutcomeUuid}|${sessionAppearance.relatedOffenceOutcomeUuid}`
+          : undefined,
     }
     const overallCaseOutcomeErrors = this.courtAppearanceService.setSentencingAppearanceOutcomeUuid(
       session,

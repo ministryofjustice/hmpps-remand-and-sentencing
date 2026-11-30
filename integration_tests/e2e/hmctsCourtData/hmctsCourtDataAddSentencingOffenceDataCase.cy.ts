@@ -3,11 +3,9 @@ import Page from '../../pages/page'
 import CourtCaseTaskListPage from '../../pages/courtCaseTaskListPage'
 import CourtCaseCheckAnswersPage from '../../pages/courtCaseCheckAnswersPage'
 import OffenceCheckOffenceAnswersPage from '../../pages/offenceCheckOffenceAnswersPage'
-import CourtCaseOverallCaseOutcomePage from '../../pages/courtCaseOverallCaseOutcomePage'
 import CourtCaseConfirmationPage from '../../pages/courtCaseConfirmationPage'
 import HmctsCourtDataLandingPage from '../../pages/hmctsCourtDataLandingPage'
 import SentencingWarrantInformationCheckAnswersPage from '../../pages/sentencingWarrantInformationCheckAnswersPage'
-import CourtCaseOverallSentenceLengthPage from '../../pages/courtCaseOverallSentenceLengthPage'
 import OffenceOffenceOutcomePage from '../../pages/offenceOffenceOutcomePage'
 import OffenceEditOffencePage from '../../pages/offenceEditOffencePage'
 import OffenceConvictionDatePage from '../../pages/offenceConvictionDatePage'
@@ -142,23 +140,6 @@ context('New Sentencing Court Case from hmcts data journey', () => {
         },
       ])
     courtCaseTaskListPage.warrantInformationLink().click()
-
-    const courtCaseOverallSentenceLengthPage = Page.verifyOnPage(CourtCaseOverallSentenceLengthPage)
-    courtCaseOverallSentenceLengthPage.radioSelector('true').should('be.checked')
-    courtCaseOverallSentenceLengthPage.yearsInput().should('be.empty')
-    courtCaseOverallSentenceLengthPage.monthsInput().should('have.value', '2')
-    courtCaseOverallSentenceLengthPage.weeksInput().should('be.empty')
-    courtCaseOverallSentenceLengthPage.daysInput().should('be.empty')
-    courtCaseOverallSentenceLengthPage.continueButton().click()
-
-    const courtCaseOverallCaseOutcomePage = Page.verifyOnPageTitle(
-      CourtCaseOverallCaseOutcomePage,
-      'Select the overall case outcome',
-    )
-    courtCaseOverallSentenceLengthPage
-      .radioSelector('62412083-9892-48c9-bf01-7864af4a8b3c|f17328cf-ceaa-43c2-930a-26cf74480e18')
-      .should('be.checked')
-    courtCaseOverallCaseOutcomePage.continueButton().click()
 
     const warrantInformationCheckAnswersPage = Page.verifyOnPage(SentencingWarrantInformationCheckAnswersPage)
     warrantInformationCheckAnswersPage.checkOverallAnswersSummaryList().getSummaryList().should('deep.equal', {

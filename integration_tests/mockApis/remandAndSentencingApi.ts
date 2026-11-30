@@ -6188,6 +6188,57 @@ export default {
     })
   },
 
+  stubHmctsSentencingMinimalCourtData: (): SuperAgentRequest => {
+    return stubFor({
+      request: {
+        method: 'GET',
+        urlPath:
+          '/remand-and-sentencing-api/hmcts-court-data/abf395c2-8e3c-419c-bd9c-71d544e5d811/prisoner/A1234AB/appearance',
+      },
+      response: {
+        status: 200,
+        headers: { 'Content-Type': 'application/json;charset=UTF-8' },
+        jsonBody: {
+          appearanceUuid: '7f026c9c-db6f-40f1-a317-b199dfff0d29',
+          hmctsCourtHearingId: '2f29211a-3938-46ad-8a22-53d1b5819bbf',
+          outcome: null,
+          courtCode: null,
+          courtCaseReference: 'C894623',
+          criminalAppealOfficeReference: null,
+          appearanceDate: '2023-12-15',
+          warrantType: 'SENTENCING',
+          nextCourtAppearance: null,
+          documents: [
+            {
+              documentUUID: 'doc-uuid-1',
+              fileName: 'court-document.pdf',
+              documentType: 'HMCTS_WARRANT',
+              uploadedAt: '2024-06-01T10:00:00Z',
+              uploadedBy: 'user1',
+              courtDataIngested: false,
+            },
+          ],
+          charges: [
+            {
+              chargeUuid: 'afa047e8-cbcd-4f57-ae7f-88cffca94fae',
+              offenceCode: 'PS90037',
+              offenceStartDate: '2022-07-04',
+              offenceEndDate: null,
+              outcome: null,
+              aggravatingFactors: [],
+              sentence: null,
+            },
+          ],
+          overallConvictionDate: '2023-12-15',
+          legacyData: null,
+          periodLengths: [],
+          source: 'DPS',
+          deleteStatus: 'SUPPORTED',
+        },
+      },
+    })
+  },
+
   verifyCreateDocumentForCommonPlatformDocuments: ({ documentId = '' }: { documentId: string }): Promise<number> => {
     return verifyRequest({
       requestUrlPattern: '/remand-and-sentencing-api/uploaded-documents',

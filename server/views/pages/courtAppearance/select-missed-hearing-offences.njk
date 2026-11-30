@@ -1,0 +1,34 @@
+{% extends "../../partials/backLinkLayout.njk" %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
+{% from "components/cancelHearingButton/macro.njk" import cancelToConfirm %}
+{% from "components/missedHearing/hearingOffences/macro.njk" import hearingOffences %}
+
+{% set pageTitle = applicationName + " - Select which hearing includes the relevant offences" %}
+
+{% block content %}
+    {{ super() }}
+    <form method="post" autocomplete="off">
+        <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+        <span class="govuk-caption-l">Add missed hearing</span>
+        <h1 class="govuk-heading-l">Select which hearing includes the relevant offences</h1>
+        <p class="govuk-hint">You will be able to update the outcomes of the selected offences on the next page.</p>
+
+        {% if not previousHearing and not nextHearing %}
+            {{ govukInsetText({
+                text: "No hearing available to select offences from",
+                attributes: { 'data-qa': 'no-hearing' }
+            }) }}
+        {% endif %}
+        {{ hearingOffences(previousHearing, 'previous-hearing', offenceMap, courtMap, selectedChargeUuids) }}
+        {{ hearingOffences(nextHearing, 'next-hearing', offenceMap, courtMap, selectedChargeUuids) }}
+
+        <div class="govuk-button-group">
+            {{ govukButton({
+                text: "Continue",
+                attributes: { 'data-qa': 'continue-button' }
+            }) }}
+            {{ cancelToConfirm(nomsId, addOrEditCourtCase, courtCaseReference, addOrEditCourtAppearance, appearanceReference, currentPageUrl) }}
+        </div>
+    </form>
+{% endblock %}

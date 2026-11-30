@@ -369,6 +369,16 @@ export default class JourneyUrls {
   static courtDataIngestionSelectCase = (nomsId: string, hearingId: string) => {
     return `/person/${nomsId}/review-new-documents/${hearingId}/select-court-case`
   }
+
+  static selectMissedHearingOffences = (
+    nomsId: string,
+    addOrEditCourtCase: string,
+    courtCaseUuid: string,
+    addOrEditCourtAppearance: string,
+    courtAppearanceUuid: string,
+  ) => {
+    return `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseUuid}/${addOrEditCourtAppearance}/${courtAppearanceUuid}/select-missed-hearing-offences`
+  }
 }
 
 export const urlMapByName = {

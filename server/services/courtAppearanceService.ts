@@ -1587,6 +1587,22 @@ export default class CourtAppearanceService {
     }
   }
 
+  setMissedHearingOffences(
+    session: Partial<SessionData>,
+    nomsId: string,
+    appearanceUuid: string,
+    selectedOffences: Offence[],
+  ) {
+    const courtAppearance: CourtAppearance = this.getCourtAppearance(session, nomsId, appearanceUuid)
+    const existingOffences = new Map(courtAppearance.offences.map(offence => [offence.chargeUuid, offence]))
+    courtAppearance.offences = selectedOffences.map((offence, index) => ({
+      ...(existingOffences.get(offence.chargeUuid) ?? offence),
+      createChargeOrder: index,
+    }))
+    const { courtAppearances } = session
+    courtAppearances[nomsId] = courtAppearance
+  }
+
   clearSessionCourtAppearance(session: Partial<SessionData>, nomsId: string) {
     // eslint-disable-next-line no-param-reassign
     delete session.courtAppearances[nomsId]

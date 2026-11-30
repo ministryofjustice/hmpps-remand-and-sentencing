@@ -1,0 +1,35 @@
+{% from "govuk/components/checkboxes/macro.njk" import govukCheckboxes %}
+{% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
+
+{% if hearing %}
+  {% set offenceItems = [] %}
+  {% for charge in hearing.charges %}
+    {% set offenceHintHtml %}Committed on {{ charge.offenceStartDate | formatDate }}{% if charge.offenceEndDate %} to {{ charge.offenceEndDate | formatDate }}{% endif %}{% if charge.value !== null and charge.value !== undefined %}<br>Value - £{{ charge.value }}{% endif %}{% endset %}
+    {% set offenceItems = (offenceItems.push({
+      value: charge.chargeUuid,
+      text: charge.offenceCode + " - " + (offenceMap[charge.offenceCode] or ""),
+      hint: { html: offenceHintHtml },
+      checked: charge.chargeUuid in selectedChargeUuids,
+      attributes: { "data-qa": "offence-checkbox-" + charge.chargeUuid }
+    }), offenceItems) %}
+  {% endfor %}
+  {% if offenceItems.length %}
+    {{ govukCheckboxes({
+      name: "chargeUuids",
+      fieldset: {
+        legend: {
+          text: courtMap[hearing.courtCode] + " on " + (hearing.appearanceDate | formatDate),
+          classes: "govuk-fieldset__legend--s"
+        }
+      },
+      items: offenceItems,
+      attributes: { 'data-qa': hearingKey + '-offences' }
+    }) }}
+  {% else %}
+    <h2 class="govuk-fieldset__legend govuk-fieldset__legend--s">{{ courtMap[hearing.courtCode] }} on {{ hearing.appearanceDate | formatDate }}</h2>
+    {{ govukInsetText({
+      text: "There are no available offences to select",
+      attributes: { 'data-qa': hearingKey + '-no-offences' }
+    }) }}
+  {% endif %}
+{% endif %}

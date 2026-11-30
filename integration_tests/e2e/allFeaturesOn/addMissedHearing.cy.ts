@@ -6,6 +6,8 @@ import CourtCaseSelectReferencePage from '../../pages/courtCaseSelectReferencePa
 import CourtCaseWarrantDatePage from '../../pages/courtCaseWarrantDatePage'
 import CourtCaseSelectCourtNamePage from '../../pages/courtCaseSelectCourtNamePage'
 import CourtCaseCheckAnswersPage from '../../pages/courtCaseCheckAnswersPage'
+import SelectMissedHearingOffencesPage from '../../pages/selectMissedHearingOffencesPage'
+import OffenceReviewOffencesPage from '../../pages/offenceReviewOffencesPage'
 
 context('Add missed hearing', () => {
   const courtCaseUuid = '83517113-5c14-4628-9133-1e3cb12e31fa'
@@ -21,7 +23,7 @@ context('Add missed hearing', () => {
         chargeUuid: '11111111-1111-4111-8111-111111111111',
         offenceCode: 'PS90037',
         offenceStartDate: '2025-07-21',
-        outcome: { outcomeUuid: '1', outcomeName: 'Remanded in custody' },
+        outcome: { outcomeUuid: '1', outcomeName: 'Remanded in custody', dispositionCode: 'INTERIM' },
       },
     ],
     source: 'DPS',
@@ -31,6 +33,7 @@ context('Add missed hearing', () => {
   }
 
   beforeEach(() => {
+    cy.task('reset')
     cy.task('happyPathStubs')
     cy.task('stubGetOffencesByCodes', {})
     cy.task('stubGetCourtsByIds')
@@ -121,6 +124,16 @@ context('Add missed hearing', () => {
 
     const completedTaskListPage = Page.verifyOnPageTitle(CourtCaseTaskListPage, 'Add a hearing to a court case')
     completedTaskListPage.nextCourtAppearanceLink().should('not.exist')
+
+    completedTaskListPage.reviewOffencesLink().click()
+    const selectOffencesPage = Page.verifyOnPage(SelectMissedHearingOffencesPage)
+    selectOffencesPage.noHearing().should('not.exist')
+    cy.contains('legend', 'Southampton Magistrate Court on 21/07/2025')
+    cy.contains('.govuk-checkboxes__hint', 'Committed on 21/07/2025')
+    selectOffencesPage.offenceCheckbox(appearance.charges[0].chargeUuid).check()
+    selectOffencesPage.continueButton().click()
+
+    Page.verifyOnPage(OffenceReviewOffencesPage).updateOutcomeLink(appearance.charges[0].chargeUuid).should('exist')
   })
 
   it('should complete hearing information starting from the overall case outcome set as Lie on file', () => {
@@ -195,5 +208,89 @@ context('Add missed hearing', () => {
     warrantDatePage.continueButton().click()
 
     Page.verifyOnPageTitle(CourtCaseSelectCourtNamePage, 'Was the hearing at Accrington Youth Court?')
+  })
+
+  it('should show offences from both the previous and next hearing on the select offences page', () => {
+    const previousCharge = {
+      ...appearance.charges[0],
+      chargeUuid: '22222222-2222-4222-8222-222222222222',
+      offenceStartDate: '2023-01-10',
+    }
+    const previousAppearance = {
+      ...appearance,
+      appearanceUuid: '4fa85f64-5717-4562-b3fc-2c963f66afa7',
+      appearanceDate: '2023-01-10',
+      charges: [previousCharge],
+    }
+    cy.task('stubGetCourtCaseDetails', { courtCaseUuid, appearances: [appearance, previousAppearance] })
+    cy.visit(`/person/A1234AB/edit-court-case/${courtCaseUuid}/details`)
+    Page.verifyOnPageTitle(CourtCaseDetailsPage, 'Hearings for 1234567 at').addMissedHearingButton().click()
+    Page.verifyOnPageTitle(CourtCaseTaskListPage, 'Add a hearing to a court case').hearingInformationLink().click()
+
+    const outcomePage = Page.verifyOnPageTitle(CourtCaseOverallCaseOutcomePage, 'Select the overall case outcome')
+    outcomePage.radioLabelContains('Remanded in custody').click()
+    outcomePage.continueButton().click()
+
+    const referencePage = Page.verifyOnPageTitle(CourtCaseSelectReferencePage, 'C894623')
+    referencePage.radioLabelSelector('true').click()
+    referencePage.continueButton().click()
+
+    const warrantDatePage = Page.verifyOnPageTitle(CourtCaseWarrantDatePage, 'warrant')
+    warrantDatePage.dayDateInput('warrantDate').type('13')
+    warrantDatePage.monthDateInput('warrantDate').type('5')
+    warrantDatePage.yearDateInput('warrantDate').type('2023')
+    warrantDatePage.continueButton().click()
+
+    const courtPage = Page.verifyOnPageTitle(CourtCaseSelectCourtNamePage, 'Was the hearing at Accrington Youth Court?')
+    courtPage.radioLabelSelector('true').click()
+    courtPage.continueButton().click()
+
+    Page.verifyOnPage(CourtCaseCheckAnswersPage).continueButton().click()
+    Page.verifyOnPageTitle(CourtCaseTaskListPage, 'Add a hearing to a court case').reviewOffencesLink().click()
+
+    const selectOffencesPage = Page.verifyOnPage(SelectMissedHearingOffencesPage)
+    selectOffencesPage.noHearing().should('not.exist')
+    cy.contains('legend', 'Southampton Magistrate Court on 10/01/2023')
+    cy.contains('legend', 'Southampton Magistrate Court on 21/07/2025')
+    selectOffencesPage.offenceCheckbox(previousCharge.chargeUuid).check()
+    selectOffencesPage.offenceCheckbox(appearance.charges[0].chargeUuid).check()
+    selectOffencesPage.continueButton().click()
+
+    const reviewPage = Page.verifyOnPage(OffenceReviewOffencesPage)
+    reviewPage.updateOutcomeLink(previousCharge.chargeUuid).should('exist')
+    reviewPage.updateOutcomeLink(appearance.charges[0].chargeUuid).should('exist')
+  })
+
+  it('should show no hearing available when there are no hearings to select', () => {
+    cy.task('stubGetCourtCaseDetails', { courtCaseUuid, appearances: [] })
+    cy.task('stubGetCourtCaseValidationDates', { courtCaseUuid, latestRemandAppearanceDate: null })
+    cy.visit(`/person/A1234AB/edit-court-case/${courtCaseUuid}/details`)
+    Page.verifyOnPageTitle(CourtCaseDetailsPage, 'Hearings').addMissedHearingButton().click()
+    Page.verifyOnPageTitle(CourtCaseTaskListPage, 'Add a hearing to a court case').hearingInformationLink().click()
+
+    const outcomePage = Page.verifyOnPageTitle(CourtCaseOverallCaseOutcomePage, 'Select the overall case outcome')
+    outcomePage.radioLabelContains('Remanded in custody').click()
+    outcomePage.continueButton().click()
+
+    const referencePage = Page.verifyOnPageTitle(CourtCaseSelectReferencePage, 'C894623')
+    referencePage.radioLabelSelector('true').click()
+    referencePage.continueButton().click()
+
+    const warrantDatePage = Page.verifyOnPageTitle(CourtCaseWarrantDatePage, 'warrant')
+    warrantDatePage.dayDateInput('warrantDate').type('13')
+    warrantDatePage.monthDateInput('warrantDate').type('5')
+    warrantDatePage.yearDateInput('warrantDate').type('2023')
+    warrantDatePage.continueButton().click()
+
+    const courtPage = Page.verifyOnPageTitle(CourtCaseSelectCourtNamePage, 'Was the hearing at Accrington Youth Court?')
+    courtPage.radioLabelSelector('true').click()
+    courtPage.continueButton().click()
+
+    Page.verifyOnPage(CourtCaseCheckAnswersPage).continueButton().click()
+    Page.verifyOnPageTitle(CourtCaseTaskListPage, 'Add a hearing to a court case').reviewOffencesLink().click()
+
+    const selectOffencesPage = Page.verifyOnPage(SelectMissedHearingOffencesPage)
+    selectOffencesPage.noHearing().should('contain.text', 'No hearing available to select offences from')
+    cy.get('.govuk-checkboxes__input').should('not.exist')
   })
 })

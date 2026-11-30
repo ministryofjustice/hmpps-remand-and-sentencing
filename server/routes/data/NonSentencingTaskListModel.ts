@@ -71,7 +71,15 @@ export default class NonSentencingTaskListModel extends TaskListModel {
   getOffenceSentenceHref(courtAppearance: CourtAppearance): string {
     let href
     if (this.allAppearanceInformationFilledOut(courtAppearance)) {
-      if (courtAppearance.offences.length === 0) {
+      if (courtAppearance.isMissedHearing && courtAppearance.offences.length === 0) {
+        href = JourneyUrls.selectMissedHearingOffences(
+          this.nomsId,
+          this.addOrEditCourtCase,
+          this.courtCaseReference,
+          this.addOrEditCourtAppearance,
+          this.appearanceReference,
+        )
+      } else if (courtAppearance.offences.length === 0) {
         href = JourneyUrls.addAnotherOffence(
           this.nomsId,
           this.addOrEditCourtCase,

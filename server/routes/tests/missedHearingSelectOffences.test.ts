@@ -2,43 +2,15 @@ import type { Express } from 'express'
 import * as cheerio from 'cheerio'
 import request from 'supertest'
 import config from '../../config'
-import type { Charge, CourtAppearance, CourtCase } from '../../@types/remandAndSentencingApi'
+import type { CourtCase } from '../../@types/remandAndSentencingApi'
 import { appWithAllRoutes, defaultServices } from '../testutils/appSetup'
 
 let app: Express
 
-const charge = (chargeUuid: string, dispositionCode: string | null = 'INTERIM'): Charge =>
-  ({
-    chargeUuid,
-    offenceCode: 'CJ88001',
-    offenceStartDate: '2025-01-01',
-    outcome: dispositionCode ? { dispositionCode } : null,
-  }) as Charge
-
-const appearance = (appearanceUuid: string, appearanceDate: string, charges: Charge[]): CourtAppearance =>
-  ({ appearanceUuid, appearanceDate, courtCode: 'ACCRYC', charges }) as CourtAppearance
-
-const getSelectPage = async (appearances: CourtAppearance[]) => {
-  defaultServices.remandAndSentencingService.getCourtCaseDetails.mockResolvedValue({ appearances } as CourtCase)
-  const res = await request(app)
-    .get('/person/A1234AB/edit-court-case/0/add-court-appearance/0/select-missed-hearing-offences')
-    .expect('Content-Type', /html/)
-  return cheerio.load(res.text)
-}
-
-const checkboxUuids = ($: cheerio.CheerioAPI): string[] =>
-  $('input[type="checkbox"]')
-    .map((_, el) => $(el).attr('value'))
-    .get()
-
-const legends = ($: cheerio.CheerioAPI): string[] =>
-  $('legend, h2.govuk-fieldset__legend')
-    .map((_, el) => $(el).text().trim())
-    .get()
+const selectOffencesUrl = '/person/A1234AB/edit-court-case/0/add-court-appearance/0/select-missed-hearing-offences'
 
 beforeEach(() => {
   app = appWithAllRoutes({})
-
   config.featureToggles.missedHearing = true
   defaultServices.courtAppearanceService.getSessionCourtAppearance.mockReturnValue({
     appearanceUuid: '0',
@@ -54,84 +26,248 @@ afterEach(() => {
   jest.resetAllMocks()
 })
 
-describe('GET select missed hearing offences', () => {
-  it('should pick the hearings directly before and after the date', async () => {
-    const $ = await getSelectPage([
-      appearance('after-2', '2025-09-01', [charge('c3')]),
-      appearance('before-1', '2025-01-01', [charge('c1')]),
-      appearance('before-2', '2025-06-01', [charge('c2')]),
-      appearance('after-1', '2025-07-01', [charge('c4')]),
-    ])
+describe('GET Select missed hearing offences', () => {
+  it('should show the hearings directly before and after the missed hearing date', () => {
+    defaultServices.remandAndSentencingService.getCourtCaseDetails.mockResolvedValue({
+      appearances: [
+        {
+          appearanceUuid: 'after-2',
+          appearanceDate: '2025-09-01',
+          courtCode: 'ACCRYC',
+          charges: [{ chargeUuid: 'charge-3', offenceCode: 'CJ88001', outcome: { dispositionCode: 'INTERIM' } }],
+        },
+        {
+          appearanceUuid: 'before-1',
+          appearanceDate: '2025-01-01',
+          courtCode: 'ACCRYC',
+          charges: [{ chargeUuid: 'charge-1', offenceCode: 'CJ88001', outcome: { dispositionCode: 'INTERIM' } }],
+        },
+        {
+          appearanceUuid: 'before-2',
+          appearanceDate: '2025-06-01',
+          courtCode: 'ACCRYC',
+          charges: [{ chargeUuid: 'charge-2', offenceCode: 'CJ88001', outcome: { dispositionCode: 'INTERIM' } }],
+        },
+        {
+          appearanceUuid: 'after-1',
+          appearanceDate: '2025-07-01',
+          courtCode: 'ACCRYC',
+          charges: [{ chargeUuid: 'charge-4', offenceCode: 'CJ88001', outcome: { dispositionCode: 'INTERIM' } }],
+        },
+      ],
+    } as CourtCase)
 
-    expect(legends($)).toStrictEqual(['Accrington Youth Court on 01/06/2025', 'Accrington Youth Court on 01/07/2025'])
-    expect(checkboxUuids($)).toStrictEqual(['c2', 'c4'])
+    return request(app)
+      .get(selectOffencesUrl)
+      .expect('Content-Type', /html/)
+      .expect(res => {
+        const $ = cheerio.load(res.text)
+        expect($('fieldset:has([data-qa=previous-hearing-offences]) legend').text()).toContain(
+          'Accrington Youth Court on 01/06/2025',
+        )
+        expect($('[data-qa=previous-hearing-offences] input').length).toBe(1)
+        expect($('[data-qa=offence-checkbox-charge-2]').length).toBe(1)
+        expect($('fieldset:has([data-qa=next-hearing-offences]) legend').text()).toContain(
+          'Accrington Youth Court on 01/07/2025',
+        )
+        expect($('[data-qa=next-hearing-offences] input').length).toBe(1)
+        expect($('[data-qa=offence-checkbox-charge-4]').length).toBe(1)
+        expect($('[data-qa=no-hearing]').length).toBe(0)
+      })
   })
 
-  it('should treat a hearing on the same day as the one before', async () => {
-    const $ = await getSelectPage([
-      appearance('same-day', '2025-06-15', [charge('c1')]),
-      appearance('after', '2025-07-01', [charge('c2')]),
-    ])
+  it('should treat a hearing on the missed hearing date as the previous hearing', () => {
+    defaultServices.remandAndSentencingService.getCourtCaseDetails.mockResolvedValue({
+      appearances: [
+        {
+          appearanceUuid: 'same-day',
+          appearanceDate: '2025-06-15',
+          courtCode: 'ACCRYC',
+          charges: [{ chargeUuid: 'charge-1', offenceCode: 'CJ88001', outcome: { dispositionCode: 'INTERIM' } }],
+        },
+        {
+          appearanceUuid: 'after',
+          appearanceDate: '2025-07-01',
+          courtCode: 'ACCRYC',
+          charges: [{ chargeUuid: 'charge-2', offenceCode: 'CJ88001', outcome: { dispositionCode: 'INTERIM' } }],
+        },
+      ],
+    } as CourtCase)
 
-    expect(legends($)).toStrictEqual(['Accrington Youth Court on 15/06/2025', 'Accrington Youth Court on 01/07/2025'])
-    expect(checkboxUuids($)).toStrictEqual(['c1', 'c2'])
+    return request(app)
+      .get(selectOffencesUrl)
+      .expect('Content-Type', /html/)
+      .expect(res => {
+        const $ = cheerio.load(res.text)
+        expect($('fieldset:has([data-qa=previous-hearing-offences]) legend').text()).toContain(
+          'Accrington Youth Court on 15/06/2025',
+        )
+        expect($('[data-qa=offence-checkbox-charge-1]').length).toBe(1)
+        expect($('fieldset:has([data-qa=next-hearing-offences]) legend').text()).toContain(
+          'Accrington Youth Court on 01/07/2025',
+        )
+        expect($('[data-qa=offence-checkbox-charge-2]').length).toBe(1)
+      })
   })
 
-  it('should only show the hearing that exists when there is none before or after', async () => {
-    const onlyAfter = await getSelectPage([appearance('after', '2025-07-01', [charge('c1')])])
-    expect(legends(onlyAfter)).toStrictEqual(['Accrington Youth Court on 01/07/2025'])
-    expect(onlyAfter('[data-qa="no-hearing"]')).toHaveLength(0)
+  it('should only show the next hearing when there is no hearing before the missed hearing date', () => {
+    defaultServices.remandAndSentencingService.getCourtCaseDetails.mockResolvedValue({
+      appearances: [
+        {
+          appearanceUuid: 'after',
+          appearanceDate: '2025-07-01',
+          courtCode: 'ACCRYC',
+          charges: [{ chargeUuid: 'charge-1', offenceCode: 'CJ88001', outcome: { dispositionCode: 'INTERIM' } }],
+        },
+      ],
+    } as CourtCase)
 
-    const onlyBefore = await getSelectPage([appearance('before', '2025-05-01', [charge('c1')])])
-    expect(legends(onlyBefore)).toStrictEqual(['Accrington Youth Court on 01/05/2025'])
-    expect(onlyBefore('[data-qa="no-hearing"]')).toHaveLength(0)
+    return request(app)
+      .get(selectOffencesUrl)
+      .expect('Content-Type', /html/)
+      .expect(res => {
+        const $ = cheerio.load(res.text)
+        expect($('[data-qa=previous-hearing-offences]').length).toBe(0)
+        expect($('fieldset:has([data-qa=next-hearing-offences]) legend').text()).toContain(
+          'Accrington Youth Court on 01/07/2025',
+        )
+        expect($('[data-qa=offence-checkbox-charge-1]').length).toBe(1)
+        expect($('[data-qa=no-hearing]').length).toBe(0)
+      })
   })
 
-  it('should show a single message when there is no hearing before or after', async () => {
-    const $ = await getSelectPage([])
+  it('should only show the previous hearing when there is no hearing after the missed hearing date', () => {
+    defaultServices.remandAndSentencingService.getCourtCaseDetails.mockResolvedValue({
+      appearances: [
+        {
+          appearanceUuid: 'before',
+          appearanceDate: '2025-05-01',
+          courtCode: 'ACCRYC',
+          charges: [{ chargeUuid: 'charge-1', offenceCode: 'CJ88001', outcome: { dispositionCode: 'INTERIM' } }],
+        },
+      ],
+    } as CourtCase)
 
-    expect($('[data-qa="no-hearing"]').text()).toContain('No hearing available to select offences from')
-    expect(checkboxUuids($)).toStrictEqual([])
+    return request(app)
+      .get(selectOffencesUrl)
+      .expect('Content-Type', /html/)
+      .expect(res => {
+        const $ = cheerio.load(res.text)
+        expect($('fieldset:has([data-qa=previous-hearing-offences]) legend').text()).toContain(
+          'Accrington Youth Court on 01/05/2025',
+        )
+        expect($('[data-qa=offence-checkbox-charge-1]').length).toBe(1)
+        expect($('[data-qa=next-hearing-offences]').length).toBe(0)
+        expect($('[data-qa=no-hearing]').length).toBe(0)
+      })
   })
 
-  it('should only include interim charges, using the legacy disposition code as a fallback', async () => {
-    const legacyInterim = { ...charge('legacy', null), legacyData: { outcomeDispositionCode: 'I' } } as Charge
-    const $ = await getSelectPage([
-      appearance('before', '2025-05-01', [
-        charge('interim'),
-        charge('final', 'FINAL'),
-        charge('no-outcome', null),
-        legacyInterim,
-      ]),
-    ])
+  it('should show a single message when there is no hearing before or after', () => {
+    defaultServices.remandAndSentencingService.getCourtCaseDetails.mockResolvedValue({
+      appearances: [],
+    } as CourtCase)
 
-    expect(checkboxUuids($)).toStrictEqual(['interim', 'legacy'])
+    return request(app)
+      .get(selectOffencesUrl)
+      .expect('Content-Type', /html/)
+      .expect(res => {
+        const $ = cheerio.load(res.text)
+        expect($('[data-qa=no-hearing]').text()).toContain('No hearing available to select offences from')
+        expect($('input[type=checkbox]').length).toBe(0)
+      })
   })
 
-  it('should list a charge on both hearings only on the earlier hearing', async () => {
-    const $ = await getSelectPage([
-      appearance('before', '2025-05-01', [charge('shared'), charge('only-before')]),
-      appearance('after', '2025-07-01', [charge('shared'), charge('only-after')]),
-    ])
+  it('should only show interim offences, using the legacy disposition code when there is no outcome', () => {
+    defaultServices.remandAndSentencingService.getCourtCaseDetails.mockResolvedValue({
+      appearances: [
+        {
+          appearanceUuid: 'before',
+          appearanceDate: '2025-05-01',
+          courtCode: 'ACCRYC',
+          charges: [
+            { chargeUuid: 'interim-charge', offenceCode: 'CJ88001', outcome: { dispositionCode: 'INTERIM' } },
+            { chargeUuid: 'final-charge', offenceCode: 'CJ88001', outcome: { dispositionCode: 'FINAL' } },
+            { chargeUuid: 'no-outcome-charge', offenceCode: 'CJ88001', outcome: null },
+            {
+              chargeUuid: 'legacy-interim-charge',
+              offenceCode: 'CJ88001',
+              outcome: null,
+              legacyData: { outcomeDispositionCode: 'I' },
+            },
+          ],
+        },
+      ],
+    } as CourtCase)
 
-    expect(checkboxUuids($)).toStrictEqual(['shared', 'only-before', 'only-after'])
-    expect(
-      $('[data-qa="previous-hearing-offences"] input')
-        .map((_, el) => $(el).attr('value'))
-        .get(),
-    ).toStrictEqual(['shared', 'only-before'])
-    expect(
-      $('[data-qa="next-hearing-offences"] input')
-        .map((_, el) => $(el).attr('value'))
-        .get(),
-    ).toStrictEqual(['only-after'])
+    return request(app)
+      .get(selectOffencesUrl)
+      .expect('Content-Type', /html/)
+      .expect(res => {
+        const $ = cheerio.load(res.text)
+        expect($('[data-qa=offence-checkbox-interim-charge]').length).toBe(1)
+        expect($('[data-qa=offence-checkbox-legacy-interim-charge]').length).toBe(1)
+        expect($('[data-qa=offence-checkbox-final-charge]').length).toBe(0)
+        expect($('[data-qa=offence-checkbox-no-outcome-charge]').length).toBe(0)
+      })
   })
 
-  it('should keep a hearing that has no available offences', async () => {
-    const $ = await getSelectPage([appearance('before', '2025-05-01', [charge('c', 'FINAL')])])
+  it('should only list an offence on the previous hearing when it is on both hearings', () => {
+    defaultServices.remandAndSentencingService.getCourtCaseDetails.mockResolvedValue({
+      appearances: [
+        {
+          appearanceUuid: 'before',
+          appearanceDate: '2025-05-01',
+          courtCode: 'ACCRYC',
+          charges: [
+            { chargeUuid: 'shared-charge', offenceCode: 'CJ88001', outcome: { dispositionCode: 'INTERIM' } },
+            { chargeUuid: 'only-before-charge', offenceCode: 'CJ88001', outcome: { dispositionCode: 'INTERIM' } },
+          ],
+        },
+        {
+          appearanceUuid: 'after',
+          appearanceDate: '2025-07-01',
+          courtCode: 'ACCRYC',
+          charges: [
+            { chargeUuid: 'shared-charge', offenceCode: 'CJ88001', outcome: { dispositionCode: 'INTERIM' } },
+            { chargeUuid: 'only-after-charge', offenceCode: 'CJ88001', outcome: { dispositionCode: 'INTERIM' } },
+          ],
+        },
+      ],
+    } as CourtCase)
 
-    expect(legends($)).toStrictEqual(['Accrington Youth Court on 01/05/2025'])
-    expect($('[data-qa="previous-hearing-no-offences"]').text()).toContain('There are no available offences to select')
-    expect(checkboxUuids($)).toStrictEqual([])
+    return request(app)
+      .get(selectOffencesUrl)
+      .expect('Content-Type', /html/)
+      .expect(res => {
+        const $ = cheerio.load(res.text)
+        expect($('[data-qa=previous-hearing-offences] [data-qa=offence-checkbox-shared-charge]').length).toBe(1)
+        expect($('[data-qa=previous-hearing-offences] [data-qa=offence-checkbox-only-before-charge]').length).toBe(1)
+        expect($('[data-qa=next-hearing-offences] [data-qa=offence-checkbox-shared-charge]').length).toBe(0)
+        expect($('[data-qa=next-hearing-offences] [data-qa=offence-checkbox-only-after-charge]').length).toBe(1)
+      })
+  })
+
+  it('should show a message when a hearing has no available offences', () => {
+    defaultServices.remandAndSentencingService.getCourtCaseDetails.mockResolvedValue({
+      appearances: [
+        {
+          appearanceUuid: 'before',
+          appearanceDate: '2025-05-01',
+          courtCode: 'ACCRYC',
+          charges: [{ chargeUuid: 'final-charge', offenceCode: 'CJ88001', outcome: { dispositionCode: 'FINAL' } }],
+        },
+      ],
+    } as CourtCase)
+
+    return request(app)
+      .get(selectOffencesUrl)
+      .expect('Content-Type', /html/)
+      .expect(res => {
+        const $ = cheerio.load(res.text)
+        expect($('[data-qa=previous-hearing-no-offences]').text()).toContain(
+          'There are no available offences to select',
+        )
+        expect($('input[type=checkbox]').length).toBe(0)
+      })
   })
 })

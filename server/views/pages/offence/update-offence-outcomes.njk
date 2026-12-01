@@ -51,7 +51,7 @@
     <span data-qa="offencesNeedUpdating">
         {% for offence in unchangedOffences %}
             {% set offenceId = 'offences.' + offence.index %}
-            {% set updateOutcomePage = 'more-than-one-offence-to-be-updated' if applyOutcomeToMultipleOffences else 'update-offence-outcome' %}
+            {% set updateOutcomePage = 'outcome-to-multiple-offences' if applyOutcomeToMultipleOffences else 'update-offence-outcome' %}
             {{
                 offenceCard(offence | offenceToOffenceCard(offenceId, offenceMap, {}, consecutiveToSentenceMap, sentenceTypeMap, courtMap, errors, {
                     actions: {

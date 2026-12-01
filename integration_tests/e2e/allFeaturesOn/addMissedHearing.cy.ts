@@ -8,6 +8,7 @@ import CourtCaseSelectCourtNamePage from '../../pages/courtCaseSelectCourtNamePa
 import CourtCaseCheckAnswersPage from '../../pages/courtCaseCheckAnswersPage'
 import SelectMissedHearingOffencesPage from '../../pages/selectMissedHearingOffencesPage'
 import OffenceReviewOffencesPage from '../../pages/offenceReviewOffencesPage'
+import OffenceUpdateOutcomePage from '../../pages/offenceUpdateOutcomePage'
 
 context('Add missed hearing', () => {
   const courtCaseUuid = '83517113-5c14-4628-9133-1e3cb12e31fa'
@@ -42,6 +43,15 @@ context('Add missed hearing', () => {
     cy.task('stubGetCourtCaseDetails', { courtCaseUuid, appearances: [appearance] })
     cy.task('stubGetLatestCourtAppearance', { courtCaseUuid })
     cy.task('stubGetAllAppearanceOutcomes')
+    cy.task('stubGetOffenceByCode', {})
+    cy.task('stubGetAllChargeOutcomes', [
+      { outcomeUuid: '1', outcomeName: 'Remanded in custody', outcomeType: 'REMAND' },
+      { outcomeUuid: '66032e17-977a-40f9-b634-1bc2b45e874d', outcomeName: 'Lie on file', outcomeType: 'NON_CUSTODIAL' },
+    ])
+    cy.task('stubGetChargeOutcomesByIds', [
+      { outcomeUuid: '1', outcomeName: 'Remanded in custody', outcomeType: 'REMAND' },
+      { outcomeUuid: '66032e17-977a-40f9-b634-1bc2b45e874d', outcomeName: 'Lie on file', outcomeType: 'NON_CUSTODIAL' },
+    ])
     cy.task('stubGetLatestOffenceDate', { courtCaseUuid })
     cy.task('stubGetCourtCaseValidationDates', { courtCaseUuid, latestRemandAppearanceDate: appearance.appearanceDate })
     cy.signIn()
@@ -133,7 +143,33 @@ context('Add missed hearing', () => {
     selectOffencesPage.offenceCheckbox(appearance.charges[0].chargeUuid).check()
     selectOffencesPage.continueButton().click()
 
-    Page.verifyOnPage(OffenceReviewOffencesPage).updateOutcomeLink(appearance.charges[0].chargeUuid).should('exist')
+    let reviewOffencesPage = Page.verifyOnPage(OffenceReviewOffencesPage)
+    cy.contains('legend', 'Have you finished adding offences?')
+    cy.contains('label', "Yes, I've finished adding offences")
+    cy.contains('label', "No, I'll come back to it later")
+    reviewOffencesPage.radioLabelSelector('true').click()
+    reviewOffencesPage.continueButton().click()
+    reviewOffencesPage = Page.verifyOnPage(OffenceReviewOffencesPage)
+    reviewOffencesPage.errorSummary().trimTextContent().should('equal', 'There is a problem Update the offence outcome')
+
+    reviewOffencesPage.updateOutcomeLink(appearance.charges[0].chargeUuid).click()
+    const updateOutcomePage = Page.verifyOnPage(OffenceUpdateOutcomePage)
+    updateOutcomePage.radioLabelContains('Lie on file').click()
+    updateOutcomePage.continueButton().click()
+
+    reviewOffencesPage = Page.verifyOnPage(OffenceReviewOffencesPage)
+    reviewOffencesPage.addMultipleCountsLink(appearance.charges[0].chargeUuid).should('exist')
+    reviewOffencesPage.radioLabelSelector('true').click()
+    reviewOffencesPage.continueButton().click()
+
+    Page.verifyOnPageTitle(CourtCaseTaskListPage, 'Add a hearing to a court case')
+      .taskList()
+      .getTaskList()
+      .should('deep.equal', [
+        { name: 'Add hearing information', status: 'Completed' },
+        { name: 'Review offences', status: 'Completed' },
+        { name: 'Upload court documents', status: 'Optional' },
+      ])
   })
 
   it('should complete hearing information starting from the overall case outcome set as Lie on file', () => {

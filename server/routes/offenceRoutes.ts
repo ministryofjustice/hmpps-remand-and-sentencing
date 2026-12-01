@@ -3283,7 +3283,12 @@ export default class OffenceRoutes extends BaseRoutes {
     const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
     const reviewOffenceForm = trimForm<ReviewOffencesForm>(req.body)
 
-    let errors = this.offenceService.validateReviewOffencesForm(reviewOffenceForm)
+    const { isMissedHearing } = this.courtAppearanceService.getSessionCourtAppearance(
+      req.session,
+      nomsId,
+      appearanceReference,
+    )
+    let errors = this.offenceService.validateReviewOffencesForm(reviewOffenceForm, isMissedHearing)
     if (reviewOffenceForm.changeOffence === 'true') {
       errors = this.courtAppearanceService.validateAllOffences(req.session, nomsId, appearanceReference)
     }

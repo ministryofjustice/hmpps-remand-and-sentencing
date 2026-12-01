@@ -67,6 +67,11 @@ context('Review Offences Page bulk outcome update', () => {
     const offenceBulkOffenceToBeUpdatedPage = Page.verifyOnPage(OffenceBulkOffenceToBeUpdatedPage)
     offenceBulkOffenceToBeUpdatedPage.continueButton().click()
 
+    cy.location('pathname').should(
+      'eq',
+      '/person/A1234AB/edit-court-case/3fa85f64-5717-4562-b3fc-2c963f66afa6/add-court-appearance/2/offences/71bb9f7e-971c-4c34-9a33-43478baee74f/more-than-one-offence-to-be-updated',
+    )
+    cy.location('search').should('eq', '?backTo=reviewOffences')
     Page.verifyOnPage(OffenceBulkOffenceToBeUpdatedPage)
     offenceBulkOffenceToBeUpdatedPage
       .errorSummary()

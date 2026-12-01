@@ -403,9 +403,7 @@ export default class OffenceRoutes extends BaseRoutes {
 
     if (errors.length > 0) {
       req.flash('errors', errors)
-      return res.redirect(
-        `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/offences/${chargeUuid}/more-than-one-offence-to-be-updated?backTo=${backTo}`,
-      )
+      return res.redirect(req.originalUrl)
     }
 
     if (moreThanOneOffenceForm.moreThanOneOffence === 'true') {
@@ -3426,6 +3424,7 @@ export default class OffenceRoutes extends BaseRoutes {
       errors: req.flash('errors') || [],
       isAddOffences: this.isAddJourney(addOrEditCourtCase, addOrEditCourtAppearance),
       overallSentenceLength,
+      applyOutcomeToMultipleOffences: config.featureToggles.applyOutcomeToMultipleOffences,
     })
   }
 

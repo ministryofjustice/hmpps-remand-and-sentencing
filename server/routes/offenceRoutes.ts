@@ -3421,6 +3421,7 @@ export default class OffenceRoutes extends BaseRoutes {
       errors: req.flash('errors') || [],
       isAddOffences: this.isAddJourney(addOrEditCourtCase, addOrEditCourtAppearance),
       overallSentenceLength,
+      applyOutcomeToMultipleOffences: config.featureToggles.applyOutcomeToMultipleOffences,
     })
   }
 

@@ -7,6 +7,7 @@
 
 {% set pageTitle = applicationName + " - Review offences" %}
 {% set hideOffences = true %}
+{% set finishedMessageTextFragment = "adding" if courtAppearance.isMissedHearing else "reviewing" %}
 {% block pageContent %}
             <h1 class="govuk-heading-l">Review offences</h1>
 
@@ -93,7 +94,7 @@
                         name: "changeOffence",
                         fieldset: {
                             legend: {
-                            text: "Have you finished reviewing offences?",
+                            text: "Have you finished " + finishedMessageTextFragment + " offences?",
                             isPageHeading: false,
                             classes: "govuk-fieldset__legend--m"
                             }
@@ -102,7 +103,7 @@
                         items: [
                             {
                                 value: "true",
-                                text: "Yes, I've finished reviewing offences"
+                                text: "Yes, I've finished " + finishedMessageTextFragment + " offences"
                             },
                             {
                                 value: "false",

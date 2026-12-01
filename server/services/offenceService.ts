@@ -1049,14 +1049,14 @@ export default class OffenceService {
     return errors
   }
 
-  validateReviewOffencesForm(reviewOffenceForm: ReviewOffencesForm) {
+  validateReviewOffencesForm(reviewOffenceForm: ReviewOffencesForm, isMissedHearing: boolean = false) {
     return validate(
       reviewOffenceForm,
       {
         changeOffence: 'required',
       },
       {
-        'required.changeOffence': 'Select whether you have finished reviewing offences.',
+        'required.changeOffence': `Select whether you have finished ${isMissedHearing ? 'adding' : 'reviewing'} offences.`,
       },
     )
   }

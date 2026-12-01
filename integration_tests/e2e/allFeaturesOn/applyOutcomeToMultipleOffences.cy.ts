@@ -39,11 +39,11 @@ context('Apply outcome to multiple offences feature flag', () => {
     Page.verifyOnPage(OffenceBulkOffenceToBeUpdatedPage)
   })
 
-  it('redirects to the existing question URL when the form is submitted without a selection', () => {
+  it('stays on the flag-on question URL when the form is submitted without a selection', () => {
     cy.location('pathname').should('eq', `${appearanceUrl}/offences/${chargeUuid}/outcome-to-multiple-offences`)
     Page.verifyOnPage(OffenceBulkOffenceToBeUpdatedPage).continueButton().click()
 
-    cy.location('pathname').should('eq', `${appearanceUrl}/offences/${chargeUuid}/more-than-one-offence-to-be-updated`)
+    cy.location('pathname').should('eq', `${appearanceUrl}/offences/${chargeUuid}/outcome-to-multiple-offences`)
     cy.location('search').should('eq', '?backTo=updateOffenceOutcomes')
     Page.verifyOnPage(OffenceBulkOffenceToBeUpdatedPage)
       .errorSummary()

@@ -594,14 +594,14 @@ export default function routes(services: Services): Router {
     offenceRoutes.submitMoreThanOneOffenceToBeUpdated,
   )
 
-  router.get(
-    '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/offences/:chargeUuid/which-offences-outcome-applies-to',
-    offenceRoutes.getWhichOffencesOutcomeAppliesTo,
+ router.get(
+    '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/offences/:chargeUuid/outcome-to-multiple-offences',
+    offenceRoutes.getMoreThanOneOffenceToBeUpdated,
   )
 
   router.post(
-    '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/offences/:chargeUuid/which-offences-outcome-applies-to',
-    offenceRoutes.submitWhichOffencesOutcomeAppliesTo,
+    '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/offences/:chargeUuid/outcome-to-multiple-offences',
+    offenceRoutes.submitMoreThanOneOffenceToBeUpdated,
   )
 
   router.get(

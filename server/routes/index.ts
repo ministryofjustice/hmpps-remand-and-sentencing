@@ -585,6 +585,11 @@ export default function routes(services: Services): Router {
   )
 
   router.get(
+    '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/offences/:chargeUuid/load-update-sentence',
+    offenceRoutes.loadUpdateOffenceSentence,
+  )
+
+  router.get(
     '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/offences/:chargeUuid/more-than-one-offence-to-be-updated',
     offenceRoutes.getMoreThanOneOffenceToBeUpdated,
   )

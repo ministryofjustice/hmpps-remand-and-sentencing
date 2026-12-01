@@ -99,7 +99,7 @@ export default abstract class BaseRoutes {
       .forEach(offence => {
         this.courtAppearanceService.addOffence(session, nomsId, offence.chargeUuid, offence, appearanceReference)
       })
-    this.offenceService.clearAllOffences(session, nomsId, appearanceReference)
+    this.offenceService.clearAllOffences(session, nomsId, courtCaseReference)
   }
 
   protected saveSessionOffenceInAppearance(

@@ -605,6 +605,16 @@ export default function routes(services: Services): Router {
   )
 
   router.get(
+    '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/offences/:chargeUuid/which-offences-outcome-applies-to',
+    offenceRoutes.getWhichOffencesOutcomeAppliesTo,
+  )
+
+  router.post(
+    '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/offences/:chargeUuid/which-offences-outcome-applies-to',
+    offenceRoutes.submitWhichOffencesOutcomeAppliesTo,
+  )
+
+  router.get(
     '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/offences/:chargeUuid/update-offence-outcome',
     offenceRoutes.getUpdateOffenceOutcome,
   )

@@ -189,7 +189,8 @@ export default {
     checkAutomaticSentenceFix: get('FEATURES_CHECK_AUTOMATIC_SENTENCE_FIX', false, requiredInProduction) === 'true',
     replacedWithAnotherAppeals: get('FEATURES_REPLACED_WITH_ANOTHER_APPEALS', false, requiredInProduction) === 'true',
     multipleOffenceInstances: get('FEATURES_MULTIPLE_OFFENCE_INSTANCES', false, requiredInProduction) === 'true',
-    applyOutcomeToMultipleOffences: get('FEATURES_APPLY_OUTCOME_TO_MULTIPLE_OFFENCES', false, requiredInProduction) === 'true',
+    applyOutcomeToMultipleOffences:
+      get('FEATURES_APPLY_OUTCOME_TO_MULTIPLE_OFFENCES', false, requiredInProduction) === 'true',
     chargeValue: get('FEATURES_CHARGE_VALUE', false, requiredInProduction) === 'true',
     missedHearing: get('FEATURES_MISSED_HEARING', false, requiredInProduction) === 'true',
   },

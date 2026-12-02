@@ -1467,6 +1467,7 @@ export default class CourtAppearanceService {
       courtAppearance,
       {
         'offences.*.outcomeUuid': 'required_with:offences',
+        'offences.*.offenceStartDate': 'required_with:offences',
         'offences.*.sentence.sentenceServeType': 'required_with:offences.*.sentence',
         'offences.*.sentence.sentenceTypeId': 'required_with:offences.*.sentence',
         'offences.*.sentence.convictionDate': 'required_with:offences.*.sentence',
@@ -1474,6 +1475,7 @@ export default class CourtAppearanceService {
       },
       {
         'required_with.offences.*.outcomeUuid': 'Update the offence outcome',
+        'required_with.offences.*.offenceStartDate': 'Update the offence dates',
         'required_with.offences.*.sentence.sentenceServeType': 'Select consecutive or concurrent',
         'required_with.offences.*.sentence.sentenceTypeId': 'Select a sentence type',
         'required_with.offences.*.sentence.convictionDate': 'Enter a conviction date',

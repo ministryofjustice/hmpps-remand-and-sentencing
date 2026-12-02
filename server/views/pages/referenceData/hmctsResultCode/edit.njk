@@ -27,6 +27,19 @@
     })%}
 {% endfor %}
 
+{% set classificationItems = [{
+    value: "",
+    text: "Select a sentence type classification",
+    selected: not updateHmctsResultCode.sentenceTypeClassification
+}] %}
+{% for classification in classifications %}
+    {% set classificationItems = classificationItems.concat({
+        value: classification,
+        text: classification,
+        selected: classification === updateHmctsResultCode.sentenceTypeClassification
+    })%}
+{% endfor %}
+
 {% block content %}
 {% if errors | length %}
     <div class="govuk-grid-row govuk-!-margin-top-4">
@@ -80,6 +93,16 @@
                     },
                     items: relatedChargeOutcomeItems,
                     errorMessage: errors | findError('outcomeUuid')
+                }) }}
+
+                {{ govukSelect({
+                    id: "sentenceTypeClassification",
+                    name: "sentenceTypeClassification",
+                    label: {
+                        text: "Sentence Type Classification"
+                    },
+                    items: classificationItems,
+                    errorMessage: errors | findError('sentenceTypeClassification')
                 }) }}
 
                 {{ govukSelect({

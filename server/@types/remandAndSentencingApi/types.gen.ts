@@ -317,6 +317,19 @@ export type CreateHmctsResultCode = {
   resultCode: string
   outcomeUuid: string
   status: 'ACTIVE' | 'INACTIVE' | 'LEGACY'
+  sentenceTypeClassification?:
+    | 'STANDARD'
+    | 'EXTENDED'
+    | 'SOPC'
+    | 'INDETERMINATE'
+    | 'BOTUS'
+    | 'CIVIL'
+    | 'DTO'
+    | 'FINE'
+    | 'LEGACY'
+    | 'NON_CUSTODIAL'
+    | 'LEGACY_RECALL'
+    | 'UNKNOWN'
 }
 
 export type ChargeOutcome = {
@@ -335,6 +348,19 @@ export type HmctsResultCode = {
   resultCode: string
   outcome: ChargeOutcome
   status: 'ACTIVE' | 'INACTIVE' | 'LEGACY'
+  sentenceTypeClassification?:
+    | 'STANDARD'
+    | 'EXTENDED'
+    | 'SOPC'
+    | 'INDETERMINATE'
+    | 'BOTUS'
+    | 'CIVIL'
+    | 'DTO'
+    | 'FINE'
+    | 'LEGACY'
+    | 'NON_CUSTODIAL'
+    | 'LEGACY_RECALL'
+    | 'UNKNOWN'
 }
 
 export type AggravatingFactor = {

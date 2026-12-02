@@ -17,8 +17,13 @@ context('Edit HMCTS result code page', () => {
     editHmctsResultCodePage = Page.verifyOnPage(EditHmctsResultCode)
   })
 
+  it('preselects the existing sentence type classification', () => {
+    editHmctsResultCodePage.sentenceTypeClassificationInput().should('have.value', 'STANDARD')
+  })
+
   it('displays errors from API correctly', () => {
     cy.task('stubBadRequestUpdateHmctsResultCode')
+    editHmctsResultCodePage.sentenceTypeClassificationInput().select('SOPC')
     editHmctsResultCodePage.resultNameInput().type('Remanded in custody')
     editHmctsResultCodePage.resultCodeInput().type('7863')
     editHmctsResultCodePage.outcomeUuidInput().type('bff8834a-bb17-4e2b-8336-32505be88c3a')

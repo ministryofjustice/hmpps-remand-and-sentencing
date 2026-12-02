@@ -8,6 +8,23 @@ import trimForm from '../../utils/trim'
 export default class HmctsResultCodeAdminRoutesHandler {
   constructor(private readonly refDataService: RefDataService) {}
 
+  private static readonly STATUSES: CreateHmctsResultCode['status'][] = ['ACTIVE', 'INACTIVE']
+
+  private static readonly SENTENCE_TYPE_CLASSIFICATIONS: CreateHmctsResultCode['sentenceTypeClassification'][] = [
+    'STANDARD',
+    'EXTENDED',
+    'SOPC',
+    'INDETERMINATE',
+    'BOTUS',
+    'CIVIL',
+    'DTO',
+    'FINE',
+    'LEGACY',
+    'NON_CUSTODIAL',
+    'LEGACY_RECALL',
+    'UNKNOWN',
+  ]
+
   index = async (req: Request, res: Response) => {
     const hmctsResultCodes = await this.refDataService.getAllUncachedHmctsResultCodes(req.user.username)
     return res.render('pages/referenceData/hmctsResultCode/index', {
@@ -19,12 +36,12 @@ export default class HmctsResultCodeAdminRoutesHandler {
 
   add = async (req: Request, res: Response) => {
     const chargeOutcomes = await this.getRelatedChargeOutcomes(req)
-    const statuses: CreateHmctsResultCode['status'][] = ['ACTIVE', 'INACTIVE']
     const createHmctsResultCode = (req.flash('createHmctsResultCode')[0] || {}) as CreateHmctsResultCode
 
     return res.render('pages/referenceData/hmctsResultCode/add', {
       chargeOutcomes,
-      statuses,
+      statuses: HmctsResultCodeAdminRoutesHandler.STATUSES,
+      classifications: HmctsResultCodeAdminRoutesHandler.SENTENCE_TYPE_CLASSIFICATIONS,
       createHmctsResultCode,
       errors: req.flash('errors') || [],
       backLink: ReferenceDataJourneyUrls.viewHmctsResultCodes(),
@@ -32,7 +49,7 @@ export default class HmctsResultCodeAdminRoutesHandler {
   }
 
   submitAdd = async (req: Request, res: Response) => {
-    const createHmctsResultCode = trimForm<CreateHmctsResultCode>(req.body)
+    const createHmctsResultCode = this.parseFormBody(req)
 
     try {
       await this.refDataService.createHmctsResultCode(createHmctsResultCode, req.user.username)
@@ -77,14 +94,15 @@ export default class HmctsResultCodeAdminRoutesHandler {
 
   edit = async (req: Request, res: Response) => {
     const chargeOutcomes = await this.getRelatedChargeOutcomes(req)
-    const statuses: CreateHmctsResultCode['status'][] = ['ACTIVE', 'INACTIVE']
     const existingHmctsResultCode = await this.getExistingHmctsResultCodeById(req)
     const updateHmctsResultCode = (req.flash('updateHmctsResultCode')[0] || {
       ...existingHmctsResultCode,
     }) as CreateHmctsResultCode
+
     return res.render('pages/referenceData/hmctsResultCode/edit', {
       chargeOutcomes,
-      statuses,
+      statuses: HmctsResultCodeAdminRoutesHandler.STATUSES,
+      classifications: HmctsResultCodeAdminRoutesHandler.SENTENCE_TYPE_CLASSIFICATIONS,
       updateHmctsResultCode,
       errors: req.flash('errors') || [],
       backLink: ReferenceDataJourneyUrls.viewHmctsResultCodes(),
@@ -93,7 +111,8 @@ export default class HmctsResultCodeAdminRoutesHandler {
 
   submitEdit = async (req: Request, res: Response) => {
     const { resultUuid } = req.params as { resultUuid: string }
-    const updateHmctsResultCode = trimForm<CreateHmctsResultCode>(req.body)
+    const updateHmctsResultCode = this.parseFormBody(req)
+
     try {
       await this.refDataService.updateHmctsResultCode(resultUuid, updateHmctsResultCode, req.user.username)
       await this.refDataService.clearHmctsResultCodeCache()
@@ -133,6 +152,16 @@ export default class HmctsResultCodeAdminRoutesHandler {
       }
       throw e
     }
+  }
+
+  private parseFormBody(req: Request): CreateHmctsResultCode {
+    const formBodyHmctsResultCode = trimForm<CreateHmctsResultCode>(req.body)
+
+    if (!formBodyHmctsResultCode.sentenceTypeClassification) {
+      formBodyHmctsResultCode.sentenceTypeClassification = null
+    }
+
+    return formBodyHmctsResultCode
   }
 
   private async getRelatedChargeOutcomes(req: Request) {

@@ -63,6 +63,11 @@ import BreachJourneyUrls from './data/BreachJourneyUrls'
 import config from '../config'
 import { SuccessNotificationEnum } from './data/SuccessNotificationTypes'
 
+const multipleOutcomeQuestionPage = (backTo: string): string =>
+  backTo === 'updateOffenceOutcomes' && config.featureToggles.applyOutcomeToMultipleOffences
+    ? 'outcome-to-multiple-offences'
+    : 'more-than-one-offence-to-be-updated'
+
 export default class OffenceRoutes extends BaseRoutes {
   constructor(
     offenceService: OffenceService,
@@ -427,7 +432,7 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtAppearance,
     } = req.params
     const { backTo } = req.query as { backTo: string }
-    const backLink = `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/offences/${chargeUuid}/more-than-one-offence-to-be-updated?backTo=${backTo}`
+    const backLink = `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/offences/${chargeUuid}/${multipleOutcomeQuestionPage(backTo)}?backTo=${backTo}`
 
     const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(
       req.session,
@@ -537,7 +542,7 @@ export default class OffenceRoutes extends BaseRoutes {
     if (isMultipleOffences || outcomeFlow === OutcomeFlow.WHICH_OFFENCES) {
       backLink = `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/offences/${chargeUuid}/which-offences-outcome-applies-to?backTo=${backTo}`
     } else if (outcomeFlow === OutcomeFlow.MORE_THAN_ONE_OFFENCE) {
-      backLink = `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/offences/${chargeUuid}/more-than-one-offence-to-be-updated?backTo=${backTo}`
+      backLink = `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/offences/${chargeUuid}/${multipleOutcomeQuestionPage(backTo)}?backTo=${backTo}`
     } else {
       backLink = buildReturnUrlFromKey(
         backTo,
@@ -3425,6 +3430,10 @@ export default class OffenceRoutes extends BaseRoutes {
       isAddOffences: this.isAddJourney(addOrEditCourtCase, addOrEditCourtAppearance),
       overallSentenceLength,
       applyOutcomeToMultipleOffences: config.featureToggles.applyOutcomeToMultipleOffences,
+      showMultipleOutcomeQuestion:
+        config.featureToggles.applyOutcomeToMultipleOffences &&
+        unchangedOffences.length > 1 &&
+        !offences.some(offence => offence.updatedOutcome),
     })
   }
 

@@ -20,6 +20,7 @@ import dayjs from 'dayjs'
 import fs from 'fs'
 import { ConsecutiveToDetails } from '@ministryofjustice/hmpps-court-cases-release-dates-design/hmpps/@types'
 import {
+  blankPeriodLengths,
   findErrorsBeginningWith,
   formatDate,
   formatDateLong,
@@ -306,7 +307,9 @@ export default function nunjucksSetup(app: express.Express, applicationInfo: App
         aggravatingFactors: getAggravatingFactors(offence),
         findingOfDomesticAbuse: offence.findingOfDomesticAbuse,
         isSentenced: offence.sentence,
-        periodLengths: offence.sentence?.periodLengths,
+        periodLengths: offence.sentence?.periodLengths?.length
+          ? offence.sentence.periodLengths
+          : blankPeriodLengths(offence),
         sentenceServeType: offence.sentence?.sentenceServeType,
         sentenceStatus: offence.sentence?.status,
         consecutiveTo: consecutiveToSentenceMap[offence.sentence?.consecutiveToSentenceUuid],

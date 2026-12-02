@@ -8,6 +8,7 @@ import CourtCaseOverallSentenceLengthPage from '../../pages/courtCaseOverallSent
 import CourtCaseReferencePage from '../../pages/courtCaseReferencePage'
 import CourtCaseWarrantDatePage from '../../pages/courtCaseWarrantDatePage'
 import CourtCaseCourtNamePage from '../../pages/courtCaseCourtNamePage'
+import OffenceCheckOffenceAnswersPage from '../../pages/offenceCheckOffenceAnswersPage'
 
 context('New Sentencing Court Case from minimal hmcts data journey', () => {
   const hearingId = 'abf395c2-8e3c-419c-bd9c-71d544e5d811'
@@ -207,5 +208,23 @@ context('New Sentencing Court Case from minimal hmcts data journey', () => {
           status: '1 document uploaded',
         },
       ])
+
+    courtCaseTaskListPage.offencesLink().click()
+
+    const offenceCheckOffenceAnswersPage = new OffenceCheckOffenceAnswersPage('You have added 1 offence')
+
+    const expectedOffencesToReviewSummary: Record<string, string> = {
+      'Committed on': '04/07/2022',
+      'Conviction date': '15/12/2023',
+      Outcome: 'Imprisonment',
+      'Sentence type': 'SDS (Standard Determinate Sentence)',
+      'Sentence length': 'Not entered',
+      'Consecutive or concurrent': 'Forthwith',
+    }
+
+    offenceCheckOffenceAnswersPage
+      .offencesToReview()
+      .getSummaryList()
+      .should('deep.equal', expectedOffencesToReviewSummary)
   })
 })

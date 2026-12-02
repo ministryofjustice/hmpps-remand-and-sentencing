@@ -10,6 +10,7 @@ context('Apply outcome to multiple offences feature flag', () => {
   const courtCaseUuid = '3fa85f64-5717-4562-b3fc-2c963f66afa6'
   const chargeUuid = '71bb9f7e-971c-4c34-9a33-43478baee74f'
   const secondChargeUuid = '82cc9f7e-971c-4c34-9a33-43478baee750'
+  const thirdChargeUuid = '93dd9f7e-971c-4c34-9a33-43478baee751'
   const appearanceUrl = `/person/A1234AB/edit-court-case/${courtCaseUuid}/add-court-appearance/2`
 
   const openUpdateOffenceOutcomes = () => {
@@ -44,6 +45,7 @@ context('Apply outcome to multiple offences feature flag', () => {
       cy.task('stubGetLatestCourtAppearanceWithMultipleOffences', {
         offenceCode: 'TH68010',
         firstOffenceValue: 99.9,
+        includeThirdOffence: true,
       })
       cy.task('stubGetOffencesByCodes', { offenceCode: 'TH68010', offenceDescription: 'A theft offence' })
       cy.task('stubGetOffenceByCode', { offenceCode: 'TH68010', offenceDescription: 'A theft offence' })
@@ -123,6 +125,32 @@ context('Apply outcome to multiple offences feature flag', () => {
           'href',
           `${appearanceUrl}/offences/${chargeUuid}/outcome-to-multiple-offences?backTo=updateOffenceOutcomes`,
         )
+    })
+
+    it('retains additional offence selections when returning from the plural outcome page', () => {
+      const questionPage = Page.verifyOnPage(OffenceBulkOffenceToBeUpdatedPage)
+      questionPage.radioLabelSelector('true').click()
+      questionPage.continueButton().click()
+
+      const offencesPage = Page.verifyOnPage(OffenceWhichOffencesOutcomeAppliesToPage)
+      offencesPage.checkboxLabelSelector(secondChargeUuid).click()
+      offencesPage.continueButton().click()
+
+      let outcomePage = Page.verifyOnPageTitle(OffenceUpdateOutcomePage, 'What is the new outcome for these offences?')
+      outcomePage.backLink().click()
+      Page.verifyOnPage(OffenceWhichOffencesOutcomeAppliesToPage)
+      offencesPage.checkboxSelector(chargeUuid).should('be.checked').and('be.disabled')
+      offencesPage.checkboxSelector(secondChargeUuid).should('be.checked')
+      offencesPage.checkboxSelector(thirdChargeUuid).should('not.be.checked')
+
+      offencesPage.checkboxLabelSelector(thirdChargeUuid).click()
+      offencesPage.continueButton().click()
+      outcomePage = Page.verifyOnPageTitle(OffenceUpdateOutcomePage, 'What is the new outcome for these offences?')
+      outcomePage.backLink().click()
+      Page.verifyOnPage(OffenceWhichOffencesOutcomeAppliesToPage)
+      offencesPage.checkboxSelector(chargeUuid).should('be.checked').and('be.disabled')
+      offencesPage.checkboxSelector(secondChargeUuid).should('be.checked')
+      offencesPage.checkboxSelector(thirdChargeUuid).should('be.checked')
     })
   })
 

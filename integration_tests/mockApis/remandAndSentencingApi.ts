@@ -860,10 +860,12 @@ export default {
     courtCaseUuid = '3fa85f64-5717-4562-b3fc-2c963f66afa6',
     offenceCode = 'PS90037',
     firstOffenceValue,
+    includeThirdOffence = false,
   }: {
     courtCaseUuid: string
     offenceCode?: string
     firstOffenceValue?: number
+    includeThirdOffence?: boolean
   }): SuperAgentRequest => {
     return stubFor({
       request: {
@@ -925,6 +927,23 @@ export default {
                 dispositionCode: 'INTERIM',
               },
             },
+            ...(includeThirdOffence
+              ? [
+                  {
+                    chargeUuid: '93dd9f7e-971c-4c34-9a33-43478baee751',
+                    offenceCode,
+                    offenceStartDate: '2023-05-12',
+                    outcome: {
+                      outcomeUuid: '85ffc6bf-6a2c-4f2b-8db8-5b466b602537',
+                      outcomeName: 'Remanded in custody',
+                      nomisCode: '3452',
+                      outcomeType: 'REMAND',
+                      displayOrder: 10,
+                      dispositionCode: 'INTERIM',
+                    },
+                  },
+                ]
+              : []),
           ],
           deleteStatus: 'SUPPORTED',
           periodLengths: [],

@@ -11,8 +11,18 @@ export default class HmctsResultCodeAdminRoutesHandler {
   private static readonly STATUSES: CreateHmctsResultCode['status'][] = ['ACTIVE', 'INACTIVE']
 
   private static readonly SENTENCE_TYPE_CLASSIFICATIONS: CreateHmctsResultCode['sentenceTypeClassification'][] = [
-    'STANDARD', 'EXTENDED', 'SOPC', 'INDETERMINATE', 'BOTUS', 'CIVIL',
-    'DTO', 'FINE', 'LEGACY', 'NON_CUSTODIAL', 'LEGACY_RECALL', 'UNKNOWN',
+    'STANDARD',
+    'EXTENDED',
+    'SOPC',
+    'INDETERMINATE',
+    'BOTUS',
+    'CIVIL',
+    'DTO',
+    'FINE',
+    'LEGACY',
+    'NON_CUSTODIAL',
+    'LEGACY_RECALL',
+    'UNKNOWN',
   ]
 
   index = async (req: Request, res: Response) => {

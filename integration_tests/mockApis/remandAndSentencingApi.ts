@@ -6008,7 +6008,7 @@ export default {
               chargeUuid: '3f0dd738-91e4-4557-bb33-0abd317b940f',
               hmctsChargeId: '58f3bc60-e9a3-4700-a272-4b34350ceccb',
               offenceCode: 'PS90037',
-              offenceStartDate: '2026-06-06',
+              offenceStartDate: null,
               offenceEndDate: null,
               outcome: null,
               aggravatingFactors: [],

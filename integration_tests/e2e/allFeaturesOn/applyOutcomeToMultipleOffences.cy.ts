@@ -61,9 +61,17 @@ context('Apply outcome to multiple offences feature flag', () => {
 
       cy.location('pathname').should('eq', `${appearanceUrl}/offences/${chargeUuid}/outcome-to-multiple-offences`)
       cy.location('search').should('eq', '?backTo=updateOffenceOutcomes')
-      Page.verifyOnPage(OffenceBulkOffenceToBeUpdatedPage)
+      const questionPage = Page.verifyOnPage(OffenceBulkOffenceToBeUpdatedPage)
+      questionPage
         .errorSummary()
+        .should('contain', 'There is a problem')
+        .and('contain', 'Select whether or not the outcome applies to more than one offence')
+      questionPage
+        .radioSelector('true')
+        .closest('.govuk-form-group--error')
         .should('contain', 'Select whether or not the outcome applies to more than one offence')
+        .find('input[type="radio"]')
+        .should('have.length', 2)
     })
 
     it('opens offence selection when Yes is selected', () => {
@@ -87,6 +95,7 @@ context('Apply outcome to multiple offences feature flag', () => {
       questionPage.continueButton().click()
 
       const outcomePage = Page.verifyOnPage(OffenceUpdateOutcomePage)
+      cy.location('pathname').should('eq', `${appearanceUrl}/offences/${chargeUuid}/update-offence-outcome`)
       outcomePage
         .backLink()
         .should(

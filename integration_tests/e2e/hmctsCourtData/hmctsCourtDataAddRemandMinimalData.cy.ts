@@ -9,6 +9,7 @@ import HmctsCourtDataLandingPage from '../../pages/hmctsCourtDataLandingPage'
 import CourtCaseNextAppearanceSetPage from '../../pages/courtCaseNextAppearanceSetPage'
 import CourtCaseCheckNextAppearanceAnswersPage from '../../pages/courtCaseCheckNextAppearanceAnswersPage'
 import CourtCaseOverallCaseOutcomeAppliedAllPage from '../../pages/courtCaseOverallCaseOutcomeAppliedAllPage'
+import OffenceCheckOffenceAnswersPage from '../../pages/offenceCheckOffenceAnswersPage'
 
 context('New Remand Court Case from hmcts data journey with minimal data', () => {
   const remandWarrantHearingId = 'abf395c2-8e3c-419c-bd9c-71d544e5d811'
@@ -161,6 +162,19 @@ context('New Remand Court Case from hmcts data journey with minimal data', () =>
           status: '1 document uploaded',
         },
       ])
+    courtCaseTaskListPage.offencesLink().click()
+
+    const offenceCheckOffenceAnswersPage = new OffenceCheckOffenceAnswersPage('You have added 1 offence')
+    offenceCheckOffenceAnswersPage.finishedAddingRadio().click()
+    offenceCheckOffenceAnswersPage.finishAddingButton().click()
+    offenceCheckOffenceAnswersPage
+      .errorSummary()
+      .trimTextContent()
+      .should('equal', 'There is a problem Update the offence dates')
+
+    offenceCheckOffenceAnswersPage.notFinishedRadio().click()
+    offenceCheckOffenceAnswersPage.finishAddingButton().click()
+
     courtCaseTaskListPage.nextCourtAppearanceLink().click()
 
     const courtCaseNextAppearanceSetPage = Page.verifyOnPage(CourtCaseNextAppearanceSetPage)

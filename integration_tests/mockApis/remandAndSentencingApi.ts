@@ -7075,6 +7075,7 @@ export default {
               status: 'ACTIVE',
             },
             status: 'ACTIVE',
+            sentenceTypeClassification: 'STANDARD',
           },
           {
             resultUuid: 'd50a4db1-47f8-4fbd-9f7f-be7a4f0eb267',

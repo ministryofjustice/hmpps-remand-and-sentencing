@@ -11,5 +11,7 @@ export default class EditHmctsResultCode extends Page {
 
   outcomeUuidInput = (): PageElement => cy.get('#outcomeUuid')
 
+  sentenceTypeClassificationInput = (): PageElement => cy.get('#sentenceTypeClassification')
+
   statusInput = (): PageElement => cy.get('#status')
 }

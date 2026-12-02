@@ -23,6 +23,9 @@
             text: hmctsResultCode.outcome.nomisCode + " - " + hmctsResultCode.outcome.outcomeName
         },
         {
+            text: hmctsResultCode.sentenceTypeClassification
+        },
+        {
             text: hmctsResultCode.status
         },
         {
@@ -88,6 +91,12 @@
                         },
                         {
                         text: "Outcome",
+                        attributes: {
+                            "aria-sort": "none"
+                        }
+                        },
+                        {
+                        text: "Sentence Type Classification",
                         attributes: {
                             "aria-sort": "none"
                         }

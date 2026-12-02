@@ -41,7 +41,12 @@ context('Apply outcome to multiple offences feature flag', () => {
 
   context('with more than one offence and no updated outcomes', () => {
     beforeEach(() => {
-      cy.task('stubGetLatestCourtAppearanceWithMultipleOffences', {})
+      cy.task('stubGetLatestCourtAppearanceWithMultipleOffences', {
+        offenceCode: 'TH68010',
+        firstOffenceValue: 99.9,
+      })
+      cy.task('stubGetOffencesByCodes', { offenceCode: 'TH68010', offenceDescription: 'A theft offence' })
+      cy.task('stubGetOffenceByCode', { offenceCode: 'TH68010', offenceDescription: 'A theft offence' })
       openUpdateOffenceOutcomes()
       const updateOffenceOutcomesPage = Page.verifyOnPage(OffenceUpdateOffenceOutcomesPage)
       cy.contains('h2', 'Offences with updated outcomes (0)').should('be.visible')
@@ -80,6 +85,21 @@ context('Apply outcome to multiple offences feature flag', () => {
       questionPage.continueButton().click()
 
       const offencesPage = Page.verifyOnPage(OffenceWhichOffencesOutcomeAppliesToPage)
+      offencesPage
+        .checkboxSelector(chargeUuid)
+        .should('be.checked')
+        .and('be.disabled')
+        .parent()
+        .should('contain', 'TH68010 - A theft offence')
+        .and('contain', 'Value - £99.90')
+      offencesPage
+        .checkboxSelector(secondChargeUuid)
+        .should('not.be.checked')
+        .and('be.enabled')
+        .parent()
+        .should('contain', 'TH68010 - A theft offence')
+        .and('not.contain', 'Value -')
+      cy.get('input[type="hidden"][name="offenceChargeUuids"]').should('have.value', chargeUuid)
       offencesPage
         .backLink()
         .should(

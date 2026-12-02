@@ -457,6 +457,10 @@ export default class OffenceRoutes extends BaseRoutes {
       backTo,
       offencesToUpdate,
       selectedChargeUuids,
+      showOffenceValues:
+        backTo === 'updateOffenceOutcomes' &&
+        config.featureToggles.applyOutcomeToMultipleOffences &&
+        config.featureToggles.chargeValue,
       errors: req.flash('errors') || [],
     })
   }

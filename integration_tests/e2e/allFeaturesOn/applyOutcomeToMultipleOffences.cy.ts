@@ -3,18 +3,32 @@ import StartPage from '../../pages/startPage'
 import ReceivedCustodialSentencePage from '../../pages/receivedCustodialSentencePage'
 import OffenceUpdateOffenceOutcomesPage from '../../pages/offenceUpdateOffenceOutcomesPage'
 import OffenceBulkOffenceToBeUpdatedPage from '../../pages/offenceBulkOffenceToBeUpdatedPage'
+import OffenceUpdateOutcomePage from '../../pages/offenceUpdateOutcomePage'
+import OffenceWhichOffencesOutcomeAppliesToPage from '../../pages/offenceWhichOffencesOutcomeAppliesToPage'
 
 context('Apply outcome to multiple offences feature flag', () => {
   const courtCaseUuid = '3fa85f64-5717-4562-b3fc-2c963f66afa6'
   const chargeUuid = '71bb9f7e-971c-4c34-9a33-43478baee74f'
+  const secondChargeUuid = '82cc9f7e-971c-4c34-9a33-43478baee750'
   const appearanceUrl = `/person/A1234AB/edit-court-case/${courtCaseUuid}/add-court-appearance/2`
+
+  const openUpdateOffenceOutcomes = () => {
+    cy.visit('/person/A1234AB')
+    Page.verifyOnPage(StartPage).addAppearanceLink(courtCaseUuid).click()
+    const receivedCustodialSentencePage = Page.verifyOnPage(ReceivedCustodialSentencePage)
+    receivedCustodialSentencePage.radioLabelSelector('true').click()
+    receivedCustodialSentencePage.continueButton().click()
+
+    cy.visit(`${appearanceUrl}/update-offence-outcomes`)
+  }
 
   beforeEach(() => {
     cy.task('happyPathStubs')
     cy.task('stubSearchCourtCases', {})
     cy.task('stubGetCourtsByIds')
-    cy.task('stubGetLatestCourtAppearanceWithMultipleOffences', {})
     cy.task('stubGetOffencesByCodes', {})
+    cy.task('stubGetOffenceByCode', {})
+    cy.task('stubGetAllChargeOutcomes')
     cy.task('stubGetChargeOutcomesByIds', [
       {
         outcomeUuid: '85ffc6bf-6a2c-4f2b-8db8-5b466b602537',
@@ -23,30 +37,75 @@ context('Apply outcome to multiple offences feature flag', () => {
       },
     ])
     cy.signIn()
-
-    cy.visit('/person/A1234AB')
-    Page.verifyOnPage(StartPage).addAppearanceLink(courtCaseUuid).click()
-    const receivedCustodialSentencePage = Page.verifyOnPage(ReceivedCustodialSentencePage)
-    receivedCustodialSentencePage.radioLabelSelector('true').click()
-    receivedCustodialSentencePage.continueButton().click()
-
-    cy.visit(`${appearanceUrl}/update-offence-outcomes`)
-    Page.verifyOnPage(OffenceUpdateOffenceOutcomesPage).updateOutcomeLink(chargeUuid).click()
   })
 
-  it('opens the multiple-offence question instead of the usual outcome page when the flag is on', () => {
-    cy.location('pathname').should('eq', `${appearanceUrl}/offences/${chargeUuid}/outcome-to-multiple-offences`)
-    Page.verifyOnPage(OffenceBulkOffenceToBeUpdatedPage)
+  context('with more than one offence and no updated outcomes', () => {
+    beforeEach(() => {
+      cy.task('stubGetLatestCourtAppearanceWithMultipleOffences', {})
+      openUpdateOffenceOutcomes()
+      const updateOffenceOutcomesPage = Page.verifyOnPage(OffenceUpdateOffenceOutcomesPage)
+      cy.contains('h2', 'Offences with updated outcomes (0)').should('be.visible')
+      updateOffenceOutcomesPage.updateOutcomeLink(secondChargeUuid).should('be.visible')
+      updateOffenceOutcomesPage.updateOutcomeLink(chargeUuid).click()
+    })
+
+    it('opens the multiple-offence question with Yes and No options', () => {
+      cy.location('pathname').should('eq', `${appearanceUrl}/offences/${chargeUuid}/outcome-to-multiple-offences`)
+      const questionPage = Page.verifyOnPage(OffenceBulkOffenceToBeUpdatedPage)
+      questionPage.radioLabelSelector('true').should('contain.text', 'Yes')
+      questionPage.radioLabelSelector('false').should('contain.text', 'No')
+    })
+
+    it('stays on the flag-on question URL when the form is submitted without a selection', () => {
+      Page.verifyOnPage(OffenceBulkOffenceToBeUpdatedPage).continueButton().click()
+
+      cy.location('pathname').should('eq', `${appearanceUrl}/offences/${chargeUuid}/outcome-to-multiple-offences`)
+      cy.location('search').should('eq', '?backTo=updateOffenceOutcomes')
+      Page.verifyOnPage(OffenceBulkOffenceToBeUpdatedPage)
+        .errorSummary()
+        .should('contain', 'Select whether or not the outcome applies to more than one offence')
+    })
+
+    it('opens offence selection when Yes is selected', () => {
+      const questionPage = Page.verifyOnPage(OffenceBulkOffenceToBeUpdatedPage)
+      questionPage.radioLabelSelector('true').click()
+      questionPage.continueButton().click()
+
+      const offencesPage = Page.verifyOnPage(OffenceWhichOffencesOutcomeAppliesToPage)
+      offencesPage
+        .backLink()
+        .should(
+          'have.attr',
+          'href',
+          `${appearanceUrl}/offences/${chargeUuid}/outcome-to-multiple-offences?backTo=updateOffenceOutcomes`,
+        )
+    })
+
+    it('opens the individual outcome page when No is selected', () => {
+      const questionPage = Page.verifyOnPage(OffenceBulkOffenceToBeUpdatedPage)
+      questionPage.radioLabelSelector('false').click()
+      questionPage.continueButton().click()
+
+      const outcomePage = Page.verifyOnPage(OffenceUpdateOutcomePage)
+      outcomePage
+        .backLink()
+        .should(
+          'have.attr',
+          'href',
+          `${appearanceUrl}/offences/${chargeUuid}/outcome-to-multiple-offences?backTo=updateOffenceOutcomes`,
+        )
+    })
   })
 
-  it('stays on the flag-on question URL when the form is submitted without a selection', () => {
-    cy.location('pathname').should('eq', `${appearanceUrl}/offences/${chargeUuid}/outcome-to-multiple-offences`)
-    Page.verifyOnPage(OffenceBulkOffenceToBeUpdatedPage).continueButton().click()
+  it('opens the individual outcome page directly when there is only one offence', () => {
+    cy.task('stubGetLatestCourtAppearance', {})
+    openUpdateOffenceOutcomes()
 
-    cy.location('pathname').should('eq', `${appearanceUrl}/offences/${chargeUuid}/outcome-to-multiple-offences`)
-    cy.location('search').should('eq', '?backTo=updateOffenceOutcomes')
-    Page.verifyOnPage(OffenceBulkOffenceToBeUpdatedPage)
-      .errorSummary()
-      .should('contain', 'Select whether or not the outcome applies to more than one offence')
+    const updateOffenceOutcomesPage = Page.verifyOnPage(OffenceUpdateOffenceOutcomesPage)
+    cy.contains('h2', 'Offences with outcomes that need updating (1)').should('be.visible')
+    updateOffenceOutcomesPage.updateOutcomeLink(chargeUuid).click()
+
+    Page.verifyOnPage(OffenceUpdateOutcomePage)
+    cy.location('pathname').should('eq', `${appearanceUrl}/offences/${chargeUuid}/update-offence-outcome`)
   })
 })

@@ -27,6 +27,7 @@ import CourtCasesReleaseDatesService from '../../services/courtCasesReleaseDates
 import RefDataService from '../../services/refDataService'
 import CourtDataIngestionService from '../../services/courtDataIngestionService'
 import DocumentGeneratorService from '../../services/documentGeneratorService'
+import AppealsService from '../../services/appealsService'
 
 jest.mock('../../services/auditService')
 jest.mock('../../services/courtAppearanceService')
@@ -44,6 +45,7 @@ jest.mock('../../services/calculateReleaseDatesService')
 jest.mock('../../services/courtCasesReleaseDatesService')
 jest.mock('../../services/refDataService')
 jest.mock('../../services/courtDataIngestionService')
+jest.mock('../../services/appealsService')
 
 const testAppInfo: ApplicationInfo = {
   applicationName: 'test',
@@ -72,6 +74,7 @@ export const defaultServices = {
   courtCasesReleaseDatesService: new CourtCasesReleaseDatesService(null) as jest.Mocked<CourtCasesReleaseDatesService>,
   refDataService: new RefDataService(null) as jest.Mocked<RefDataService>,
   courtDataIngestionService: new CourtDataIngestionService(null) as jest.Mocked<CourtDataIngestionService>,
+  appealsService: new AppealsService(null) as jest.Mocked<AppealsService>,
 }
 
 export const user: HmppsUser = {

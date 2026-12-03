@@ -164,7 +164,7 @@ context('New Remand Court Case from hmcts data journey with minimal data', () =>
       ])
     courtCaseTaskListPage.offencesLink().click()
 
-    const offenceCheckOffenceAnswersPage = new OffenceCheckOffenceAnswersPage('You have added 1 offence')
+    const offenceCheckOffenceAnswersPage = new OffenceCheckOffenceAnswersPage('Add missing offence information')
     offenceCheckOffenceAnswersPage.finishedAddingRadio().click()
     offenceCheckOffenceAnswersPage.finishAddingButton().click()
     offenceCheckOffenceAnswersPage

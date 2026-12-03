@@ -2390,7 +2390,7 @@ export default class OffenceRoutes extends BaseRoutes {
           return [custodialList, nonCustodialList, [...reviewList, { ...offence, index }]]
         }
         const outcomeType = outcomeMap[offence.outcomeUuid]?.outcomeType
-        if (outcomeType === 'SENTENCING') {
+        if (outcomeType === 'SENTENCING' || outcomeType === 'REMAND') {
           return [[...custodialList, { ...offence, index }], nonCustodialList, reviewList]
         }
         return [custodialList, [...nonCustodialList, { ...offence, index }], reviewList]

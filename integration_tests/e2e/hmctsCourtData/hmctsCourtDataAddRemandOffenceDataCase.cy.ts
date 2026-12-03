@@ -152,15 +152,25 @@ context('New Remand Court Case from hmcts data journey with offence data', () =>
       ])
     courtCaseTaskListPage.offencesLink().click()
 
-    let offenceCheckOffenceAnswersPage = new OffenceCheckOffenceAnswersPage('You have added 3 offence')
+    let offenceCheckOffenceAnswersPage = new OffenceCheckOffenceAnswersPage('Add missing offence information')
+    offenceCheckOffenceAnswersPage
+      .offencesToReviewHeading()
+      .should('have.text', 'Offences with missing information (1 of 3)')
+    offenceCheckOffenceAnswersPage
+      .custodialOffencesHeading()
+      .should('have.text', 'Offences with custodial outcomes (1)')
+    offenceCheckOffenceAnswersPage
+      .nonCustodialOffencesHeading()
+      .should('have.text', 'Offences with non-custodial outcomes (1)')
     offenceCheckOffenceAnswersPage.addMultipleCountsLink('0').should('not.exist')
+
     offenceCheckOffenceAnswersPage.finishedAddingRadio().click()
     offenceCheckOffenceAnswersPage.finishAddingButton().click()
     offenceCheckOffenceAnswersPage
       .errorSummary()
       .trimTextContent()
       .should('equal', 'There is a problem Update the offence outcome')
-    offenceCheckOffenceAnswersPage.editOffenceLink('3f0dd738-91e4-4557-bb33-0abd317b940f').click()
+    offenceCheckOffenceAnswersPage.missingInformationLink('3f0dd738-91e4-4557-bb33-0abd317b940f').click()
 
     let offenceEditOffencePage = Page.verifyOnPageTitle(OffenceEditOffencePage, 'offence')
     offenceEditOffencePage.editFieldLink('3f0dd738-91e4-4557-bb33-0abd317b940f', 'offence-outcome').click()
@@ -175,7 +185,14 @@ context('New Remand Court Case from hmcts data journey with offence data', () =>
     })
     offenceEditOffencePage.continueButton().click()
 
-    offenceCheckOffenceAnswersPage = new OffenceCheckOffenceAnswersPage('You have added 3 offence')
+    offenceCheckOffenceAnswersPage = new OffenceCheckOffenceAnswersPage('Review offences')
+    offenceCheckOffenceAnswersPage.offencesToReviewHeading().should('not.exist')
+    offenceCheckOffenceAnswersPage
+      .custodialOffencesHeading()
+      .should('have.text', 'Offences with custodial outcomes (2)')
+    offenceCheckOffenceAnswersPage
+      .nonCustodialOffencesHeading()
+      .should('have.text', 'Offences with non-custodial outcomes (1)')
     offenceCheckOffenceAnswersPage.finishedAddingRadio().click()
     offenceCheckOffenceAnswersPage.finishAddingButton().click()
 

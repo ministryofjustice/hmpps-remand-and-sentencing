@@ -51,4 +51,12 @@ describe('Appeals service', () => {
 
     expect(result).toBe(false)
   })
+
+  it('should return false when the court case cannot be retrieved', async () => {
+    remandAndSentencingApiClient.getCourtCaseByUuid.mockRejectedValue(new Error('Not Found'))
+
+    const result = await appealsService.hasSentenceVariedAppeal('edit-court-case', 'bar')
+
+    expect(result).toBe(false)
+  })
 })

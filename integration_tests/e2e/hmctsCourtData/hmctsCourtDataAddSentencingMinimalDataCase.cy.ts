@@ -37,7 +37,7 @@ context('New Sentencing Court Case from minimal hmcts data journey', () => {
     cy.visit(`/person/A1234AB/review-new-documents/${hearingId}/landing`)
   })
 
-  it('fill in sentencing journey from hmcts court data', () => {
+  it('fill in sentencing journey from minimal hmcts court data', () => {
     cy.task('stubGetSentenceTypesByIds', [
       {
         sentenceTypeUuid: '467e2fa8-fce1-41a4-8110-b378c727eed3',
@@ -211,7 +211,7 @@ context('New Sentencing Court Case from minimal hmcts data journey', () => {
 
     courtCaseTaskListPage.offencesLink().click()
 
-    const offenceCheckOffenceAnswersPage = new OffenceCheckOffenceAnswersPage('You have added 1 offence')
+    const offenceCheckOffenceAnswersPage = new OffenceCheckOffenceAnswersPage('Add missing offence information')
 
     const expectedOffencesToReviewSummary: Record<string, string> = {
       'Committed on': '04/07/2022',

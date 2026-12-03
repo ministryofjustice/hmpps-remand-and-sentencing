@@ -1,8 +1,11 @@
 {% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
 {% from "hmpps/components/court-cases-release-dates/offence-card/macro.njk" import offenceCard %}
 
+
+{% set subHeadingSize = 'govuk-heading-m' %}
 {% if offencesToReview.length %}
-<h2 class="govuk-heading-m govuk-!-margin-top-7">Review offences</h2>
+{% set subHeadingSize = 'govuk-heading-s' %}
+<h2 data-qa="offencesToReviewHeading" class="{{subHeadingSize}} govuk-!-margin-top-7">Offences with missing information ({{offencesToReview.length}} of {{offences.length}})</h2>
 <span data-qa="offencesToReview">
     {% for offence in offencesToReview %}
         {% set missingInfoLink %}
@@ -29,21 +32,25 @@
         })) }}
     {% endfor %}
 </span>
+<h2 class="govuk-heading-m">Review offence information</h2>
 {% endif %}
 
-<h2 class="govuk-heading-m">Offences with custodial outcomes</h2>
+<h2 data-qa="custodialOffencesHeading" class="{{subHeadingSize}}">Offences with custodial outcomes ({{custodialOffences.length}})</h2>
 <span data-qa="custodialOffences">
     {% for offence in custodialOffences %}
         {% set offenceId = 'offences.' + offence.index %}
         {% set duplicateOffenceLinkHtml %}
             <a class="govuk-link govuk-link--no-visited-state" href="/person/{{ nomsId }}/{{ addOrEditCourtCase }}/{{ courtCaseReference }}/{{ addOrEditCourtAppearance }}/{{ appearanceReference }}/offences/{{ offence.chargeUuid }}/duplicate-offence" data-qa="duplicate-offence-link-{{ offence.chargeUuid }}">Duplicate this offence</a>
         {% endset %}
-
-        {{ offenceCard(offence | offenceToOffenceCard(offenceId, offenceMap, outcomeMap, consecutiveToSentenceMap, sentenceTypeMap, {}, errors, {
-            consecutiveConcurrentLink: {
+        {% if outcomeMap[offence.outcomeUuid].outcomeType == 'SENTENCING' %}
+            {% set consecutiveConcurrentLink = {
                 href: "/person/" + nomsId + "/" + addOrEditCourtCase + "/" + courtCaseReference  + "/" + addOrEditCourtAppearance + "/" + appearanceReference +"/offences/" + offence.chargeUuid + "/select-consecutive-concurrent",
                 text: 'Select consecutive or concurrent'
-            },
+            }
+            %}
+        {% endif %}
+        {{ offenceCard(offence | offenceToOffenceCard(offenceId, offenceMap, outcomeMap, consecutiveToSentenceMap, sentenceTypeMap, {}, errors, {
+            consecutiveConcurrentLink: consecutiveConcurrentLink,
             listItems: {
                 classes: 'govuk-!-margin-top-4 govuk-!-margin-bottom-2',
                 items: [{
@@ -79,7 +86,7 @@
     {% endfor %}
 </span>
 
-<h2 class="govuk-heading-m govuk-!-margin-top-7">Offences with non-custodial outcomes</h2>
+<h2 data-qa="nonCustodialOffencesHeading" class="{{subHeadingSize}} govuk-!-margin-top-7">Offences with non-custodial outcomes ({{nonCustodialOffences.length}})</h2>
 <span data-qa="nonCustodialOffences">
     {% for offence in nonCustodialOffences %}
         {% set offenceId = 'offences.' + offence.index %}

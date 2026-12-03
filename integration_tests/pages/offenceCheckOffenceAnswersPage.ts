@@ -47,9 +47,15 @@ export default class OffenceCheckOffenceAnswersPage extends Page {
 
   nonCustodialOffences = (): PageElement => cy.get('[data-qa="nonCustodialOffences"]')
 
+  nonCustodialOffencesHeading = (): PageElement => cy.get('[data-qa="nonCustodialOffencesHeading"]')
+
   custodialOffences = (): PageElement => cy.get('[data-qa="custodialOffences"]')
 
+  custodialOffencesHeading = (): PageElement => cy.get('[data-qa="custodialOffencesHeading"]')
+
   offencesToReview = (): PageElement => cy.get('[data-qa="offencesToReview"]')
+
+  offencesToReviewHeading = (): PageElement => cy.get('[data-qa="offencesToReviewHeading"]')
 
   noNonCustodialOutcomeInset = (): PageElement => cy.get('[data-qa="noNonCustodialOutcomeInset"]')
 

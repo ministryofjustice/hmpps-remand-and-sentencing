@@ -17,7 +17,6 @@ import {
 } from '../@types/remandAndSentencingApi'
 import RemandAndSentencingApiClient from '../data/remandAndSentencingApiClient'
 import getOrSetRefDataInCache, { clearCache } from '../cache/refDataCache'
-import config from '../config'
 import REPLACEMENT_OUTCOME_UUID from '../utils/constants'
 
 export default class RefDataService {
@@ -164,7 +163,7 @@ export default class RefDataService {
       if (isReplacingOffence) {
         outcomeTypes = ['SENTENCING', 'NON_CUSTODIAL']
       } else {
-        includeReplacedWithAnother = config.featureToggles.replacedWithAnotherAppeals
+        includeReplacedWithAnother = true
         outcomeTypes = ['APPEAL']
       }
     } else if (warrantType === 'SENTENCING') {

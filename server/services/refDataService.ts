@@ -164,7 +164,7 @@ export default class RefDataService {
       if (isReplacingOffence) {
         outcomeTypes = ['SENTENCING', 'NON_CUSTODIAL']
       } else {
-        includeReplacedWithAnother = config.featureToggles.replacedWithAnotherAppeals
+        includeReplacedWithAnother = true
         outcomeTypes = ['APPEAL']
       }
     } else if (warrantType === 'SENTENCING') {

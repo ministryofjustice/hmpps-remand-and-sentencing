@@ -3,7 +3,6 @@ import * as cheerio from 'cheerio'
 import request from 'supertest'
 import { appWithAllRoutes, defaultServices } from '../testutils/appSetup'
 import { PagedCourtCase, SearchCourtCasesPage } from '../../@types/remandAndSentencingApi'
-import config from '../../config'
 
 let app: Express
 
@@ -872,7 +871,6 @@ describe('GET Start', () => {
       ...defaultSearchCourtCasesResponse,
       anyConsecutiveToFixes: true,
     })
-    config.featureToggles.checkAutomaticSentenceFix = true
     await request(app)
       .get('/person/A1234AB')
       .expect(302)
@@ -907,7 +905,6 @@ describe('GET Start', () => {
         },
       ],
     })
-    config.featureToggles.checkAutomaticSentenceFix = true
     const res = await request(app).get('/person/A1234AB').expect('Content-Type', /html/)
     const $ = cheerio.load(res.text)
     const unconfirmedCourtCaseSentenceList = $('[data-qa=unconfirmedCourtCaseSentenceList]').text()

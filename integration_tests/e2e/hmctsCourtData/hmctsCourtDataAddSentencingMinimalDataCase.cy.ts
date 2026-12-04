@@ -8,6 +8,7 @@ import CourtCaseOverallSentenceLengthPage from '../../pages/courtCaseOverallSent
 import CourtCaseReferencePage from '../../pages/courtCaseReferencePage'
 import CourtCaseWarrantDatePage from '../../pages/courtCaseWarrantDatePage'
 import CourtCaseCourtNamePage from '../../pages/courtCaseCourtNamePage'
+import OffenceCheckOffenceAnswersPage from '../../pages/offenceCheckOffenceAnswersPage'
 
 context('New Sentencing Court Case from minimal hmcts data journey', () => {
   const hearingId = 'abf395c2-8e3c-419c-bd9c-71d544e5d811'
@@ -36,7 +37,7 @@ context('New Sentencing Court Case from minimal hmcts data journey', () => {
     cy.visit(`/person/A1234AB/review-new-documents/${hearingId}/landing`)
   })
 
-  it('fill in sentencing journey from hmcts court data', () => {
+  it('fill in sentencing journey from minimal hmcts court data', () => {
     cy.task('stubGetSentenceTypesByIds', [
       {
         sentenceTypeUuid: '467e2fa8-fce1-41a4-8110-b378c727eed3',
@@ -207,5 +208,23 @@ context('New Sentencing Court Case from minimal hmcts data journey', () => {
           status: '1 document uploaded',
         },
       ])
+
+    courtCaseTaskListPage.offencesLink().click()
+
+    const offenceCheckOffenceAnswersPage = new OffenceCheckOffenceAnswersPage('Add missing offence information')
+
+    const expectedOffencesToReviewSummary: Record<string, string> = {
+      'Committed on': '04/07/2022',
+      'Conviction date': '15/12/2023',
+      Outcome: 'Imprisonment',
+      'Sentence type': 'SDS (Standard Determinate Sentence)',
+      'Sentence length': 'Not entered',
+      'Consecutive or concurrent': 'Forthwith',
+    }
+
+    offenceCheckOffenceAnswersPage
+      .offencesToReview()
+      .getSummaryList()
+      .should('deep.equal', expectedOffencesToReviewSummary)
   })
 })

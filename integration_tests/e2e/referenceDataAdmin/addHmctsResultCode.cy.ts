@@ -17,6 +17,7 @@ context('Add HMCTS result code page', () => {
     addHmctsResultCodePage.resultNameInput().type('Remanded in custody')
     addHmctsResultCodePage.resultCodeInput().type('3452')
     addHmctsResultCodePage.outcomeUuidInput().type('85ffc6bf-6a2c-4f2b-8db8-5b466b602537')
+    addHmctsResultCodePage.sentenceTypeClassificationInput().select('STANDARD')
     addHmctsResultCodePage.statusInput().type('ACTIVE')
     addHmctsResultCodePage.continueButton().click()
     addHmctsResultCodePage = Page.verifyOnPage(AddHmctsResultCodePage)

@@ -872,7 +872,6 @@ describe('GET Start', () => {
       ...defaultSearchCourtCasesResponse,
       anyConsecutiveToFixes: true,
     })
-    config.featureToggles.checkAutomaticSentenceFix = true
     await request(app)
       .get('/person/A1234AB')
       .expect(302)
@@ -907,7 +906,6 @@ describe('GET Start', () => {
         },
       ],
     })
-    config.featureToggles.checkAutomaticSentenceFix = true
     const res = await request(app).get('/person/A1234AB').expect('Content-Type', /html/)
     const $ = cheerio.load(res.text)
     const unconfirmedCourtCaseSentenceList = $('[data-qa=unconfirmedCourtCaseSentenceList]').text()

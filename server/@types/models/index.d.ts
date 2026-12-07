@@ -57,6 +57,7 @@ declare module 'models' {
     aggravatingFactors?: AggravatingFactor[]
     legacyData?: Record<string, never>
     updatedOutcome?: boolean
+    bulkOutcomeSentenceNeedsUpdate?: boolean
     mergedFromCase?: PagedMergedFromCase
     onFinishGoToEdit?: boolean
     replacesOffenceUuid?: string

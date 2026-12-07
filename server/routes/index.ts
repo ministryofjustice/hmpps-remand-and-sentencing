@@ -67,6 +67,7 @@ export default function routes(services: Services): Router {
     services.courtRegisterService,
     services.calculateReleaseDatesService,
     services.refDataService,
+    services.appealsService,
   )
 
   const overallSentencingRoutes = new OverallSentencingRoutes(

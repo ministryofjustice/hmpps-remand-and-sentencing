@@ -3391,6 +3391,88 @@ export default {
       },
     })
   },
+  stubGetCourtCaseWithSentencingAppearance: (): SuperAgentRequest => {
+    const courtCaseUuid = '3fa85f64-5717-4562-b3fc-2c963f66afa6'
+    const sentencingAppearance = {
+      appearanceUuid: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
+      outcome: {
+        outcomeUuid: '62412083-9892-48c9-bf01-7864af4a8b3c',
+        outcomeName: 'Imprisonment',
+        nomisCode: '09753',
+        outcomeType: 'SENTENCING',
+        displayOrder: 10,
+      },
+      courtCode: 'ACCRYC',
+      courtCaseReference: 'C894623',
+      warrantType: 'SENTENCING',
+      appearanceDate: '2023-12-15',
+      charges: [
+        {
+          chargeUuid: '71bb9f7e-971c-4c34-9a33-43478baee74f',
+          offenceCode: 'PS90037',
+          offenceStartDate: '2023-12-15',
+          outcome: {
+            outcomeUuid: '62412083-9892-48c9-bf01-7864af4a8b3c',
+            outcomeName: 'Imprisonment',
+            nomisCode: '09753',
+            outcomeType: 'SENTENCING',
+            displayOrder: 10,
+            dispositionCode: 'FINAL',
+          },
+          sentence: {
+            sentenceUuid: '29fa8c7f-7ba1-4033-ac4d-83ff0c125a45',
+            chargeNumber: '1',
+            periodLengths: [{ years: 4, periodOrder: 'years', periodLengthType: 'SENTENCE_LENGTH' }],
+            sentenceServeType: 'FORTHWITH',
+            sentenceType: {
+              sentenceTypeUuid: '467e2fa8-fce1-41a4-8110-b378c727eed3',
+              description: 'SDS (Standard Determinate Sentence)',
+              classification: 'STANDARD',
+            },
+          },
+        },
+      ],
+      deleteStatus: 'NOT_SUPPORTED',
+      periodLengths: [],
+    }
+    return stubFor({
+      request: {
+        method: 'GET',
+        urlPath: `/remand-and-sentencing-api/court-case/${courtCaseUuid}`,
+      },
+      response: {
+        status: 200,
+        headers: { 'Content-Type': 'application/json;charset=UTF-8' },
+        jsonBody: {
+          prisonerId: 'A1234AB',
+          courtCaseUuid,
+          latestAppearance: sentencingAppearance,
+          appearances: [sentencingAppearance],
+        },
+      },
+    })
+  },
+  stubHasSentenceVariedChargeOutcome: ({
+    courtCaseUuid = '3fa85f64-5717-4562-b3fc-2c963f66afa6',
+    chargeUuid = '71bb9f7e-971c-4c34-9a33-43478baee74f',
+    hasSentenceVariedChargeOutcome = true,
+  }: {
+    courtCaseUuid?: string
+    chargeUuid?: string
+    hasSentenceVariedChargeOutcome?: boolean
+  } = {}): SuperAgentRequest => {
+    return stubFor({
+      request: {
+        method: 'GET',
+        urlPath: `/remand-and-sentencing-api/court-case/${courtCaseUuid}/charge/${chargeUuid}/sentence-varied`,
+      },
+      response: {
+        status: 200,
+        headers: { 'Content-Type': 'application/json;charset=UTF-8' },
+        jsonBody: hasSentenceVariedChargeOutcome,
+      },
+    })
+  },
   stubSearchSentenceTypes: ({
     convictionDate = '2023-05-12',
     offenceDate = '2023-05-10',

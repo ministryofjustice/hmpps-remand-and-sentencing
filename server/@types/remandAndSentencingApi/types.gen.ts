@@ -107,8 +107,31 @@ export type RetryDlqResult = {
   messagesFoundCount: number
 }
 
+export type RetryDlqMessagesBody = {
+  messageIds: Array<string>
+}
+
+export type RetryDlqMessagesResult = {
+  messagesFoundCount: number
+  messagesRetriedCount: number
+  retriedMessageIds: Array<string>
+  notFoundMessageIds: Array<string>
+}
+
 export type PurgeQueueResult = {
   messagesFoundCount: number
+}
+
+export type DeleteDlqMessagesBody = {
+  messageIds: Array<string>
+}
+
+export type DeleteDlqMessagesResult = {
+  messagesFoundCount: number
+  messagesDeletedCount: number
+  deletedMessageIds: Array<string>
+  notFoundMessageIds: Array<string>
+  failedMessageIds: Array<string>
 }
 
 export type PersonFixManyChargesToSentence = {
@@ -1382,6 +1405,13 @@ export type DlqMessage = {
     [key: string]: unknown
   }
   messageId: string
+  approximateReceiveCount?: number | null
+}
+
+export type SearchDlqResult = {
+  messagesFoundCount: number
+  messagesReturnedCount: number
+  messages: Array<DlqMessage>
 }
 
 export type GetDlqResult = {
@@ -1913,6 +1943,7 @@ export type LegacyCourtAppearance = {
   appearanceTypeUuid?: string | null
   nomisAppearanceTypeCode: string
   comments?: string | null
+  dateToBeFixed: boolean
 }
 
 export type LegacyNextCourtAppearance = {
@@ -2200,11 +2231,11 @@ export type SearchCourtCasesPage = {
   last?: boolean
   totalElements?: number
   totalPages?: number
-  size?: number
-  number?: number
+  numberOfElements?: number
   first?: boolean
   sort?: SortObject
-  numberOfElements?: number
+  size?: number
+  number?: number
   empty?: boolean
 }
 
@@ -2235,11 +2266,11 @@ export type SearchCourtCasesPageWritable = {
   last?: boolean
   totalElements?: number
   totalPages?: number
-  size?: number
-  number?: number
+  numberOfElements?: number
   first?: boolean
   sort?: SortObject
-  numberOfElements?: number
+  size?: number
+  number?: number
   empty?: boolean
 }
 
@@ -2458,6 +2489,24 @@ export type RetryDlqResponses = {
 
 export type RetryDlqResponse = RetryDlqResponses[keyof RetryDlqResponses]
 
+export type RetryDlqMessagesData = {
+  body: RetryDlqMessagesBody
+  path: {
+    dlqName: string
+  }
+  query?: never
+  url: '/queue-admin/retry-dlq-messages/{dlqName}'
+}
+
+export type RetryDlqMessagesResponses = {
+  /**
+   * OK
+   */
+  200: RetryDlqMessagesResult
+}
+
+export type RetryDlqMessagesResponse = RetryDlqMessagesResponses[keyof RetryDlqMessagesResponses]
+
 export type RetryAllDlqsData = {
   body?: never
   path?: never
@@ -2491,6 +2540,24 @@ export type PurgeQueueResponses = {
 }
 
 export type PurgeQueueResponse = PurgeQueueResponses[keyof PurgeQueueResponses]
+
+export type DeleteDlqMessagesData = {
+  body: DeleteDlqMessagesBody
+  path: {
+    dlqName: string
+  }
+  query?: never
+  url: '/queue-admin/delete-dlq-messages/{dlqName}'
+}
+
+export type DeleteDlqMessagesResponses = {
+  /**
+   * OK
+   */
+  200: DeleteDlqMessagesResult
+}
+
+export type DeleteDlqMessagesResponse = DeleteDlqMessagesResponses[keyof DeleteDlqMessagesResponses]
 
 export type FixManyChargesToSentenceData = {
   body?: never
@@ -5269,6 +5336,27 @@ export type SearchRecallsByPrisonerIdResponses = {
 export type SearchRecallsByPrisonerIdResponse =
   SearchRecallsByPrisonerIdResponses[keyof SearchRecallsByPrisonerIdResponses]
 
+export type SearchDlqMessagesData = {
+  body?: never
+  path: {
+    dlqName: string
+  }
+  query?: {
+    filter?: string
+    maxMessages?: number
+  }
+  url: '/queue-admin/search-dlq-messages/{dlqName}'
+}
+
+export type SearchDlqMessagesResponses = {
+  /**
+   * OK
+   */
+  200: SearchDlqResult
+}
+
+export type SearchDlqMessagesResponse = SearchDlqMessagesResponses[keyof SearchDlqMessagesResponses]
+
 export type GetDlqMessagesData = {
   body?: never
   path: {
@@ -6434,6 +6522,44 @@ export type GetAllCountNumbersResponses = {
 }
 
 export type GetAllCountNumbersResponse = GetAllCountNumbersResponses[keyof GetAllCountNumbersResponses]
+
+export type HasSentenceVariedChargeOutcomeData = {
+  body?: never
+  path: {
+    courtCaseUuid: string
+    chargeUuid: string
+  }
+  query?: never
+  url: '/court-case/{courtCaseUuid}/charge/{chargeUuid}/sentence-varied'
+}
+
+export type HasSentenceVariedChargeOutcomeErrors = {
+  /**
+   * Invalid path parameters
+   */
+  400: boolean
+  /**
+   * Unauthorised, requires a valid Oauth2 token
+   */
+  401: boolean
+  /**
+   * Forbidden, requires an appropriate role
+   */
+  403: boolean
+}
+
+export type HasSentenceVariedChargeOutcomeError =
+  HasSentenceVariedChargeOutcomeErrors[keyof HasSentenceVariedChargeOutcomeErrors]
+
+export type HasSentenceVariedChargeOutcomeResponses = {
+  /**
+   * Returns true or false to indicate whether the charge has a sentence varied outcome on an appeal hearing
+   */
+  200: boolean
+}
+
+export type HasSentenceVariedChargeOutcomeResponse =
+  HasSentenceVariedChargeOutcomeResponses[keyof HasSentenceVariedChargeOutcomeResponses]
 
 export type PagedSearchCourtCasesData = {
   body?: never

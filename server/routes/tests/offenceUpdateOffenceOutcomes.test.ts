@@ -6,6 +6,7 @@ import { appWithAllRoutes, defaultServices } from '../testutils/appSetup'
 
 let app: Express
 const originalApplyOutcomeToMultipleOffences = config.featureToggles.applyOutcomeToMultipleOffences
+const originalChargeValue = config.featureToggles.chargeValue
 
 beforeEach(() => {
   app = appWithAllRoutes({})
@@ -13,7 +14,57 @@ beforeEach(() => {
 
 afterEach(() => {
   config.featureToggles.applyOutcomeToMultipleOffences = originalApplyOutcomeToMultipleOffences
+  config.featureToggles.chargeValue = originalChargeValue
   jest.resetAllMocks()
+})
+
+describe('GET Which offences does the new outcome apply to', () => {
+  const url = '/person/A1234AB/edit-court-case/0/add-court-appearance/0/offences/1/which-offences-outcome-applies-to'
+
+  beforeEach(() => {
+    defaultServices.courtAppearanceService.getSessionCourtAppearance.mockReturnValue({
+      appearanceUuid: '1',
+      offences: [
+        { chargeUuid: '1', offenceCode: 'TH68010', offenceValue: 99.9 },
+        { chargeUuid: '2', offenceCode: 'TH68010', offenceValue: 0 },
+        { chargeUuid: '3', offenceCode: 'TH68010', offenceValue: -1 },
+        { chargeUuid: '4', offenceCode: 'TH68010' },
+        { chargeUuid: '5', offenceCode: 'TH68010', outcomeUuid: '5', updatedOutcome: true },
+      ],
+    })
+    defaultServices.manageOffencesService.getOffenceMap.mockResolvedValue({ TH68010: 'A theft offence' })
+    defaultServices.offenceService.getOutcomeUpdateChargeUuids.mockReturnValue([])
+  })
+
+  it('displays available values and locks the originally selected offence', async () => {
+    config.featureToggles.applyOutcomeToMultipleOffences = true
+    config.featureToggles.chargeValue = true
+    const res = await request(app).get(`${url}?backTo=updateOffenceOutcomes`).expect(200)
+    const $ = cheerio.load(res.text)
+    const firstOffence = $('input[type="checkbox"][value="1"]')
+
+    expect(firstOffence.is(':checked')).toBe(true)
+    expect(firstOffence.is(':disabled')).toBe(true)
+    expect(firstOffence.parent().text()).toContain('Value - £99.90')
+    expect($('input[type="hidden"][name="offenceChargeUuids"]').val()).toBe('1')
+    expect($('input[type="checkbox"][value="2"]').parent().text()).toContain('Value - £0')
+    expect($('input[type="checkbox"][value="3"]').parent().text()).not.toContain('Value -')
+    expect($('input[type="checkbox"][value="4"]').parent().text()).not.toContain('Value -')
+    expect($('input[type="checkbox"][value="5"]').length).toBe(0)
+  })
+
+  it.each([
+    { bulkFlag: false, valueFlag: true, backTo: 'updateOffenceOutcomes' },
+    { bulkFlag: true, valueFlag: false, backTo: 'updateOffenceOutcomes' },
+    { bulkFlag: true, valueFlag: true, backTo: 'reviewOffences' },
+  ])('does not display values outside the enabled sentencing journey', async ({ bulkFlag, valueFlag, backTo }) => {
+    config.featureToggles.applyOutcomeToMultipleOffences = bulkFlag
+    config.featureToggles.chargeValue = valueFlag
+    const res = await request(app).get(`${url}?backTo=${backTo}`).expect(200)
+    const $ = cheerio.load(res.text)
+
+    expect($('input[type="checkbox"][value="1"]').parent().text()).not.toContain('Value -')
+  })
 })
 
 describe('GET Update offence outcomes', () => {

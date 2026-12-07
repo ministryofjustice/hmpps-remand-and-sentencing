@@ -392,7 +392,9 @@ export default class OffenceRoutes extends BaseRoutes {
       return res.redirect(returnUrl)
     }
     this.offenceService.clearAllOffences(req.session, nomsId, courtCaseReference)
-    this.offenceService.setSessionOffence(req.session, nomsId, courtCaseReference, structuredClone(offence))
+    const offenceDraft = structuredClone(offence)
+    delete offenceDraft.bulkOutcomeSentenceNeedsUpdate
+    this.offenceService.setSessionOffence(req.session, nomsId, courtCaseReference, offenceDraft)
     this.offenceService.setSentenceReturnUrlKey(
       req.session,
       nomsId,
@@ -706,6 +708,11 @@ export default class OffenceRoutes extends BaseRoutes {
           )
         }
         const offence = this.offenceService.getSessionOffence(stagedSession, nomsId, courtCaseReference, uuid)
+        if (results[index].outcome.outcomeType === 'SENTENCING') {
+          offence.bulkOutcomeSentenceNeedsUpdate = true
+        } else {
+          delete offence.bulkOutcomeSentenceNeedsUpdate
+        }
         this.courtAppearanceService.addOffence(req.session, nomsId, uuid, offence, appearanceReference)
         this.offenceService.clearOffence(req.session, nomsId, courtCaseReference, uuid)
       })
@@ -3509,7 +3516,11 @@ export default class OffenceRoutes extends BaseRoutes {
       (acc, offence, index) => {
         const [unchangedList, custodialList, nonCustodialList] = acc
 
-        if (offence.outcomeUuid && offence.updatedOutcome) {
+        if (
+          offence.outcomeUuid &&
+          offence.updatedOutcome &&
+          !(config.featureToggles.applyOutcomeToMultipleOffences && offence.bulkOutcomeSentenceNeedsUpdate)
+        ) {
           const outcome = outcomeMap[offence.outcomeUuid]
 
           if (outcome.outcomeType === 'SENTENCING') {

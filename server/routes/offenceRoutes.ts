@@ -1,4 +1,5 @@
 import { RequestHandler } from 'express'
+import type { SessionData } from 'express-session'
 import type {
   OffenceAlternativePeriodLengthForm,
   OffenceConfirmOffenceForm,
@@ -361,6 +362,53 @@ export default class OffenceRoutes extends BaseRoutes {
     )
   }
 
+  public loadUpdateOffenceSentence: RequestHandler = async (req, res): Promise<void> => {
+    const {
+      nomsId,
+      courtCaseReference,
+      chargeUuid,
+      appearanceReference,
+      addOrEditCourtCase,
+      addOrEditCourtAppearance,
+    } = req.params
+    const returnUrl = JourneyUrls.updateOffenceOutcomes(
+      nomsId,
+      addOrEditCourtCase,
+      courtCaseReference,
+      addOrEditCourtAppearance,
+      appearanceReference,
+    )
+    const offence = this.courtAppearanceService.getOffence(req.session, nomsId, chargeUuid, appearanceReference)
+    if (
+      !config.featureToggles.applyOutcomeToMultipleOffences ||
+      this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference) !== 'SENTENCING' ||
+      !offence?.updatedOutcome ||
+      !offence.sentence
+    ) {
+      req.flash('errors', [{ text: 'This sentence cannot be updated', href: '#offences' }])
+      return res.redirect(returnUrl)
+    }
+    const outcome = await this.refDataService.getChargeOutcomeById(offence.outcomeUuid, req.user.username)
+    if (outcome.outcomeType !== 'SENTENCING') {
+      req.flash('errors', [{ text: 'This sentence cannot be updated', href: '#offences' }])
+      return res.redirect(returnUrl)
+    }
+    this.offenceService.clearAllOffences(req.session, nomsId, courtCaseReference)
+    const offenceDraft = structuredClone(offence)
+    delete offenceDraft.bulkOutcomeSentenceNeedsUpdate
+    this.offenceService.setSessionOffence(req.session, nomsId, courtCaseReference, offenceDraft)
+    this.offenceService.setSentenceReturnUrlKey(
+      req.session,
+      nomsId,
+      courtCaseReference,
+      chargeUuid,
+      'updateOffenceOutcomes',
+    )
+    return res.redirect(
+      `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/offences/${chargeUuid}/count-number`,
+    )
+  }
+
   public getMoreThanOneOffenceToBeUpdated: RequestHandler = async (req, res): Promise<void> => {
     const {
       nomsId,
@@ -518,9 +566,13 @@ export default class OffenceRoutes extends BaseRoutes {
         chargeUuid,
         appearanceReference,
       )
-      delete existingOffence.outcomeUuid
-      this.offenceService.setSessionOffence(req.session, nomsId, courtCaseReference, existingOffence)
-      offence = existingOffence
+      const offenceDraft =
+        backTo === 'updateOffenceOutcomes' && config.featureToggles.applyOutcomeToMultipleOffences
+          ? structuredClone(existingOffence)
+          : existingOffence
+      delete offenceDraft.outcomeUuid
+      this.offenceService.setSessionOffence(req.session, nomsId, courtCaseReference, offenceDraft)
+      offence = offenceDraft
     }
     let offenceOutcomeForm = (req.flash('offenceOutcomeForm')[0] || {}) as OffenceOffenceOutcomeForm
     if (Object.keys(offenceOutcomeForm).length === 0) {
@@ -595,6 +647,88 @@ export default class OffenceRoutes extends BaseRoutes {
     const offenceOutcomeForm = trimForm<OffenceOffenceOutcomeForm>(req.body)
     const outcomeUpdateChargeUuids = this.offenceService.getOutcomeUpdateChargeUuids(req.session)
     const isMultipleOffences = outcomeUpdateChargeUuids.length > 1
+
+    if (
+      isMultipleOffences &&
+      backTo === 'updateOffenceOutcomes' &&
+      outcomeFlow === OutcomeFlow.WHICH_OFFENCES &&
+      config.featureToggles.applyOutcomeToMultipleOffences &&
+      this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference) === 'SENTENCING'
+    ) {
+      const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(
+        req.session,
+        nomsId,
+        appearanceReference,
+      )
+      const eligibleOffences = courtAppearance.offences.filter(
+        offence => !(offence.outcomeUuid && offence.updatedOutcome),
+      )
+      const selectedOffences = outcomeUpdateChargeUuids.map(uuid =>
+        eligibleOffences.find(offence => offence.chargeUuid === uuid),
+      )
+      if (!outcomeUpdateChargeUuids.includes(chargeUuid) || selectedOffences.some(offence => !offence)) {
+        this.offenceService.clearOutcomeUpdateChargeUuids(req.session)
+        req.flash('errors', [{ text: 'Select valid offences to update', href: '#offenceChargeUuids' }])
+        return res.redirect(
+          `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/offences/${chargeUuid}/which-offences-outcome-applies-to?backTo=${backTo}`,
+        )
+      }
+
+      const stagedSession: Partial<SessionData> = { offences: new Map<string, Offence>() }
+      selectedOffences.forEach(offence =>
+        this.offenceService.setSessionOffence(stagedSession, nomsId, courtCaseReference, structuredClone(offence)),
+      )
+      const results = await Promise.all(
+        outcomeUpdateChargeUuids.map(uuid =>
+          this.offenceService.updateOffenceOutcome(
+            stagedSession,
+            nomsId,
+            courtCaseReference,
+            offenceOutcomeForm,
+            uuid,
+            req.user.username,
+          ),
+        ),
+      )
+      const failedResult = results.find(result => result.errors.length > 0)
+      if (failedResult) {
+        req.flash('errors', failedResult.errors)
+        req.flash('offenceOutcomeForm', { ...offenceOutcomeForm })
+        return res.redirect(
+          `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/offences/${chargeUuid}/update-offence-outcome?hasErrors=true&backTo=${backTo}&outcomeFlow=${outcomeFlow}`,
+        )
+      }
+
+      outcomeUpdateChargeUuids.forEach((uuid, index) => {
+        if (results[index].outcome.outcomeType === 'SENTENCING') {
+          this.offenceService.setSentenceReturnUrlKey(
+            stagedSession,
+            nomsId,
+            courtCaseReference,
+            uuid,
+            'updateOffenceOutcomes',
+          )
+        }
+        const offence = this.offenceService.getSessionOffence(stagedSession, nomsId, courtCaseReference, uuid)
+        if (results[index].outcome.outcomeType === 'SENTENCING') {
+          offence.bulkOutcomeSentenceNeedsUpdate = true
+        } else {
+          delete offence.bulkOutcomeSentenceNeedsUpdate
+        }
+        this.courtAppearanceService.addOffence(req.session, nomsId, uuid, offence, appearanceReference)
+        this.offenceService.clearOffence(req.session, nomsId, courtCaseReference, uuid)
+      })
+      this.offenceService.clearOutcomeUpdateChargeUuids(req.session)
+      return res.redirect(
+        JourneyUrls.updateOffenceOutcomes(
+          nomsId,
+          addOrEditCourtCase,
+          courtCaseReference,
+          addOrEditCourtAppearance,
+          appearanceReference,
+        ),
+      )
+    }
 
     const { errors, outcome } = await this.offenceService.updateOffenceOutcome(
       req.session,
@@ -3389,7 +3523,11 @@ export default class OffenceRoutes extends BaseRoutes {
       (acc, offence, index) => {
         const [unchangedList, custodialList, nonCustodialList] = acc
 
-        if (offence.outcomeUuid && offence.updatedOutcome) {
+        if (
+          offence.outcomeUuid &&
+          offence.updatedOutcome &&
+          !(config.featureToggles.applyOutcomeToMultipleOffences && offence.bulkOutcomeSentenceNeedsUpdate)
+        ) {
           const outcome = outcomeMap[offence.outcomeUuid]
 
           if (outcome.outcomeType === 'SENTENCING') {

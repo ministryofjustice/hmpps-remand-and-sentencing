@@ -5,6 +5,7 @@ import OffenceUpdateOffenceOutcomesPage from '../../pages/offenceUpdateOffenceOu
 import OffenceBulkOffenceToBeUpdatedPage from '../../pages/offenceBulkOffenceToBeUpdatedPage'
 import OffenceUpdateOutcomePage from '../../pages/offenceUpdateOutcomePage'
 import OffenceWhichOffencesOutcomeAppliesToPage from '../../pages/offenceWhichOffencesOutcomeAppliesToPage'
+import OffenceCountNumberPage from '../../pages/offenceCountNumberPage'
 
 context('Apply outcome to multiple offences feature flag', () => {
   const courtCaseUuid = '3fa85f64-5717-4562-b3fc-2c963f66afa6'
@@ -127,6 +128,50 @@ context('Apply outcome to multiple offences feature flag', () => {
         )
     })
 
+    it('shows the existing outcome options without an offence hint for multiple offences', () => {
+      cy.task('stubGetAllChargeOutcomes', [
+        {
+          outcomeUuid: '63920fee-e43a-45ff-a92d-4679f1af2527',
+          outcomeName: 'Imprisonment',
+          outcomeType: 'SENTENCING',
+          displayOrder: 10,
+          status: 'ACTIVE',
+        },
+        {
+          outcomeUuid: '93920fee-e43a-45ff-a92d-4679f1af2528',
+          outcomeName: 'Detention in a young offender institution',
+          outcomeType: 'SENTENCING',
+          displayOrder: 20,
+          status: 'ACTIVE',
+        },
+      ])
+      const expectedOptions = [
+        { label: 'Imprisonment', checked: false },
+        { label: 'Detention in a young offender institution', checked: false },
+      ]
+
+      const questionPage = Page.verifyOnPage(OffenceBulkOffenceToBeUpdatedPage)
+      questionPage.radioLabelSelector('false').click()
+      questionPage.continueButton().click()
+      const singleOutcomePage = Page.verifyOnPage(OffenceUpdateOutcomePage)
+      singleOutcomePage.offenceHint().should('contain', 'TH68010 - A theft offence')
+      singleOutcomePage.radios().getRadioOptions().should('deep.equal', expectedOptions)
+
+      singleOutcomePage.backLink().click()
+      Page.verifyOnPage(OffenceBulkOffenceToBeUpdatedPage).radioLabelSelector('true').click()
+      questionPage.continueButton().click()
+      const offencesPage = Page.verifyOnPage(OffenceWhichOffencesOutcomeAppliesToPage)
+      offencesPage.checkboxLabelSelector(secondChargeUuid).click()
+      offencesPage.continueButton().click()
+
+      const multipleOutcomePage = Page.verifyOnPageTitle(
+        OffenceUpdateOutcomePage,
+        'What is the new outcome for these offences?',
+      )
+      multipleOutcomePage.offenceHint().should('not.exist')
+      multipleOutcomePage.radios().getRadioOptions().should('deep.equal', expectedOptions)
+    })
+
     it('retains additional offence selections when returning from the plural outcome page', () => {
       const questionPage = Page.verifyOnPage(OffenceBulkOffenceToBeUpdatedPage)
       questionPage.radioLabelSelector('true').click()
@@ -151,6 +196,84 @@ context('Apply outcome to multiple offences feature flag', () => {
       offencesPage.checkboxSelector(chargeUuid).should('be.checked').and('be.disabled')
       offencesPage.checkboxSelector(secondChargeUuid).should('be.checked')
       offencesPage.checkboxSelector(thirdChargeUuid).should('be.checked')
+    })
+
+    it('applies the selected outcome only to the selected offences', () => {
+      cy.task('stubGetChargeOutcomeById', {
+        outcomeUuid: '63920fee-e43a-45ff-a92d-4679f1af2527',
+        outcomeName: 'Imprisonment',
+        outcomeType: 'SENTENCING',
+      })
+      cy.task('stubGetChargeOutcomesByIds', [
+        {
+          outcomeUuid: '85ffc6bf-6a2c-4f2b-8db8-5b466b602537',
+          outcomeName: 'Remanded in custody',
+          outcomeType: 'REMAND',
+        },
+        {
+          outcomeUuid: '63920fee-e43a-45ff-a92d-4679f1af2527',
+          outcomeName: 'Imprisonment',
+          outcomeType: 'SENTENCING',
+        },
+      ])
+      const questionPage = Page.verifyOnPage(OffenceBulkOffenceToBeUpdatedPage)
+      questionPage.radioLabelSelector('true').click()
+      questionPage.continueButton().click()
+      const offencesPage = Page.verifyOnPage(OffenceWhichOffencesOutcomeAppliesToPage)
+      offencesPage.checkboxLabelSelector(secondChargeUuid).click()
+      offencesPage.continueButton().click()
+
+      const outcomePage = Page.verifyOnPageTitle(
+        OffenceUpdateOutcomePage,
+        'What is the new outcome for these offences?',
+      )
+      outcomePage.radioLabelContains('Imprisonment').click()
+      outcomePage.continueButton().click()
+
+      Page.verifyOnPage(OffenceUpdateOffenceOutcomesPage)
+      cy.contains('h2', 'Offences with updated outcomes (0)').should('be.visible')
+      cy.contains('h2', 'Offences with outcomes that need updating (3)').should('be.visible')
+      ;[chargeUuid, secondChargeUuid].forEach(uuid => {
+        cy.get(`[data-qa="offencesNeedUpdating"]`)
+          .find(`[data-qa="update-sentence-link-${uuid}"]`)
+          .should('be.visible')
+          .and('contain', 'Update sentence')
+          .closest('.offence-card')
+          .should('contain', 'Imprisonment')
+      })
+      Page.verifyOnPage(OffenceUpdateOffenceOutcomesPage)
+        .updateOutcomeLink(thirdChargeUuid)
+        .should('be.visible')
+        .closest('.offence-card')
+        .should('not.contain', 'Imprisonment')
+
+      cy.reload()
+      cy.get(`[data-qa="update-sentence-link-${secondChargeUuid}"]`).click()
+      Page.verifyOnPage(OffenceCountNumberPage)
+      cy.location('pathname').should('eq', `${appearanceUrl}/offences/${secondChargeUuid}/count-number`)
+    })
+
+    it('does not apply an outcome when none is selected', () => {
+      const questionPage = Page.verifyOnPage(OffenceBulkOffenceToBeUpdatedPage)
+      questionPage.radioLabelSelector('true').click()
+      questionPage.continueButton().click()
+      const offencesPage = Page.verifyOnPage(OffenceWhichOffencesOutcomeAppliesToPage)
+      offencesPage.checkboxLabelSelector(secondChargeUuid).click()
+      offencesPage.continueButton().click()
+
+      const outcomePage = Page.verifyOnPageTitle(
+        OffenceUpdateOutcomePage,
+        'What is the new outcome for these offences?',
+      )
+      outcomePage.continueButton().click()
+      outcomePage.errorSummary().should('contain', 'You must select the new outcome for this offence')
+      outcomePage.backLink().click()
+      Page.verifyOnPage(OffenceWhichOffencesOutcomeAppliesToPage)
+      offencesPage.checkboxSelector(chargeUuid).should('be.checked')
+      offencesPage.checkboxSelector(secondChargeUuid).should('be.checked')
+
+      cy.visit(`${appearanceUrl}/update-offence-outcomes`)
+      cy.contains('h2', 'Offences with updated outcomes (0)').should('be.visible')
     })
   })
 

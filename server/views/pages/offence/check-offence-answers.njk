@@ -8,6 +8,15 @@
 {% from "components/cancelHearingButton/macro.njk" import cancelToConfirm %}
 
 
+{% set addOffenceButton = {
+    text: "Add an offence" ,
+    classes: "govuk-button--link",
+    href: "/person/" + nomsId + "/" + addOrEditCourtCase + "/" + courtCaseReference  + "/" + addOrEditCourtAppearance + "/" + appearanceReference + "/offences/" + offences | length + "/add-another-offence",
+    attributes: {
+        "data-qa": "addAnotherOffence"
+    }
+} %}
+
 {% set hideOffences = true %}
 
 {% set pageTitle = applicationName + " - Check offences" %}
@@ -15,7 +24,13 @@
     {% block pageContent %}
         {% include "../../partials/offenceCaption.njk" %}
         <h1 class="govuk-heading-l">
-            You have added {{courtAppearance.offences.length }} {{"offence" if courtAppearance.offences.length === 1 else "offences"}}
+            {% if not courtAppearance.isCommonPlatformJourney %}
+                You have added {{courtAppearance.offences.length }} {{"offence" if courtAppearance.offences.length === 1 else "offences"}}
+            {% elif offencesToReview.length == 0 %}
+                Review offences
+            {% else %}
+                Add missing offence information
+            {% endif %}
         </h1>
 
         {% if courtAppearance.warrantType === 'SENTENCING' %}
@@ -35,19 +50,18 @@
             }) }}
         {% endif %}
 
-        {{ govukButton({
-            text: "Add an offence" ,
-            classes: "govuk-button--link",
-            href: "/person/" + nomsId + "/" + addOrEditCourtCase + "/" + courtCaseReference  + "/" + addOrEditCourtAppearance + "/" + appearanceReference + "/offences/" + offences | length + "/add-another-offence",
-            attributes: {
-                "data-qa": "addAnotherOffence"
-            }
-        }) }}
+        {% if not courtAppearance.isCommonPlatformJourney %}
+            {{govukButton(addOffenceButton)}}
+        {% endif %}
 
-        {% if courtAppearance.warrantType === 'SENTENCING' %}
+        {% if courtAppearance.warrantType === 'SENTENCING' or courtAppearance.isCommonPlatformJourney %}
             {% include "../../partials/displayCustodialNonCustodialOffenceCards.njk" %}
         {% else %}
             {% include "../../partials/displayAllOffenceCards.njk" %}
+        {% endif %}
+
+        {% if courtAppearance.isCommonPlatformJourney %}
+            {{govukButton(addOffenceButton)}}
         {% endif %}
 
         {% if offences.length > 0 %}

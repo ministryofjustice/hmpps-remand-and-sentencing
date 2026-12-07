@@ -1,5 +1,5 @@
 import dayjs from 'dayjs'
-import type { Sentence, Offence } from 'models'
+import type { Sentence, Offence, SentenceLength } from 'models'
 import config from '../config'
 import sentenceTypePeriodLengths from '../resources/sentenceTypePeriodLengths'
 import {
@@ -10,6 +10,7 @@ import {
   UploadedDocument,
 } from '../@types/remandAndSentencingApi'
 import { getDocumentTypeNameMap } from '../resources/documentTypes'
+import periodLengthTypeHeadings from '../resources/PeriodLengthTypeHeadings'
 
 const properCase = (word: string): string =>
   word.length >= 1 ? word[0]!.toUpperCase() + word.toLowerCase().slice(1) : word
@@ -102,7 +103,18 @@ export const notEnteredIfSentenced = (offence: Offence) => {
   }
   return undefined
 }
-
+export const blankPeriodLengths = (offence: Offence): SentenceLength[] => {
+  if (offence.sentence?.sentenceTypeId && offence.sentence?.sentenceTypeClassification) {
+    // Sentence type is set, but no periods lengths entered.
+    return sentenceTypePeriodLengths[offence.sentence.sentenceTypeClassification]?.periodLengths.map(it => {
+      return {
+        periodLengthType: it.type,
+        description: periodLengthTypeHeadings[it.type],
+      }
+    })
+  }
+  return undefined
+}
 export const outcomeValueOrLegacy = (outcomeValue: string, legacyData: Record<string, never>) => {
   if (outcomeValue) {
     return outcomeValue

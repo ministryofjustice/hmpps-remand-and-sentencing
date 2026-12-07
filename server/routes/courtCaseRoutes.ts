@@ -154,7 +154,7 @@ export default class CourtCaseRoutes extends BaseRoutes {
       ),
       this.courtCasesReleaseDatesService.getServiceDefinitions(nomsId, token),
     ])
-    if (config.featureToggles.checkAutomaticSentenceFix && courtCases.anyConsecutiveToFixes) {
+    if (courtCases.anyConsecutiveToFixes) {
       return res.redirect(
         JourneyUrls.checkAutomaticSentenceFix(
           nomsId,
@@ -175,7 +175,7 @@ export default class CourtCaseRoutes extends BaseRoutes {
       .filter(courtCase => courtCase.hasUnconfirmedConsecutiveToFixSentences)
       .map(courtCase => courtCase.courtCaseUuid)
     let unconfirmedCourtCasePromise = Promise.resolve({ courtCases: [] } as UnconfirmedCourtCases)
-    if (config.featureToggles.checkAutomaticSentenceFix && unconfirmedCourtCaseUuids.length > 0) {
+    if (unconfirmedCourtCaseUuids.length > 0) {
       unconfirmedCourtCasePromise = this.remandAndSentencingService.getUnconfirmedSentenceFixCourtCasesByUuids(
         unconfirmedCourtCaseUuids,
         req.user.username,

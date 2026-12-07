@@ -181,7 +181,16 @@ context('New Sentencing Court Case from hmcts data journey', () => {
       ])
     courtCaseTaskListPage.offencesLink().click()
 
-    let offenceCheckOffenceAnswersPage = new OffenceCheckOffenceAnswersPage('You have added 3 offence')
+    let offenceCheckOffenceAnswersPage = new OffenceCheckOffenceAnswersPage('Add missing offence information')
+    offenceCheckOffenceAnswersPage
+      .offencesToReviewHeading()
+      .should('have.text', 'Offences with missing information (2 of 3)')
+    offenceCheckOffenceAnswersPage
+      .custodialOffencesHeading()
+      .should('have.text', 'Offences with custodial outcomes (1)')
+    offenceCheckOffenceAnswersPage
+      .nonCustodialOffencesHeading()
+      .should('have.text', 'Offences with non-custodial outcomes (0)')
 
     const expectedCustodialSummary: Record<string, string> = {
       'Committed on': '04/07/2022',
@@ -233,7 +242,17 @@ context('New Sentencing Court Case from hmcts data journey', () => {
     editOffencePage = Page.verifyOnPageTitle(OffenceEditOffencePage, 'offence')
     editOffencePage.continueButton().click()
 
-    offenceCheckOffenceAnswersPage = new OffenceCheckOffenceAnswersPage('You have added 3 offence')
+    offenceCheckOffenceAnswersPage = new OffenceCheckOffenceAnswersPage('Add missing offence information')
+    offenceCheckOffenceAnswersPage
+      .offencesToReviewHeading()
+      .should('have.text', 'Offences with missing information (1 of 3)')
+    offenceCheckOffenceAnswersPage
+      .custodialOffencesHeading()
+      .should('have.text', 'Offences with custodial outcomes (1)')
+    offenceCheckOffenceAnswersPage
+      .nonCustodialOffencesHeading()
+      .should('have.text', 'Offences with non-custodial outcomes (1)')
+
     const expectedNonCustodialSummary: Record<string, string> = {
       'Committed on': '04/07/2022',
       Outcome: 'Lie on file',
@@ -277,6 +296,15 @@ context('New Sentencing Court Case from hmcts data journey', () => {
     sentenceConsecutiveToPage.continueButton().click()
     editOffencePage = Page.verifyOnPageTitle(OffenceEditOffencePage, 'offence')
     editOffencePage.continueButton().click()
+
+    offenceCheckOffenceAnswersPage = new OffenceCheckOffenceAnswersPage('Review offences')
+    offenceCheckOffenceAnswersPage.offencesToReviewHeading().should('not.exist')
+    offenceCheckOffenceAnswersPage
+      .custodialOffencesHeading()
+      .should('have.text', 'Offences with custodial outcomes (2)')
+    offenceCheckOffenceAnswersPage
+      .nonCustodialOffencesHeading()
+      .should('have.text', 'Offences with non-custodial outcomes (1)')
 
     offenceCheckOffenceAnswersPage.finishedAddingRadio().click()
     offenceCheckOffenceAnswersPage.finishAddingButton().click()

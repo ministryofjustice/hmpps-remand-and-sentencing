@@ -1,4 +1,5 @@
 import type { Express } from 'express'
+import type { Offence } from 'models'
 import * as cheerio from 'cheerio'
 import request from 'supertest'
 import config from '../../config'
@@ -86,6 +87,7 @@ describe('GET Update offence outcomes', () => {
       ],
       hasOverallSentenceLength: 'true',
     })
+
     defaultServices.remandAndSentencingService.getConsecutiveToDetails.mockResolvedValue({ sentences: [] })
     defaultServices.manageOffencesService.getOffenceMap.mockResolvedValue({})
     defaultServices.refDataService.getSentenceTypeMap.mockResolvedValue({})
@@ -160,5 +162,151 @@ describe('GET Update offence outcomes', () => {
     expect($('[data-qa="update-outcome-link-2"]').attr('href')).toBe(
       '/person/A1234AB/edit-court-case/0/add-court-appearance/0/offences/2/update-offence-outcome?backTo=updateOffenceOutcomes',
     )
+  })
+})
+
+describe('POST update outcome for multiple sentencing offences', () => {
+  const baseUrl = '/person/A1234AB/edit-court-case/case-1/add-court-appearance/appearance-1'
+  const offenceUrl = `${baseUrl}/offences/1`
+  let offences: Offence[]
+
+  beforeEach(() => {
+    config.featureToggles.applyOutcomeToMultipleOffences = true
+    offences = [
+      { chargeUuid: '1', offenceCode: 'O1', outcomeUuid: 'old', sentence: { sentenceUuid: 'old-sentence' } },
+      { chargeUuid: '2', offenceCode: 'O2', outcomeUuid: 'old' },
+      { chargeUuid: '3', offenceCode: 'O3', outcomeUuid: 'old' },
+    ]
+    defaultServices.courtAppearanceService.getWarrantType.mockReturnValue('SENTENCING')
+    defaultServices.courtAppearanceService.getSessionCourtAppearance.mockReturnValue({
+      appearanceUuid: 'appearance-1',
+      warrantType: 'SENTENCING',
+      offences,
+    })
+    defaultServices.courtAppearanceService.addOffence.mockImplementation((_session, _nomsId, uuid, offence) => {
+      const index = offences.findIndex(existing => existing.chargeUuid === uuid)
+      offences[index] = offence
+    })
+    const { default: OffenceService } = jest.requireActual<typeof import('../../services/offenceService')>(
+      '../../services/offenceService',
+    )
+    const offenceService = new OffenceService(
+      defaultServices.manageOffencesService,
+      defaultServices.remandAndSentencingService,
+      defaultServices.refDataService,
+    )
+    app = appWithAllRoutes({ services: { ...defaultServices, offenceService } })
+  })
+
+  it.each(['SENTENCING', 'NON_CUSTODIAL'] as const)(
+    'applies a %s outcome only to selected offences',
+    async outcomeType => {
+      defaultServices.refDataService.getChargeOutcomeById.mockResolvedValue({
+        outcomeUuid: 'new',
+        outcomeName: 'New outcome',
+        outcomeType,
+        displayOrder: 1,
+        dispositionCode: 'FINAL',
+        nomisCode: '1',
+        status: 'ACTIVE',
+      })
+      const agent = request.agent(app)
+      await agent
+        .post(`${offenceUrl}/which-offences-outcome-applies-to?backTo=updateOffenceOutcomes`)
+        .send({ offenceChargeUuids: ['1', '2'] })
+        .expect(302)
+      await agent
+        .post(`${offenceUrl}/update-offence-outcome?backTo=updateOffenceOutcomes&outcomeFlow=whichOffences`)
+        .send({ offenceOutcome: 'new' })
+        .expect(302)
+        .expect('Location', `${baseUrl}/update-offence-outcomes`)
+
+      expect(offences.slice(0, 2)).toEqual([
+        expect.objectContaining({ chargeUuid: '1', outcomeUuid: 'new', updatedOutcome: true }),
+        expect.objectContaining({ chargeUuid: '2', outcomeUuid: 'new', updatedOutcome: true }),
+      ])
+      expect(offences[2]).toEqual({ chargeUuid: '3', offenceCode: 'O3', outcomeUuid: 'old' })
+      if (outcomeType === 'SENTENCING') {
+        expect(offences[0].sentence.returnUrlKey).toBe('updateOffenceOutcomes')
+        expect(offences[1].sentence.returnUrlKey).toBe('updateOffenceOutcomes')
+        expect(offences[0].sentence.sentenceUuid).not.toBe(offences[1].sentence.sentenceUuid)
+      } else {
+        expect(offences[0].sentence).toBeUndefined()
+        expect(offences[1].sentence).toBeUndefined()
+      }
+    },
+  )
+
+  it('does not save any offence if an outcome lookup fails', async () => {
+    defaultServices.refDataService.getChargeOutcomeById
+      .mockResolvedValueOnce({
+        outcomeUuid: 'new',
+        outcomeName: 'New outcome',
+        outcomeType: 'SENTENCING',
+        displayOrder: 1,
+        dispositionCode: 'FINAL',
+        nomisCode: '1',
+        status: 'ACTIVE',
+      })
+      .mockRejectedValueOnce(new Error('Outcome lookup failed'))
+    const agent = request.agent(app)
+    await agent
+      .post(`${offenceUrl}/which-offences-outcome-applies-to?backTo=updateOffenceOutcomes`)
+      .send({ offenceChargeUuids: ['1', '2'] })
+      .expect(302)
+    await agent
+      .post(`${offenceUrl}/update-offence-outcome?backTo=updateOffenceOutcomes&outcomeFlow=whichOffences`)
+      .send({ offenceOutcome: 'new' })
+      .expect(500)
+
+    expect(defaultServices.courtAppearanceService.addOffence).not.toHaveBeenCalled()
+    expect(offences.map(offence => offence.outcomeUuid)).toEqual(['old', 'old', 'old'])
+  })
+
+  it('updates the sentence of one selected offence without changing the others', async () => {
+    defaultServices.refDataService.getChargeOutcomeById.mockResolvedValue({
+      outcomeUuid: 'new',
+      outcomeName: 'New outcome',
+      outcomeType: 'SENTENCING',
+      displayOrder: 1,
+      dispositionCode: 'FINAL',
+      nomisCode: '1',
+      status: 'ACTIVE',
+    })
+    defaultServices.courtAppearanceService.getOffence.mockImplementation((_session, _nomsId, uuid) =>
+      offences.find(offence => offence.chargeUuid === uuid),
+    )
+    defaultServices.courtAppearanceService.getCountNumbers.mockReturnValue([])
+    defaultServices.remandAndSentencingService.getCourtCaseCountNumbers.mockResolvedValue({ countNumbers: [] })
+    defaultServices.courtAppearanceService.sentenceIsInChain.mockReturnValue(false)
+    const agent = request.agent(app)
+    await agent
+      .post(`${offenceUrl}/which-offences-outcome-applies-to?backTo=updateOffenceOutcomes`)
+      .send({ offenceChargeUuids: ['1', '2'] })
+      .expect(302)
+    await agent
+      .post(`${offenceUrl}/update-offence-outcome?backTo=updateOffenceOutcomes&outcomeFlow=whichOffences`)
+      .send({ offenceOutcome: 'new' })
+      .expect(302)
+
+    const untouchedOffences = structuredClone([offences[0], offences[2]])
+    defaultServices.courtAppearanceService.addOffence.mockClear()
+    await agent
+      .get(`${baseUrl}/offences/2/load-update-sentence`)
+      .expect(302)
+      .expect('Location', `${baseUrl}/offences/2/count-number`)
+    await agent
+      .post(`${baseUrl}/offences/2/count-number`)
+      .send({ hasCountNumber: 'true', countNumber: '2' })
+      .expect(302)
+    await agent
+      .post(`${baseUrl}/offences/2/sentence-serve-type`)
+      .send({ sentenceServeType: 'CONCURRENT' })
+      .expect(302)
+      .expect('Location', `${baseUrl}/update-offence-outcomes`)
+
+    expect(defaultServices.courtAppearanceService.addOffence).toHaveBeenCalledTimes(1)
+    expect([offences[0], offences[2]]).toEqual(untouchedOffences)
+    expect(offences[1].sentence).toMatchObject({ countNumber: '2', sentenceServeType: 'CONCURRENT' })
   })
 })

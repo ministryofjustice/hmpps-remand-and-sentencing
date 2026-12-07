@@ -32,6 +32,28 @@ describe('courtAppearanceService', () => {
     service = new CourtAppearanceService(remandAndSentencingService, refDataService)
   })
 
+  it('requires sentence details before completing an offence with a newly created sentence', () => {
+    const courtAppearance: CourtAppearance = {
+      appearanceUuid: 'appearance',
+      offences: [
+        {
+          chargeUuid: '1',
+          offenceStartDate: new Date('2023-01-01'),
+          outcomeUuid: 'outcome',
+          sentence: { sentenceUuid: 'sentence' },
+        },
+      ],
+    }
+    const session: Partial<SessionData> = {
+      courtAppearances: Object.assign(new Map<string, CourtAppearance>(), { P123: courtAppearance }),
+    }
+
+    const errors = service.validateAllOffences(session, 'P123', 'appearance')
+    expect(errors.map(error => error.text)).toEqual(
+      expect.arrayContaining(['Select a sentence type', 'Enter a conviction date', 'Enter a sentence length']),
+    )
+  })
+
   it('must reset chain when multiple sentences are consecutive to same sentence', () => {
     const nomsId = 'P123'
     const toBeDeletedOffence = {

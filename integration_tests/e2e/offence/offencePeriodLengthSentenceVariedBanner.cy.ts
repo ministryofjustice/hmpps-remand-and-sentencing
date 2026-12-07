@@ -63,8 +63,9 @@ context('Edit sentence length - sentence varied banner', () => {
     })
   })
 
-  it('should display the important banner when the case has a sentence varied appeal', () => {
-    cy.task('stubGetCourtCaseWithSentenceAppeal')
+  it('should display the important banner when the charge has a sentence varied outcome', () => {
+    cy.task('stubGetCourtCaseWithSentencingAppearance')
+    cy.task('stubHasSentenceVariedChargeOutcome', { hasSentenceVariedChargeOutcome: true })
     navigateToEditSentenceLength()
     cy.get('[data-qa=sentence-varied-banner]').within(() => {
       cy.contains('Important')
@@ -72,11 +73,9 @@ context('Edit sentence length - sentence varied banner', () => {
     })
   })
 
-  it('should not display the important banner when no appeal outcome sentence varied exists', () => {
-    cy.task('stubGetCourtCaseWithSentenceAppeal', {
-      outcomeName: 'Appeal dismissed',
-      relatedChargeOutcomeUuid: '019daf9e-0d4d-7afb-b2ac-2af9d378f999',
-    })
+  it('should not display the banner when the charge has no sentence varied outcome', () => {
+    cy.task('stubGetCourtCaseWithSentencingAppearance')
+    cy.task('stubHasSentenceVariedChargeOutcome', { hasSentenceVariedChargeOutcome: false })
     navigateToEditSentenceLength()
     cy.get('[data-qa=sentence-varied-banner]').should('not.exist')
   })

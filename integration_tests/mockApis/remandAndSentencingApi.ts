@@ -3367,10 +3367,7 @@ export default {
       },
     })
   },
-  stubGetCourtCaseWithSentenceAppeal: ({
-    outcomeName = 'Sentence varied',
-    relatedChargeOutcomeUuid = '019daf9e-0d4d-7afb-b2ac-2af9d378f223',
-  }: { outcomeName?: string; relatedChargeOutcomeUuid?: string } = {}): SuperAgentRequest => {
+  stubGetCourtCaseWithSentencingAppearance: (): SuperAgentRequest => {
     const courtCaseUuid = '3fa85f64-5717-4562-b3fc-2c963f66afa6'
     const sentencingAppearance = {
       appearanceUuid: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
@@ -3414,25 +3411,6 @@ export default {
       deleteStatus: 'NOT_SUPPORTED',
       periodLengths: [],
     }
-    const appealAppearance = {
-      appearanceUuid: '7f1d5f0e-3b0a-4a39-9a9c-6a1c0b6d9c11',
-      outcome: {
-        outcomeUuid: '019daf9e-0d4d-7afb-b2ac-2af9d378f224',
-        outcomeName,
-        nomisCode: '9999',
-        outcomeType: 'APPEAL',
-        displayOrder: 10,
-        relatedChargeOutcomeUuid,
-      },
-      courtCode: 'ACCRYC',
-      courtCaseReference: 'C894623',
-      warrantType: 'APPEAL',
-      appearanceDate: '2024-03-15',
-      criminalAppealOfficeReference: 'G35461',
-      charges: [],
-      deleteStatus: 'NOT_SUPPORTED',
-      periodLengths: [],
-    }
     return stubFor({
       request: {
         method: 'GET',
@@ -3444,9 +3422,30 @@ export default {
         jsonBody: {
           prisonerId: 'A1234AB',
           courtCaseUuid,
-          latestAppearance: appealAppearance,
-          appearances: [appealAppearance, sentencingAppearance],
+          latestAppearance: sentencingAppearance,
+          appearances: [sentencingAppearance],
         },
+      },
+    })
+  },
+  stubHasSentenceVariedChargeOutcome: ({
+    courtCaseUuid = '3fa85f64-5717-4562-b3fc-2c963f66afa6',
+    chargeUuid = '71bb9f7e-971c-4c34-9a33-43478baee74f',
+    hasSentenceVariedChargeOutcome = true,
+  }: {
+    courtCaseUuid?: string
+    chargeUuid?: string
+    hasSentenceVariedChargeOutcome?: boolean
+  } = {}): SuperAgentRequest => {
+    return stubFor({
+      request: {
+        method: 'GET',
+        urlPath: `/remand-and-sentencing-api/court-case/${courtCaseUuid}/charge/${chargeUuid}/sentence-varied`,
+      },
+      response: {
+        status: 200,
+        headers: { 'Content-Type': 'application/json;charset=UTF-8' },
+        jsonBody: hasSentenceVariedChargeOutcome,
       },
     })
   },

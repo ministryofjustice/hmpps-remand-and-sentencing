@@ -52,9 +52,6 @@ describe('GET Offence period length', () => {
     })
 
     it('should show banner on sentence length when case has a sentence varied appeal', () => {
-      defaultServices.remandAndSentencingService.getCourtCaseDetails.mockResolvedValue({
-        appearances: [{ warrantType: 'APPEAL', outcome: { outcomeName: 'Sentence varied' } }],
-      } as never)
       defaultServices.appealsService.hasSentenceVariedAppeal.mockResolvedValue(true)
       return request(app)
         .get(`${url}?periodLengthType=SENTENCE_LENGTH`)
@@ -64,13 +61,15 @@ describe('GET Offence period length', () => {
             'If you are updating the sentence length because an appeal outcome is varied, you may need to manually update the calculated release dates.',
           )
           expect($('[data-qa=sentence-varied-banner]').text()).toContain('Important')
+          expect(defaultServices.appealsService.hasSentenceVariedAppeal).toHaveBeenCalledWith(
+            '3fa85f64-5717-4562-b3fc-2c963f66afa6',
+            '0',
+            'user1',
+          )
         })
     })
 
     it('should not show banner when there is no sentence varied appeal', () => {
-      defaultServices.remandAndSentencingService.getCourtCaseDetails.mockResolvedValue({
-        appearances: [{ warrantType: 'SENTENCING', outcome: { outcomeName: 'Imprisonment' } }],
-      } as never)
       defaultServices.appealsService.hasSentenceVariedAppeal.mockResolvedValue(false)
       return request(app)
         .get(`${url}?periodLengthType=SENTENCE_LENGTH`)

@@ -1694,7 +1694,7 @@ export default class OffenceRoutes extends BaseRoutes {
     const offenceHint = await this.getOffenceHint(offence, req.user.username)
     const editCourtCaseMode = addOrEditCourtCase === 'edit-court-case'
     const hasSentenceVariedAppeal = editCourtCaseMode
-      ? await this.appealsService.hasSentenceVariedAppeal(courtCaseReference, req.user.username)
+      ? await this.appealsService.hasSentenceVariedAppeal(courtCaseReference, chargeUuid, req.user.username)
       : false
     const showSentenceVariedBanner = periodLengthType === 'SENTENCE_LENGTH' && hasSentenceVariedAppeal
     return res.render('pages/offence/period-length', {

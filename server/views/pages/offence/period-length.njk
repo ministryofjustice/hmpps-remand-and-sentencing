@@ -11,7 +11,7 @@
 {% block pageContent %}
             {% if showSentenceVariedBanner %}
                 {{ govukNotificationBanner({
-                    text: "If you are updating the sentence length because an appeal outcome is varied, you may need to manually update the calculated release dates.",
+                    text: "If you are updating the " + periodLengthHeader + " because an appeal outcome is varied, you may need to manually update the calculated release dates.",
                     attributes: { 'data-qa': 'sentence-varied-banner' }
                 }) }}
             {% endif %}

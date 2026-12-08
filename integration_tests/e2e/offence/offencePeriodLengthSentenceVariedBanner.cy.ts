@@ -4,15 +4,27 @@ import OffenceEditOffencePage from '../../pages/offenceEditOffencePage'
 import OffencePeriodLengthPage from '../../pages/offencePeriodLengthPage'
 import Page from '../../pages/page'
 import StartPage from '../../pages/startPage'
+import { SentenceType } from '../../mockApis/remandAndSentencingApi'
 
-context('Edit sentence length - sentence varied banner', () => {
+context('Edit period length - sentence varied banner', () => {
   const courtCaseUuid = '3fa85f64-5717-4562-b3fc-2c963f66afa6'
   const sentencingAppearanceUuid = '3fa85f64-5717-4562-b3fc-2c963f66afa6'
   const chargeUuid = '71bb9f7e-971c-4c34-9a33-43478baee74f'
-  const bannerText =
-    'If you are updating the sentence length because an appeal outcome is varied, you may need to manually update the calculated release dates.'
+  const standardSentenceType: SentenceType = {
+    sentenceTypeUuid: '467e2fa8-fce1-41a4-8110-b378c727eed3',
+    description: 'SDS (Standard Determinate Sentence)',
+    classification: 'STANDARD',
+  }
+  const extendedSentenceType: SentenceType = {
+    sentenceTypeUuid: 'bc929dc9-019c-4acc-8fd9-9f9682ebbd72',
+    description: 'EDS (Extended Determinate Sentence)',
+    classification: 'EXTENDED',
+  }
 
-  const navigateToEditSentenceLength = () => {
+  const bannerText = (periodLength: string) =>
+    `If you are updating the ${periodLength} because an appeal outcome is varied, you may need to manually update the calculated release dates.`
+
+  const navigateToEditPeriodLength = (periodLengthType: string, pageTitle: string) => {
     cy.signIn()
     cy.visit('/person/A1234AB')
     const startPage = Page.verifyOnPage(StartPage)
@@ -25,8 +37,8 @@ context('Edit sentence length - sentence varied banner', () => {
     const courtCaseHearingDetailsPage = Page.verifyOnPageTitle(CourtCaseHearingDetailsPage, 'Edit hearing')
     courtCaseHearingDetailsPage.editOffenceLink('A1234AB', courtCaseUuid, sentencingAppearanceUuid, chargeUuid).click()
     const offenceEditOffencePage = Page.verifyOnPageTitle(OffenceEditOffencePage, 'offence')
-    offenceEditOffencePage.editFieldLink(chargeUuid, 'period-length-SENTENCE_LENGTH').click()
-    return Page.verifyOnPageTitle(OffencePeriodLengthPage, 'sentence length')
+    offenceEditOffencePage.editFieldLink(chargeUuid, `period-length-${periodLengthType}`).click()
+    return Page.verifyOnPageTitle(OffencePeriodLengthPage, pageTitle)
   }
 
   beforeEach(() => {
@@ -48,14 +60,6 @@ context('Edit sentence length - sentence varied banner', () => {
         outcomeType: 'SENTENCING',
       },
     ])
-    cy.task('stubGetSentenceTypesByIds', [
-      {
-        sentenceTypeUuid: '467e2fa8-fce1-41a4-8110-b378c727eed3',
-        description: 'SDS (Standard Determinate Sentence)',
-        classification: 'STANDARD',
-      },
-    ])
-    cy.task('stubGetSentenceAppearanceDetails')
     cy.task('stubOverallSentenceLengthPass')
     cy.task('stubHasSentencesAfterOnOtherCourtAppearance', {
       sentenceUuids: '([a-z0-9-]*,)*[a-z0-9-]*',
@@ -63,20 +67,37 @@ context('Edit sentence length - sentence varied banner', () => {
     })
   })
 
-  it('should display the important banner when the charge has a sentence varied outcome', () => {
-    cy.task('stubGetCourtCaseWithSentencingAppearance')
-    cy.task('stubHasSentenceVariedChargeOutcome', { hasSentenceVariedChargeOutcome: true })
-    navigateToEditSentenceLength()
-    cy.get('[data-qa=sentence-varied-banner]').within(() => {
-      cy.contains('Important')
-      cy.contains(bannerText)
-    })
-  })
+  const stubSentenceWithPeriodLength = (periodLengthType: string, sentenceType: SentenceType) => {
+    cy.task('stubGetSentenceTypeById', sentenceType)
+    cy.task('stubGetSentenceTypesByIds', [sentenceType])
+    cy.task('stubGetCourtCaseWithSentencingAppearance', { periodLengthType, sentenceType })
+    cy.task('stubGetCourtAppearanceWithPeriodLength', { periodLengthType, sentenceType })
+  }
 
-  it('should not display the banner when the charge has no sentence varied outcome', () => {
-    cy.task('stubGetCourtCaseWithSentencingAppearance')
-    cy.task('stubHasSentenceVariedChargeOutcome', { hasSentenceVariedChargeOutcome: false })
-    navigateToEditSentenceLength()
-    cy.get('[data-qa=sentence-varied-banner]').should('not.exist')
+  const periodLengthCases: [string, string, SentenceType][] = [
+    ['SENTENCE_LENGTH', 'sentence length', standardSentenceType],
+    ['CUSTODIAL_TERM', 'custodial term', extendedSentenceType],
+    ['LICENCE_PERIOD', 'licence period', extendedSentenceType],
+  ]
+
+  periodLengthCases.forEach(([periodLengthType, title, sentenceType]) => {
+    describe(periodLengthType, () => {
+      it(`should display the important banner on ${title} when the charge has a sentence varied outcome`, () => {
+        stubSentenceWithPeriodLength(periodLengthType, sentenceType)
+        cy.task('stubHasSentenceVariedChargeOutcome', { hasSentenceVariedChargeOutcome: true })
+        const offencePeriodLengthPage = navigateToEditPeriodLength(periodLengthType, title)
+        offencePeriodLengthPage.sentenceVariedBanner().within(() => {
+          cy.contains('Important')
+          cy.contains(bannerText(title))
+        })
+      })
+
+      it(`should not display the banner on ${title} when the charge has no sentence varied outcome`, () => {
+        stubSentenceWithPeriodLength(periodLengthType, sentenceType)
+        cy.task('stubHasSentenceVariedChargeOutcome', { hasSentenceVariedChargeOutcome: false })
+        const offencePeriodLengthPage = navigateToEditPeriodLength(periodLengthType, title)
+        offencePeriodLengthPage.sentenceVariedBanner().should('not.exist')
+      })
+    })
   })
 })

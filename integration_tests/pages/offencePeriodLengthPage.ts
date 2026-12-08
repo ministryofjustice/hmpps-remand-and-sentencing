@@ -14,4 +14,6 @@ export default class OffencePeriodLengthPage extends Page {
   daysInput = (): PageElement => cy.get('#sentenceLength-days')
 
   alternativePeriodLengthLink = (): PageElement => cy.get('[data-qa=alternative-period-length-link]')
+
+  sentenceVariedBanner = (): PageElement => cy.get('[data-qa=sentence-varied-banner]')
 }

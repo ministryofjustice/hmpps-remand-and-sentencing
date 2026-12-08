@@ -16,6 +16,11 @@ export default class CourtCaseDetailsPage extends Page {
       `a[href*="/person/A1234AB/edit-court-case/${courtCaseReference}/edit-court-appearance/${appearanceReference}/non-sentencing/load-hearing-details"]`,
     )
 
+  editSentencingHearingLink = (courtCaseReference: string, appearanceReference: string): PageElement =>
+    cy.get(
+      `a[href*="/person/A1234AB/edit-court-case/${courtCaseReference}/edit-court-appearance/${appearanceReference}/sentencing/load-hearing-details"]`,
+    )
+
   deleteAppearanceLink = (courtCaseReference: string, appearanceReference: string): PageElement =>
     cy.get(`a[href*="/person/A1234AB/edit-court-case/${courtCaseReference}/${appearanceReference}/confirm-delete"]`)
 

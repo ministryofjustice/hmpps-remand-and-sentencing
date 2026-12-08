@@ -61,8 +61,7 @@
   }%}
 {% endif %}
 
-
-{% set summaryRows=[{
+{% set offenceRow = {
   key: {
     text: "Offence"
   },
@@ -80,9 +79,9 @@
       }
     }]
   }
-},
-offenceDateRow,
-outcomeRow] %}
+} %}
+
+{% set summaryRows=[offenceRow, offenceDateRow, outcomeRow] %}
 
 {% if showOffenceValuesRow %}
   {% set offenceValueHref = "/person/" + nomsId + "/" + addOrEditCourtCase + "/" + courtCaseReference + "/" + addOrEditCourtAppearance + "/" + appearanceReference + "/offences/" + chargeUuid + "/offence-value?submitToEditOffence=true" %}

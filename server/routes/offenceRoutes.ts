@@ -63,6 +63,7 @@ import AppealsJourneyUrls from './data/AppealsJourneyUrls'
 import BreachJourneyUrls from './data/BreachJourneyUrls'
 import config from '../config'
 import { SuccessNotificationEnum } from './data/SuccessNotificationTypes'
+import AppealsService from '../services/appealsService'
 
 const multipleOutcomeQuestionPage = (backTo: string): string =>
   backTo === 'updateOffenceOutcomes' && config.featureToggles.applyOutcomeToMultipleOffences
@@ -80,6 +81,7 @@ export default class OffenceRoutes extends BaseRoutes {
     courtRegisterService: CourtRegisterService,
     private readonly calculateReleaseDatesService: CalculateReleaseDatesService,
     private readonly refDataService: RefDataService,
+    private readonly appealsService: AppealsService,
   ) {
     super(
       courtAppearanceService,
@@ -1829,7 +1831,16 @@ export default class OffenceRoutes extends BaseRoutes {
     }
     const alternativePeriodLengthHref = `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/offences/${chargeUuid}/alternative-period-length${submitQuery}`
     const offenceHint = await this.getOffenceHint(offence, req.user.username)
+    const isEditJourney = this.isEditJourney(addOrEditCourtCase, addOrEditCourtAppearance)
+    const showSentenceVariedBanner = await this.appealsService.showImportantInformation(
+      isEditJourney,
+      courtCaseReference,
+      chargeUuid,
+      periodLengthType as string,
+      req.user.username,
+    )
     return res.render('pages/offence/period-length', {
+      showSentenceVariedBanner,
       nomsId,
       courtCaseReference,
       chargeUuid,

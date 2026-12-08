@@ -133,6 +133,15 @@ export default class RemandAndSentencingApiClient extends RestClient {
     )
   }
 
+  async hasSentenceVariedChargeOutcomeData(courtCase: string, chargeId: string, username: string): Promise<boolean> {
+    return this.get(
+      {
+        path: `/court-case/${courtCase}/charge/${chargeId}/sentence-varied`,
+      },
+      asSystem(username),
+    )
+  }
+
   async putCourtAppearance(
     appearanceUuid: string,
     createCourtAppearance: CreateCourtAppearance,

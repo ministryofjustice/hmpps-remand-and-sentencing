@@ -2,12 +2,19 @@
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/date-input/macro.njk" import govukDateInput %}
 {% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
 {% from "components/cancelHearingButton/macro.njk" import cancelToConfirm %}
 
 
 {% set pageTitle = applicationName + " - Add " + periodLengthHeader %}
 
 {% block pageContent %}
+            {% if showSentenceVariedBanner %}
+                {{ govukNotificationBanner({
+                    text: "If you are updating the " + periodLengthHeader + " because an appeal outcome is varied, you may need to manually update the calculated release dates.",
+                    attributes: { 'data-qa': 'sentence-varied-banner' }
+                }) }}
+            {% endif %}
             <form method="post" autocomplete="off">
                 <input type="hidden" name="_csrf" value="{{ csrfToken }}">
                 {% include "../../partials/offenceCaption.njk" %}

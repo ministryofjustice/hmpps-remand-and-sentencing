@@ -685,6 +685,7 @@ export default class OffenceRoutes extends BaseRoutes {
             offenceOutcomeForm,
             uuid,
             req.user.username,
+            true,
           ),
         ),
       )

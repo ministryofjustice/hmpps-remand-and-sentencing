@@ -54,7 +54,7 @@
              {% set updateOutcomePage = 'outcome-to-multiple-offences' if showMultipleOutcomeQuestion else 'update-offence-outcome' %}
             {% set needsSentenceUpdate = applyOutcomeToMultipleOffences and offence.bulkOutcomeSentenceNeedsUpdate %}
             {% set updateLink = '/load-update-sentence' if needsSentenceUpdate else '/' + updateOutcomePage + '?backTo=updateOffenceOutcomes' %}
-            {% set updateLinkText = 'Update sentence' if needsSentenceUpdate else 'Update outcome' %}
+            {% set updateLinkText = 'Update sentences' if needsSentenceUpdate else 'Update outcome' %}
             {% set updateLinkQa = 'update-sentence-link-' if needsSentenceUpdate else 'update-outcome-link-' %}
             {{
                 offenceCard(offence | offenceToOffenceCard(offenceId, offenceMap, outcomeMap if needsSentenceUpdate else {}, consecutiveToSentenceMap, sentenceTypeMap, courtMap, errors, {
@@ -99,12 +99,6 @@
                     text: 'Select consecutive or concurrent',
                     classes: "govuk-link--no-visited-state"
                 } if offence.sentence,
-                  listItems: {
-                    classes: "govuk-!-margin-top-4 govuk-!-margin-bottom-2",
-                    items: [{
-                        html: '<a href="/person/' + nomsId + '/' + addOrEditCourtCase + '/' + courtCaseReference + '/' + addOrEditCourtAppearance + '/' + appearanceReference + '/offences/' + offence.chargeUuid + '/load-update-sentence" data-qa="update-sentence-link-' + offence.chargeUuid + '" class="govuk-link govuk-link--no-visited-state">Update sentence</a>'
-                    }]
-                } if applyOutcomeToMultipleOffences and offence.sentence,
                 actions: {
                     items: [
                         {

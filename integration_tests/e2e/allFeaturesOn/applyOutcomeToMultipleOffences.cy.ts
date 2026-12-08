@@ -6,6 +6,11 @@ import OffenceBulkOffenceToBeUpdatedPage from '../../pages/offenceBulkOffenceToB
 import OffenceUpdateOutcomePage from '../../pages/offenceUpdateOutcomePage'
 import OffenceWhichOffencesOutcomeAppliesToPage from '../../pages/offenceWhichOffencesOutcomeAppliesToPage'
 import OffenceCountNumberPage from '../../pages/offenceCountNumberPage'
+import OffenceConvictionDatePage from '../../pages/offenceConvictionDatePage'
+import OffenceSentenceTypePage from '../../pages/offenceSentenceTypePage'
+import OffencePeriodLengthPage from '../../pages/offencePeriodLengthPage'
+import SentenceIsSentenceConsecutiveToPage from '../../pages/sentenceIsSentenceConsecutiveToPage'
+import CourtCaseWarrantDatePage from '../../pages/courtCaseWarrantDatePage'
 
 context('Apply outcome to multiple offences feature flag', () => {
   const courtCaseUuid = '3fa85f64-5717-4562-b3fc-2c963f66afa6'
@@ -126,6 +131,73 @@ context('Apply outcome to multiple offences feature flag', () => {
           'href',
           `${appearanceUrl}/offences/${chargeUuid}/outcome-to-multiple-offences?backTo=updateOffenceOutcomes`,
         )
+      outcomePage.continueButton().click()
+      outcomePage.errorSummary().should('contain', 'You must select the new outcome for this offence')
+    })
+
+    it('does not show an update sentence link after completing an individual sentence', () => {
+      cy.task('stubGetChargeOutcomeById', {
+        outcomeUuid: '63920fee-e43a-45ff-a92d-4679f1af2527',
+        outcomeName: 'Imprisonment',
+        outcomeType: 'SENTENCING',
+      })
+      cy.task('stubGetChargeOutcomesByIds', [
+        {
+          outcomeUuid: '63920fee-e43a-45ff-a92d-4679f1af2527',
+          outcomeName: 'Imprisonment',
+          outcomeType: 'SENTENCING',
+        },
+      ])
+      cy.task('stubGetSentenceTypesByIds', [
+        {
+          sentenceTypeUuid: '467e2fa8-fce1-41a4-8110-b378c727eed3',
+          description: 'SDS (Standard Determinate Sentence)',
+          classification: 'STANDARD',
+        },
+      ])
+      cy.task('stubSearchSentenceTypes', { convictionDate: '2023-05-12', offenceDate: '2023-05-12' })
+      cy.task('stubGetCountNumbersForCourtCase', {})
+      cy.task('stubGetHasSentenceToChainTo', { beforeOrOnAppearanceDate: '2023-12-15' })
+      cy.task('stubGetCourtCaseValidationDates', {})
+
+      cy.visit(`${appearanceUrl}/warrant-date`)
+      const warrantDatePage = Page.verifyOnPageTitle(CourtCaseWarrantDatePage, 'warrant')
+      warrantDatePage.dayDateInput('warrantDate').clear().type('15')
+      warrantDatePage.monthDateInput('warrantDate').clear().type('12')
+      warrantDatePage.yearDateInput('warrantDate').clear().type('2023')
+      warrantDatePage.continueButton().click()
+      cy.location('pathname').should('not.eq', `${appearanceUrl}/warrant-date`)
+      cy.visit(`${appearanceUrl}/offences/${chargeUuid}/outcome-to-multiple-offences?backTo=updateOffenceOutcomes`)
+      const questionPage = Page.verifyOnPage(OffenceBulkOffenceToBeUpdatedPage)
+      questionPage.radioLabelSelector('false').click()
+      questionPage.continueButton().click()
+      const outcomePage = Page.verifyOnPage(OffenceUpdateOutcomePage)
+      outcomePage.radioLabelContains('Imprisonment').click()
+      outcomePage.continueButton().click()
+
+      const countNumberPage = Page.verifyOnPage(OffenceCountNumberPage)
+      countNumberPage.radioLabelSelector('false').click()
+      countNumberPage.continueButton().click()
+      const convictionDatePage = Page.verifyOnPageTitle(OffenceConvictionDatePage, 'Enter the conviction date')
+      convictionDatePage.dayDateInput('convictionDate').type('12')
+      convictionDatePage.monthDateInput('convictionDate').type('5')
+      convictionDatePage.yearDateInput('convictionDate').type('2023')
+      convictionDatePage.continueButton().click()
+      const sentenceTypePage = Page.verifyOnPage(OffenceSentenceTypePage)
+      sentenceTypePage.radioLabelContains('SDS (Standard Determinate Sentence)').click()
+      sentenceTypePage.continueButton().click()
+      const lengthPage = Page.verifyOnPageTitle(OffencePeriodLengthPage, 'sentence length')
+      lengthPage.yearsInput().type('1')
+      lengthPage.continueButton().click()
+      const consecutivePage = Page.verifyOnPage(SentenceIsSentenceConsecutiveToPage)
+      consecutivePage.radioLabelSelector('false').click()
+      consecutivePage.continueButton().click()
+
+      Page.verifyOnPage(OffenceUpdateOffenceOutcomesPage)
+      cy.contains('h2', 'Offences with updated outcomes (1)').should('be.visible')
+      cy.get(`[data-qa="update-sentence-link-${chargeUuid}"]`).should('not.exist')
+      cy.get(`[data-qa="update-outcome-link-${chargeUuid}"]`).should('not.exist')
+      cy.get(`[data-qa="update-outcome-link-${secondChargeUuid}"]`).should('be.visible')
     })
 
     it('shows the existing outcome options without an offence hint for multiple offences', () => {
@@ -237,7 +309,7 @@ context('Apply outcome to multiple offences feature flag', () => {
         cy.get(`[data-qa="offencesNeedUpdating"]`)
           .find(`[data-qa="update-sentence-link-${uuid}"]`)
           .should('be.visible')
-          .and('contain', 'Update sentence')
+          .and('have.text', 'Update sentences')
           .closest('.offence-card')
           .should('contain', 'Imprisonment')
           .find(`[data-qa="update-outcome-link-${uuid}"]`)
@@ -270,7 +342,7 @@ context('Apply outcome to multiple offences feature flag', () => {
         'What is the new outcome for these offences?',
       )
       outcomePage.continueButton().click()
-      outcomePage.errorSummary().should('contain', 'You must select the new outcome for this offence')
+      outcomePage.errorSummary().should('contain', 'You must select the new outcome for these offences')
       outcomePage.backLink().click()
       Page.verifyOnPage(OffenceWhichOffencesOutcomeAppliesToPage)
       offencesPage.checkboxSelector(chargeUuid).should('be.checked')

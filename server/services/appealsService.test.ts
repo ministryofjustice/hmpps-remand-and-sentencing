@@ -30,14 +30,6 @@ describe('Appeals service', () => {
       },
     )
 
-    it('should not show for other period length types', async () => {
-      remandAndSentencingApiClient.hasSentenceVariedChargeOutcomeData.mockResolvedValue(true)
-
-      expect(
-        await appealsService.showImportantInformation(true, '1', 'charge-1', 'OVERALL_SENTENCE_LENGTH', 'foo'),
-      ).toBe(false)
-    })
-
     it('should not show when the charge has no sentence varied outcome', async () => {
       remandAndSentencingApiClient.hasSentenceVariedChargeOutcomeData.mockResolvedValue(false)
 

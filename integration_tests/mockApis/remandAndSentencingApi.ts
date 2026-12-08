@@ -5648,6 +5648,7 @@ export default {
             {
               chargeUuid: '9b622879-8191-4a7f-9fe8-71b680417220',
               offenceCode: 'PS90037',
+              offenceStartDate: '2025-12-15',
               outcome: {
                 outcomeUuid: 'd50a4db1-47f8-4fbd-9f7f-be7a4f0eb267',
                 outcomeName: 'Sentence quashed',
@@ -5717,28 +5718,6 @@ export default {
     })
   },
 
-  stubUpdateAppealCourtAppearance: (): SuperAgentRequest => {
-    return stubFor({
-      request: {
-        method: 'PUT',
-        urlPattern: '/remand-and-sentencing-api/court-appearance/94608b2e-c532-4cea-bae7-57bfff4566cb',
-        bodyPatterns: [
-          {
-            equalToJson:
-              '{"courtCaseUuid": "fa078b3d-7c29-4f61-8120-b40b16ed9633", "appearanceUuid": "94608b2e-c532-4cea-bae7-57bfff4566cb", "outcomeUuid": "cd8c02aa-0599-4eb3-9e73-c88836258be2", "courtCode": "ACCRYC", "courtCaseReference": "C894623", "appearanceDate": "2023-12-15", "charges": [{"appearanceUuid": "94608b2e-c532-4cea-bae7-57bfff4566cb", "offenceCode": "PS90037", "outcomeUuid": "f17328cf-ceaa-43c2-930a-26cf74480e18", "prisonId": "MDI", "createChargeOrder": 0, "offenceStartDate": "2025-12-15", "chargeUuid": "d67f6e1d-b0d4-4bbf-8ba3-8330d270ad51", "sentence": {"periodLengths": [{"years": 4, "periodOrder": "years", "type": "SENTENCE_LENGTH", "prisonId": "MDI"}], "sentenceServeType": "CONCURRENT", "sentenceTypeId": "467e2fa8-fce1-41a4-8110-b378c727eed3", "prisonId": "MDI", "sentenceUuid": "317d1108-6b2a-4aa2-8091-79f0e190542c"}}, {"appearanceUuid": "94608b2e-c532-4cea-bae7-57bfff4566cb", "offenceCode": "PS90037", "outcomeUuid": "68e56c1f-b179-43da-9d00-1272805a7ad3", "prisonId": "MDI", "createChargeOrder": 1, "offenceStartDate": "2025-12-15", "chargeUuid": "121b701b-cae8-4e69-b1aa-b465d506110f"}, {"appearanceUuid": "94608b2e-c532-4cea-bae7-57bfff4566cb", "offenceCode": "PS90037", "outcomeUuid": "42a30fcd-51c0-4c18-95f9-e3a364eb9176", "prisonId": "MDI", "createChargeOrder": 2, "chargeUuid": "9b622879-8191-4a7f-9fe8-71b680417220"}, {"appearanceUuid": "94608b2e-c532-4cea-bae7-57bfff4566cb", "offenceCode": "PS90037", "outcomeUuid": "42a30fcd-51c0-4c18-95f9-e3a364eb9176", "prisonId": "MDI", "createChargeOrder": 3, "offenceStartDate": "2025-12-15", "chargeUuid": "71bb9f7e-971c-4c34-9a33-43478baee74f"}], "warrantType": "APPEAL", "documents": [], "prisonId": "MDI", "criminalAppealOfficeReference": "G35461"}',
-          },
-        ],
-      },
-      response: {
-        status: 201,
-        headers: { 'Content-Type': 'application/json;charset=UTF-8' },
-        jsonBody: {
-          courtCaseUuid: 'c455ab5b-fb49-4ac3-bf44-57b7f9b73019',
-        },
-      },
-    })
-  },
-
   verifyUpdateAppealCourtAppearanceRequest: (): Promise<number> => {
     return verifyRequest({
       requestUrlPattern: '/remand-and-sentencing-api/court-appearance/94608b2e-c532-4cea-bae7-57bfff4566cb',
@@ -5789,6 +5768,7 @@ export default {
             outcomeUuid: '42a30fcd-51c0-4c18-95f9-e3a364eb9176',
             prisonId: 'MDI',
             createChargeOrder: 2,
+            offenceStartDate: '2025-12-15',
             chargeUuid: '9b622879-8191-4a7f-9fe8-71b680417220',
           },
           {
@@ -6859,6 +6839,7 @@ export default {
             {
               chargeUuid: '9b622879-8191-4a7f-9fe8-71b680417220',
               offenceCode: 'PS90037',
+              offenceStartDate: '2025-12-15',
               outcome: {
                 outcomeUuid: 'e022f78a-016a-4e11-905b-66a1fee27584',
                 outcomeName: 'DTO',
@@ -6905,6 +6886,7 @@ export default {
             outcomeUuid: 'e022f78a-016a-4e11-905b-66a1fee27584',
             prisonId: 'MDI',
             createChargeOrder: 0,
+            offenceStartDate: '2025-12-15',
             chargeUuid: '9b622879-8191-4a7f-9fe8-71b680417220',
           },
           {

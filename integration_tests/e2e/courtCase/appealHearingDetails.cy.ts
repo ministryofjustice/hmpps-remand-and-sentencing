@@ -89,7 +89,7 @@ context('Appeal appearance details Page', () => {
           },
           {
             offenceCardHeader: 'PS90037 An offence description',
-            'Committed on': 'Not entered',
+            'Committed on': '15/12/2025',
             Outcome: 'Sentence quashed',
           },
           {
@@ -138,7 +138,7 @@ context('Appeal appearance details Page', () => {
           },
           {
             offenceCardHeader: 'PS90037 An offence description',
-            'Committed on': 'Not entered',
+            'Committed on': '15/12/2025',
             Outcome: 'Sentence varied',
           },
           {
@@ -193,7 +193,7 @@ context('Appeal appearance details Page', () => {
     })
 
     it('can submit changes to API', () => {
-      cy.task('stubUpdateAppealCourtAppearance')
+      cy.task('stubCreateCourtAppearance')
       cy.task('stubGetLatestCourtAppearanceWithAppeal', {})
       cy.task('stubGetCourtById', {})
       courtCaseHearingDetailsPage

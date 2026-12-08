@@ -252,16 +252,18 @@ describe('courtAppearanceService', () => {
         offences: [
           {
             chargeUuid: '1',
+            offenceStartDate: '2025-01-01',
             updatedOutcome: true,
           },
           {
             chargeUuid: '2',
+            offenceStartDate: '2025-01-01',
             sentence: {
               sentenceUuid: '2',
             },
           },
         ],
-      } as CourtAppearance
+      } as unknown as CourtAppearance
       const session = {
         courtAppearances: {
           [nomsId]: courtAppearance,
@@ -367,6 +369,102 @@ describe('courtAppearanceService', () => {
           href: '#warrantDate',
         },
       ])
+    })
+  })
+
+  describe('check offences have mandatory fields', () => {
+    const nomsId = 'P123'
+    const appearanceUuid = '1234567'
+
+    it('returns error when sentence is present without sentence serve type', () => {
+      const courtAppearance = {
+        appearanceUuid,
+        warrantType: 'SENTENCING',
+        offences: [
+          {
+            offenceStartDate: '2023-01-01',
+            sentence: {},
+          },
+        ],
+      } as unknown as CourtAppearance
+
+      const session = {
+        courtAppearances: {
+          [nomsId]: courtAppearance,
+        },
+      } as unknown as Partial<SessionData>
+
+      const errors = service.checkOffencesHaveMandatoryFields(session, nomsId, appearanceUuid)
+
+      expect(errors).toEqual([
+        {
+          text: 'Select consecutive or concurrent',
+          href: '#offences.0',
+        },
+      ])
+    })
+
+    it('returns error when offence start date is missing', () => {
+      const courtAppearance = {
+        appearanceUuid,
+        warrantType: 'NON_SENTENCING',
+        offences: [{}],
+      } as unknown as CourtAppearance
+
+      const session = {
+        courtAppearances: {
+          [nomsId]: courtAppearance,
+        },
+      } as unknown as Partial<SessionData>
+
+      const errors = service.checkOffencesHaveMandatoryFields(session, nomsId, appearanceUuid)
+
+      expect(errors).toEqual([
+        {
+          text: 'The offence start date is missing. Update the offence start date before continuing.',
+          href: '#offences.0',
+        },
+      ])
+    })
+
+    it('returns no errors when offences have offence start dates', () => {
+      const courtAppearance = {
+        appearanceUuid,
+        warrantType: 'NON_SENTENCING',
+        offences: [
+          {
+            offenceStartDate: '2023-01-01',
+          },
+        ],
+      } as unknown as CourtAppearance
+
+      const session = {
+        courtAppearances: {
+          [nomsId]: courtAppearance,
+        },
+      } as unknown as Partial<SessionData>
+
+      const errors = service.checkOffencesHaveMandatoryFields(session, nomsId, appearanceUuid)
+
+      expect(errors).toEqual([])
+    })
+
+    it('returns no errors when offences field is empty', () => {
+      const courtAppearance = {
+        appearanceUuid,
+        warrantType: 'NON_SENTENCING',
+        offences: [],
+      } as unknown as CourtAppearance
+
+      const session = {
+        courtAppearances: {
+          [nomsId]: courtAppearance,
+        },
+      } as unknown as Partial<SessionData>
+
+      const errors = service.checkOffencesHaveMandatoryFields(session, nomsId, appearanceUuid)
+
+      expect(errors).toEqual([])
     })
   })
 })

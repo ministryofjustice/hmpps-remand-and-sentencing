@@ -1521,13 +1521,16 @@ export default class CourtAppearanceService {
       courtAppearance,
       {
         'offences.*.sentence.sentenceServeType': 'required_with:offences.*.sentence',
+        'offences.*.offenceStartDate': 'required',
       },
       {
         'required_with.offences.*.sentence.sentenceServeType': 'Select consecutive or concurrent',
+        'required.offences.*.offenceStartDate':
+          'The offence start date is missing. Update the offence start date before continuing.',
       },
     )
     return errors.map(error => {
-      const href = error.href.replace('.sentence.sentenceServeType', '')
+      const href = error.href.replace('.sentence.sentenceServeType', '').replace('.offenceStartDate', '')
       return { ...error, href }
     })
   }

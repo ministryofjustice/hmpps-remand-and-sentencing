@@ -55,6 +55,8 @@ describe('GET Offence period length', () => {
       ['SENTENCE_LENGTH', 'sentence length'],
       ['CUSTODIAL_TERM', 'custodial term'],
       ['LICENCE_PERIOD', 'licence period'],
+      ['TARIFF_LENGTH', 'tariff length'],
+      ['TERM_LENGTH', 'term length'],
     ])(
       'should show the banner on %s when appealsService#showImportantInformation returns true',
       (periodLengthType, heading) => {
@@ -78,7 +80,7 @@ describe('GET Offence period length', () => {
       },
     )
 
-    it.each(['SENTENCE_LENGTH', 'CUSTODIAL_TERM', 'LICENCE_PERIOD'])(
+    it.each(['SENTENCE_LENGTH', 'CUSTODIAL_TERM', 'LICENCE_PERIOD', 'TARIFF_LENGTH', 'TERM_LENGTH'])(
       'should not show the banner on %s when appealsService#showImportantInformation returns false',
       periodLength => {
         defaultServices.appealsService.showImportantInformation.mockResolvedValue(false)

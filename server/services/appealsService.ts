@@ -11,7 +11,13 @@ export default class AppealsService {
     periodLengthType: string,
     username: string,
   ): Promise<boolean> {
-    const supportedPeriodLengthTypes = ['SENTENCE_LENGTH', 'CUSTODIAL_TERM', 'LICENCE_PERIOD']
+    const supportedPeriodLengthTypes = [
+      'SENTENCE_LENGTH',
+      'CUSTODIAL_TERM',
+      'LICENCE_PERIOD',
+      'TARIFF_LENGTH',
+      'TERM_LENGTH',
+    ]
 
     const hasSentenceVariedAppeal = isEditJourney
       ? await this.hasSentenceVariedAppeal(courtCaseReference, chargeUuid, username)

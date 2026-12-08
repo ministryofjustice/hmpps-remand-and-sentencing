@@ -48,7 +48,7 @@ context('Breach appearance details Page', () => {
         .should('deep.equal', [
           {
             offenceCardHeader: 'PS90037 An offence description',
-            'Committed on': 'Not entered',
+            'Committed on': '15/12/2025',
             Outcome: 'DTO',
           },
           {

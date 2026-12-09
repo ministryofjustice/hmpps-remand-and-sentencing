@@ -54,7 +54,7 @@
              {% set updateOutcomePage = 'outcome-to-multiple-offences' if showMultipleOutcomeQuestion else 'update-offence-outcome' %}
             {% set needsSentenceUpdate = applyOutcomeToMultipleOffences and offence.bulkOutcomeSentenceNeedsUpdate %}
             {% set updateLink = '/load-update-sentence' if needsSentenceUpdate else '/' + updateOutcomePage + '?backTo=updateOffenceOutcomes' %}
-            {% set updateLinkText = 'Update sentences' if needsSentenceUpdate else 'Update outcome' %}
+            {% set updateLinkText = 'Update sentence' if needsSentenceUpdate else 'Update outcome' %}
             {% set updateLinkQa = 'update-sentence-link-' if needsSentenceUpdate else 'update-outcome-link-' %}
             {{
                 offenceCard(offence | offenceToOffenceCard(offenceId, offenceMap, outcomeMap if needsSentenceUpdate else {}, consecutiveToSentenceMap, sentenceTypeMap, courtMap, errors, {

@@ -234,7 +234,7 @@ describe('GET Update offence outcomes', () => {
       expect($('[data-qa="update-outcome-link-4"]').length).toBe(0)
       if (featureEnabled) {
         expect(sentenceLink.closest('.offence-card').text()).toContain('Imprisonment')
-        expect(sentenceLink.text().trim()).toBe('Update sentences')
+        expect(sentenceLink.text().trim()).toBe('Update sentence')
         expect(sentenceLink.attr('href')).toBe(
           '/person/A1234AB/edit-court-case/0/add-court-appearance/0/offences/1/load-update-sentence',
         )

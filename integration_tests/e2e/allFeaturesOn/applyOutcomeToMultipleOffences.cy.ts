@@ -309,7 +309,7 @@ context('Apply outcome to multiple offences feature flag', () => {
         cy.get(`[data-qa="offencesNeedUpdating"]`)
           .find(`[data-qa="update-sentence-link-${uuid}"]`)
           .should('be.visible')
-          .and('have.text', 'Update sentences')
+          .and('have.text', 'Update sentence')
           .closest('.offence-card')
           .should('contain', 'Imprisonment')
           .find(`[data-qa="update-outcome-link-${uuid}"]`)

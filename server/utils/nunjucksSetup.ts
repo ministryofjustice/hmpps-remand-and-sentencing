@@ -321,7 +321,7 @@ export default function nunjucksSetup(app: express.Express, applicationInfo: App
         mergedFromCase: offence.mergedFromCase,
         courtDetails: courtMap,
         id: offenceId,
-        errorMessages: findErrorsBeginningWith(errors, offenceId),
+        errorMessage: findErrorsBeginningWith(errors, offenceId),
         ...extraFields,
       }
     },

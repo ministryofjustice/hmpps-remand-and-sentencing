@@ -4,15 +4,15 @@
 {% from "components/cancelHearingButton/macro.njk" import cancelToConfirm %}
 {% from "components/missedHearing/hearingOffences/macro.njk" import hearingOffences %}
 
-{% set pageTitle = applicationName + " - Select which hearing includes the relevant offences" %}
+{% set pageTitle = applicationName + " - Select the relevant offences" %}
 
 {% block content %}
     {{ super() }}
     <form method="post" autocomplete="off">
         <input type="hidden" name="_csrf" value="{{ csrfToken }}">
         <span class="govuk-caption-l">Add missed hearing</span>
-        <h1 class="govuk-heading-l">Select which hearing includes the relevant offences</h1>
-        <p class="govuk-hint">You will be able to update the outcomes of the selected offences on the next page.</p>
+        <h1 class="govuk-heading-l">Select the relevant offences</h1>
+        <p class="govuk-hint">You will be able to update the outcomes of the select offences on the next page, as well as add new offences included on this hearing.</p>
 
         {% if not previousHearing and not nextHearing %}
             {{ govukInsetText({

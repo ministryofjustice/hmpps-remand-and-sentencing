@@ -15,21 +15,38 @@ describe('Appeals service', () => {
     appealsService = new AppealsService(remandAndSentencingApiClient)
   })
 
-  it('should return true when hasSentenceVariedChargeOutcomeData returns true', async () => {
-    remandAndSentencingApiClient.hasSentenceVariedChargeOutcomeData.mockResolvedValue(true)
+  describe('showImportantInformation', () => {
+    it.each(['SENTENCE_LENGTH', 'CUSTODIAL_TERM', 'LICENCE_PERIOD', 'TARIFF_LENGTH', 'TERM_LENGTH'])(
+      'should show for %s on the edit journey when the charge has a sentence varied outcome',
+      async periodLengthType => {
+        remandAndSentencingApiClient.hasSentenceVariedChargeOutcomeData.mockResolvedValue(true)
 
-    expect(await appealsService.hasSentenceVariedAppeal('1', 'charge-1', 'foo')).toBe(true)
-  })
+        expect(await appealsService.showImportantInformation(true, '1', 'charge-1', periodLengthType, 'foo')).toBe(true)
+        expect(remandAndSentencingApiClient.hasSentenceVariedChargeOutcomeData).toHaveBeenCalledWith(
+          '1',
+          'charge-1',
+          'foo',
+        )
+      },
+    )
 
-  it('should return false when hasSentenceVariedChargeOutcomeData returns false', async () => {
-    remandAndSentencingApiClient.hasSentenceVariedChargeOutcomeData.mockResolvedValue(false)
+    it('should not show when the charge has no sentence varied outcome', async () => {
+      remandAndSentencingApiClient.hasSentenceVariedChargeOutcomeData.mockResolvedValue(false)
 
-    expect(await appealsService.hasSentenceVariedAppeal('1', 'charge-1', 'foo')).toBe(false)
-  })
+      expect(await appealsService.showImportantInformation(true, '1', 'charge-1', 'SENTENCE_LENGTH', 'foo')).toBe(false)
+    })
 
-  it('should return false when hasSentenceVariedChargeOutcomeData throws an error', async () => {
-    remandAndSentencingApiClient.hasSentenceVariedChargeOutcomeData.mockRejectedValue(new Error('Not Found'))
+    it('should not show when hasSentenceVariedChargeOutcomeData throws an error', async () => {
+      remandAndSentencingApiClient.hasSentenceVariedChargeOutcomeData.mockRejectedValue(new Error('Not Found'))
 
-    expect(await appealsService.hasSentenceVariedAppeal('1', 'charge-1', 'bar')).toBe(false)
+      expect(await appealsService.showImportantInformation(true, '1', 'charge-1', 'TARIFF_LENGTH', 'foo')).toBe(false)
+    })
+
+    it('should not show or call the API outside the edit journey', async () => {
+      expect(await appealsService.showImportantInformation(false, '1', 'charge-1', 'SENTENCE_LENGTH', 'foo')).toBe(
+        false,
+      )
+      expect(remandAndSentencingApiClient.hasSentenceVariedChargeOutcomeData).not.toHaveBeenCalled()
+    })
   })
 })

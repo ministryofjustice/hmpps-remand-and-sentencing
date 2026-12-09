@@ -1830,10 +1830,14 @@ export default class OffenceRoutes extends BaseRoutes {
     }
     const alternativePeriodLengthHref = `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/offences/${chargeUuid}/alternative-period-length${submitQuery}`
     const offenceHint = await this.getOffenceHint(offence, req.user.username)
-    const hasSentenceVariedAppeal = this.isEditJourney(addOrEditCourtCase, addOrEditCourtAppearance)
-      ? await this.appealsService.hasSentenceVariedAppeal(courtCaseReference, chargeUuid, req.user.username)
-      : false
-    const showSentenceVariedBanner = periodLengthType === 'SENTENCE_LENGTH' && hasSentenceVariedAppeal
+    const isEditJourney = this.isEditJourney(addOrEditCourtCase, addOrEditCourtAppearance)
+    const showSentenceVariedBanner = await this.appealsService.showImportantInformation(
+      isEditJourney,
+      courtCaseReference,
+      chargeUuid,
+      periodLengthType as string,
+      req.user.username,
+    )
     return res.render('pages/offence/period-length', {
       showSentenceVariedBanner,
       nomsId,

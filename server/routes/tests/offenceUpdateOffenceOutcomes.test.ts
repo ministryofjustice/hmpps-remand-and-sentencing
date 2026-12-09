@@ -182,6 +182,13 @@ describe('GET Update offence outcomes', () => {
           },
           { chargeUuid: '2', offenceCode: 'O1', outcomeUuid: 'noncustodial', updatedOutcome: true },
           { chargeUuid: '3', offenceCode: 'O1', outcomeUuid: 'old' },
+          {
+            chargeUuid: '4',
+            offenceCode: 'O1',
+            outcomeUuid: 'custodial',
+            updatedOutcome: true,
+            sentence: { sentenceUuid: 'sentence-4' },
+          },
         ],
       })
       defaultServices.remandAndSentencingService.getConsecutiveToDetails.mockResolvedValue({ sentences: [] })
@@ -216,12 +223,21 @@ describe('GET Update offence outcomes', () => {
       const needsUpdating = $('[data-qa="offencesNeedUpdating"]')
       const sentenceLink = $('[data-qa="update-sentence-link-1"]')
       expect($('h2').first().text()).toContain(`need updating (${featureEnabled ? 2 : 1})`)
-      expect($('h2').eq(1).text()).toContain(`updated outcomes (${featureEnabled ? 1 : 2})`)
+      expect($('h2').eq(1).text()).toContain(`updated outcomes (${featureEnabled ? 2 : 3})`)
       expect(needsUpdating.find('[data-qa="update-outcome-link-3"]').length).toBe(1)
       expect(needsUpdating.find('[data-qa="update-sentence-link-1"]').length).toBe(featureEnabled ? 1 : 0)
+      expect($('[data-qa="update-outcome-link-1"]').length).toBe(0)
+      expect($('[data-qa="update-sentence-link-2"]').length).toBe(0)
+      expect($('[data-qa="update-outcome-link-2"]').length).toBe(0)
+      expect($('[data-qa="update-sentence-link-3"]').length).toBe(0)
+      expect($('[data-qa="update-sentence-link-4"]').length).toBe(0)
+      expect($('[data-qa="update-outcome-link-4"]').length).toBe(0)
       if (featureEnabled) {
         expect(sentenceLink.closest('.offence-card').text()).toContain('Imprisonment')
-        expect(sentenceLink.text()).toContain('Update sentence')
+        expect(sentenceLink.text().trim()).toBe('Update sentence')
+        expect(sentenceLink.attr('href')).toBe(
+          '/person/A1234AB/edit-court-case/0/add-court-appearance/0/offences/1/load-update-sentence',
+        )
       }
       expect(res.text).toContain('Fine')
     },
@@ -377,5 +393,32 @@ describe('POST update outcome for multiple sentencing offences', () => {
     expect([offences[0], offences[2]]).toEqual(untouchedOffences)
     expect(offences[1].bulkOutcomeSentenceNeedsUpdate).toBeUndefined()
     expect(offences[1].sentence).toMatchObject({ countNumber: '2', sentenceServeType: 'CONCURRENT' })
+
+    defaultServices.remandAndSentencingService.getConsecutiveToDetails.mockResolvedValue({ sentences: [] })
+    defaultServices.manageOffencesService.getOffenceMap.mockResolvedValue({
+      O1: 'First offence',
+      O2: 'Second offence',
+      O3: 'Third offence',
+    })
+    defaultServices.refDataService.getSentenceTypeMap.mockResolvedValue({})
+    defaultServices.refDataService.getChargeOutcomeMap.mockResolvedValue({
+      new: {
+        outcomeUuid: 'new',
+        outcomeName: 'New outcome',
+        outcomeType: 'SENTENCING',
+        displayOrder: 1,
+        dispositionCode: 'FINAL',
+        nomisCode: '1',
+        status: 'ACTIVE',
+      },
+    })
+    defaultServices.courtRegisterService.getCourtMap.mockResolvedValue({})
+    const res = await agent.get(`${baseUrl}/update-offence-outcomes`).expect(200)
+    const $ = cheerio.load(res.text)
+    expect($('h2').first().text()).toContain('need updating (2)')
+    expect($('h2').eq(1).text()).toContain('updated outcomes (1)')
+    expect($('[data-qa="offencesNeedUpdating"] [data-qa="update-sentence-link-1"]').length).toBe(1)
+    expect($('[data-qa="update-sentence-link-2"]').length).toBe(0)
+    expect($('[data-qa="update-outcome-link-2"]').length).toBe(0)
   })
 })

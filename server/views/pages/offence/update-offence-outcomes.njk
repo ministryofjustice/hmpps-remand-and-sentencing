@@ -99,12 +99,6 @@
                     text: 'Select consecutive or concurrent',
                     classes: "govuk-link--no-visited-state"
                 } if offence.sentence,
-                  listItems: {
-                    classes: "govuk-!-margin-top-4 govuk-!-margin-bottom-2",
-                    items: [{
-                        html: '<a href="/person/' + nomsId + '/' + addOrEditCourtCase + '/' + courtCaseReference + '/' + addOrEditCourtAppearance + '/' + appearanceReference + '/offences/' + offence.chargeUuid + '/load-update-sentence" data-qa="update-sentence-link-' + offence.chargeUuid + '" class="govuk-link govuk-link--no-visited-state">Update sentence</a>'
-                    }]
-                } if applyOutcomeToMultipleOffences and offence.sentence,
                 actions: {
                     items: [
                         {

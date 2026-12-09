@@ -29,7 +29,7 @@ context('Appeals journey - sentence consecutive or concurrent', () => {
       courtCaseUuid,
       latestSentenceAppearanceDate: '2000-01-01',
     })
-    cy.task('stubGetSentencedChargesWithConsecutiveChild')
+    cy.task('stubGetSentencedChargesWithConsecutiveChild', {})
     cy.task('stubGetAllChargeOutcomes')
     cy.task('stubGetChargeOutcomesByIds', [
       {
@@ -120,6 +120,7 @@ context('Appeals journey - sentence consecutive or concurrent', () => {
   })
 
   it('should keep the sentence in place after selecting Consecutive and the chain is kept', () => {
+    cy.task('stubGetConsecutiveToDetails', { sentenceUuids: [otherCaseSentenceUuid] })
     completeHearingInformation()
     const recordAppealPage = recordAppealOnParentSoChildLosesServeType()
     recordAppealPage.selectConsecutiveConcurrentLink(childChargeUuid).click()

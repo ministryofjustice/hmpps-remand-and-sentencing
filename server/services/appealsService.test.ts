@@ -16,7 +16,7 @@ describe('Appeals service', () => {
   })
 
   describe('showImportantInformation', () => {
-    it.each(['SENTENCE_LENGTH', 'CUSTODIAL_TERM', 'LICENCE_PERIOD'])(
+    it.each(['SENTENCE_LENGTH', 'CUSTODIAL_TERM', 'LICENCE_PERIOD', 'TARIFF_LENGTH', 'TERM_LENGTH'])(
       'should show for %s on the edit journey when the charge has a sentence varied outcome',
       async periodLengthType => {
         remandAndSentencingApiClient.hasSentenceVariedChargeOutcomeData.mockResolvedValue(true)
@@ -29,12 +29,6 @@ describe('Appeals service', () => {
         )
       },
     )
-
-    it('should not show for other period length types', async () => {
-      remandAndSentencingApiClient.hasSentenceVariedChargeOutcomeData.mockResolvedValue(true)
-
-      expect(await appealsService.showImportantInformation(true, '1', 'charge-1', 'TARIFF_LENGTH', 'foo')).toBe(false)
-    })
 
     it('should not show when the charge has no sentence varied outcome', async () => {
       remandAndSentencingApiClient.hasSentenceVariedChargeOutcomeData.mockResolvedValue(false)

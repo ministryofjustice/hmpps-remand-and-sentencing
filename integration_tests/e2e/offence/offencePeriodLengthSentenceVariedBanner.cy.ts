@@ -21,6 +21,17 @@ context('Edit period length - sentence varied banner', () => {
     classification: 'EXTENDED',
   }
 
+  const indeterminateSentenceType: SentenceType = {
+    sentenceTypeUuid: '5d1a4f3e-7c2b-4e8a-9b6d-1f3a2c4e6b80',
+    description: 'Life imprisonment',
+    classification: 'INDETERMINATE',
+  }
+  const fineSentenceType: SentenceType = {
+    sentenceTypeUuid: '8e2b7c1d-3a4f-4d6e-8c9b-2a5d7f1e3c64',
+    description: 'Fine',
+    classification: 'FINE',
+  }
+
   const bannerText = (periodLength: string) =>
     `If you are updating the ${periodLength} because an appeal outcome is varied, you may need to manually update the calculated release dates.`
 
@@ -78,6 +89,8 @@ context('Edit period length - sentence varied banner', () => {
     ['SENTENCE_LENGTH', 'sentence length', standardSentenceType],
     ['CUSTODIAL_TERM', 'custodial term', extendedSentenceType],
     ['LICENCE_PERIOD', 'licence period', extendedSentenceType],
+    ['TARIFF_LENGTH', 'tariff length', indeterminateSentenceType],
+    ['TERM_LENGTH', 'term length', fineSentenceType],
   ]
 
   periodLengthCases.forEach(([periodLengthType, title, sentenceType]) => {

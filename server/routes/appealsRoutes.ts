@@ -109,7 +109,7 @@ export default class AppealsRoutes extends BaseRoutes {
     const toSaveCourtAppearance = {
       ...sessionCourtAppearance,
       offences: sessionCourtAppearance.offences.map(offence => {
-        if (!offence.updatedOutcome && !offence.updatedSentenceServeType) {
+        if (!offence.updatedOutcome) {
           const { sentence: _, ...offenceWithoutSentence } = offence
           return offenceWithoutSentence
         }

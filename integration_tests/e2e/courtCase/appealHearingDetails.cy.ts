@@ -305,6 +305,7 @@ context('Appeal appearance details Page', () => {
     })
 
     it('edit sentence', () => {
+      cy.task('stubGetConsecutiveToDetails', { sentenceUuids: ['5499443b-becd-4733-bdea-f8f2f33e9b56'] })
       courtCaseHearingDetailsPage
         .editOffenceLink(
           'A1234AB',
@@ -339,7 +340,8 @@ context('Appeal appearance details Page', () => {
             Outcome: 'Sentence varied',
             'Sentence type': 'SDS (Standard Determinate Sentence)',
             'Sentence length': '1 years 0 months 0 weeks 0 days',
-            'Consecutive or concurrent': 'Select consecutive or concurrent',
+            'Consecutive or concurrent':
+              'Consecutive to count 1 on case X34345 at Southampton Magistrate Court on 23/02/2023',
           },
           {
             offenceCardHeader: 'PS90037 An offence description',
@@ -352,6 +354,7 @@ context('Appeal appearance details Page', () => {
             Outcome: 'Sentence quashed',
           },
         ])
+      cy.get('a[href$="/select-consecutive-concurrent"]').should('not.exist')
     })
 
     it('does not show edit appeal date link when sentence on hearing', () => {

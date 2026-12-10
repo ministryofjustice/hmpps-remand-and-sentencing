@@ -44,7 +44,10 @@ import { convertToTitleCase, sortByDateDesc, toDateString } from '../utils/utils
 import periodLengthTypeHeadings from '../resources/PeriodLengthTypeHeadings'
 import logger from '../../logger'
 import RefDataService from './refDataService'
-import { BREACH_OF_IMPRISONABLE_OFFENCE_OFFENCE_CODE, DETENTION_TRAINING_ORDER_OUTCOME_UUID } from '../utils/constants'
+import REPLACEMENT_OUTCOME_UUID, {
+  BREACH_OF_IMPRISONABLE_OFFENCE_OFFENCE_CODE,
+  DETENTION_TRAINING_ORDER_OUTCOME_UUID,
+} from '../utils/constants'
 import { CourtAppearance as PageCourtCaseAppearance } from '../@types/remandAndSentencingApi'
 
 export default class CourtAppearanceService {
@@ -1144,7 +1147,7 @@ export default class CourtAppearanceService {
     } else {
       const existingOffence = courtAppearance.offences.find(o => o.chargeUuid === chargeUuid)
       courtAppearance.offences[offenceReference] = offence
-      if (existingOffence.sentence && !offence.sentence) {
+      if (this.shouldResetChain(courtAppearance, offence, existingOffence)) {
         this.resetChain(existingOffence.sentence.sentenceUuid, courtAppearance)
       }
       offence.sentence?.periodLengths?.forEach(sentencePeriodLength => {
@@ -2336,5 +2339,11 @@ export default class CourtAppearanceService {
         sentenceTypeId: 'cab9e914-e0de-48d0-9e72-0e1fc9a19cf4', // detention training order 2020 sentence type
       },
     }
+  }
+
+  private shouldResetChain(courtAppearance: CourtAppearance, offence: Offence, existingOffence: Offence): boolean {
+    // On an appeal only a replacement moves the sentence to the appeal hearing which makes the chain invalid
+    const keepsChain = courtAppearance.warrantType === 'APPEAL' && offence.outcomeUuid !== REPLACEMENT_OUTCOME_UUID
+    return !!(existingOffence.sentence && !offence.sentence && !keepsChain)
   }
 }

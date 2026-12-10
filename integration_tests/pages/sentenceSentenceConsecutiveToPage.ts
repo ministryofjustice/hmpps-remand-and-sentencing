@@ -7,6 +7,9 @@ export default class SentenceConsecutiveToPage extends Page {
 
   sentencesOnOtherCasesHeader = (): PageElement => cy.get('[data-qa=sentencesOnOtherCasesHeader]')
 
+  consecutiveToSentenceRadio = (sentenceUuid: string): PageElement =>
+    cy.get(`input[name="consecutiveToSentenceUuid"][value="${sentenceUuid}"]`)
+
   sentencesOnSameCaseRadio = (position: number): PageElement =>
     cy.contains('h2', 'Sentences on this case').nextAll('.govuk-radios__item').eq(position).find('input[type="radio"]')
 }

@@ -291,10 +291,9 @@ export default class CourtAppearanceService {
 
     const sessionOffenceDateRaw = this.getLatestOffenceDateInSession(session, nomsId, appearanceUuid)
     const sessionOffenceDate = sessionOffenceDateRaw ? dayjs(sessionOffenceDateRaw) : null
-    if (
-      (latestOffenceDate && warrantDate.isBefore(latestOffenceDate)) ||
-      (sessionOffenceDate && warrantDate.isBefore(sessionOffenceDate))
-    ) {
+    const warrantDateBeforeLatestOffenceDate = latestOffenceDate && warrantDate.isBefore(latestOffenceDate)
+    const warrantDateBeforeSessionOffenceDate = sessionOffenceDate && warrantDate.isBefore(sessionOffenceDate)
+    if (!isMissedHearing && (warrantDateBeforeLatestOffenceDate || warrantDateBeforeSessionOffenceDate)) {
       errors.push({
         text: `The ${warrantOrHearing} date must be on or after any existing offence dates in the court case`,
         href: '#warrantDate',

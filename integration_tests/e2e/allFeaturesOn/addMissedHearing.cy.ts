@@ -297,6 +297,59 @@ context('Add missed hearing', () => {
     reviewPage.updateOutcomeLink(appearance.charges[0].chargeUuid).should('exist')
   })
 
+  it('should allow a missed hearing date before the offence dates of a later hearing', () => {
+    const hearing1 = {
+      ...appearance,
+      appearanceUuid: '5fa85f64-5717-4562-b3fc-2c963f66afa8',
+      appearanceDate: '2026-01-01',
+      charges: [
+        {
+          ...appearance.charges[0],
+          chargeUuid: 'e1c8b395-fee8-48a1-b8da-e68216fa7c11',
+          offenceStartDate: '2026-01-01',
+        },
+      ],
+    }
+    const hearing3 = {
+      ...appearance,
+      appearanceUuid: '6fa85f64-5717-4562-b3fc-2c963f66afa9',
+      appearanceDate: '2026-03-01',
+      charges: [
+        { ...hearing1.charges[0], chargeUuid: '361721cd-9dd5-4128-b72f-d57337f7b340' },
+        {
+          ...appearance.charges[0],
+          chargeUuid: '827b3acd-59d1-4b50-8a66-6eb2709442be',
+          offenceStartDate: '2026-03-01',
+        },
+      ],
+    }
+    cy.task('stubGetCourtCaseDetails', { courtCaseUuid, appearances: [hearing3, hearing1] })
+    cy.task('stubGetCourtCaseValidationDates', {
+      courtCaseUuid,
+      offenceDate: '2026-03-01',
+      latestRemandAppearanceDate: '2026-03-01',
+    })
+    cy.visit(`/person/A1234AB/edit-court-case/${courtCaseUuid}/details`)
+    Page.verifyOnPageTitle(CourtCaseDetailsPage, 'Hearings for 1234567 at').addMissedHearingButton().click()
+    Page.verifyOnPageTitle(CourtCaseTaskListPage, 'Add a hearing to a court case').hearingInformationLink().click()
+
+    const outcomePage = Page.verifyOnPageTitle(CourtCaseOverallCaseOutcomePage, 'Select the overall case outcome')
+    outcomePage.radioLabelContains('Remanded in custody').click()
+    outcomePage.continueButton().click()
+
+    const referencePage = Page.verifyOnPageTitle(CourtCaseSelectReferencePage, 'C894623')
+    referencePage.radioLabelSelector('true').click()
+    referencePage.continueButton().click()
+
+    const warrantDatePage = Page.verifyOnPageTitle(CourtCaseWarrantDatePage, 'warrant')
+    warrantDatePage.dayDateInput('warrantDate').type('1')
+    warrantDatePage.monthDateInput('warrantDate').type('2')
+    warrantDatePage.yearDateInput('warrantDate').type('2026')
+    warrantDatePage.continueButton().click()
+
+    Page.verifyOnPageTitle(CourtCaseSelectCourtNamePage, 'Was the hearing at Accrington Youth Court?')
+  })
+
   it('should show no hearing available when there are no hearings to select', () => {
     cy.task('stubGetCourtCaseDetails', { courtCaseUuid, appearances: [] })
     cy.task('stubGetCourtCaseValidationDates', { courtCaseUuid, latestRemandAppearanceDate: null })

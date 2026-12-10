@@ -347,8 +347,12 @@ describe('courtAppearanceService', () => {
       expect(await checkForErrorMessages(true, '11', '1', '2025')).toStrictEqual([])
     })
 
-    it('should still apply the offence date rule before the latest hearing', async () => {
-      const errors = await checkForErrorMessages(true, '1', '1', '1999')
+    it('should not apply the offence date rule to a missed hearing', async () => {
+      expect(await checkForErrorMessages(true, '1', '1', '1999')).toStrictEqual([])
+    })
+
+    it('should still apply the offence date rule to a hearing that is not a missed hearing', async () => {
+      const errors = await checkForErrorMessages(false, '1', '1', '1999')
       expect(errors).toStrictEqual([
         {
           text: 'The hearing date must be on or after any existing offence dates in the court case',

@@ -488,6 +488,7 @@ export default class OffenceService {
     offenceOutcomeForm: OffenceOffenceOutcomeForm,
     chargeUuid: string,
     username: string,
+    isMultipleOffences = false,
   ): Promise<{
     errors: {
       text?: string
@@ -499,7 +500,11 @@ export default class OffenceService {
     const errors = validate(
       offenceOutcomeForm,
       { offenceOutcome: 'required' },
-      { 'required.offenceOutcome': 'You must select the new outcome for this offence' },
+      {
+        'required.offenceOutcome': isMultipleOffences
+          ? 'You must select the new outcome for these offences'
+          : 'You must select the new outcome for this offence',
+      },
     )
     let outcome: ChargeOutcome
     if (errors.length === 0) {

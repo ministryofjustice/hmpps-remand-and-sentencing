@@ -40,6 +40,15 @@ describe('offenceService', () => {
     service = new OffenceService(manageOffencesService, remandAndSentencingService, refDataService)
   })
 
+  it.each([
+    [false, 'You must select the new outcome for this offence'],
+    [true, 'You must select the new outcome for these offences'],
+  ])('uses the correct outcome validation message when multiple offences is %s', async (multiple, message) => {
+    const { errors } = await service.updateOffenceOutcome({}, 'P123', '1', {}, '1', 'user1', multiple)
+    expect(errors).toEqual([{ href: '#offenceOutcome', text: message }])
+    expect(refDataService.getChargeOutcomeById).not.toHaveBeenCalled()
+  })
+
   it('must clear offence end date', () => {
     const nomsId = 'P123'
     const courtCaseReference = '1'

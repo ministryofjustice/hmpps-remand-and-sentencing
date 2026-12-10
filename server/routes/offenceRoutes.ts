@@ -2188,10 +2188,6 @@ export default class OffenceRoutes extends BaseRoutes {
     } = req.params
 
     const offence = this.courtAppearanceService.getOffence(req.session, nomsId, chargeUuid, appearanceReference)
-    const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
-    if (warrantType === 'APPEAL') {
-      offence.updatedOutcome = true
-    }
     this.offenceService.setSessionOffence(req.session, nomsId, courtCaseReference, offence)
     return res.redirect(
       `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/offences/${chargeUuid}/sentence-serve-type?invalidatedFrom=${InvalidatedFrom.DELETE_CHAIN}`,

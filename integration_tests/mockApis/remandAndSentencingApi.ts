@@ -5426,6 +5426,106 @@ export default {
     })
   },
 
+  stubGetSentencedChargesWithConsecutiveChild: ({
+    courtCaseUuid = '261911e2-6346-42e0-b025-a806048f4d04',
+  }: {
+    courtCaseUuid?: string
+  }): SuperAgentRequest => {
+    return stubFor({
+      request: {
+        method: 'GET',
+        urlPath: `/remand-and-sentencing-api/court-case/${courtCaseUuid}/sentenced-charges`,
+        queryParameters: {
+          sentenceStatuses: {
+            equalTo: 'ACTIVE',
+          },
+        },
+      },
+      response: {
+        status: 200,
+        headers: { 'Content-Type': 'application/json;charset=UTF-8' },
+        jsonBody: {
+          charges: [
+            {
+              chargeUuid: '6683ebbb-f6a6-4744-8603-371135c36913',
+              offenceCode: 'PS90037',
+              offenceStartDate: '2025-05-20',
+              outcome: {
+                outcomeUuid: '63920fee-e43a-45ff-a92d-4679f1af2527',
+                outcomeName: 'Imprisonment',
+              },
+              legacyData: null,
+              createdAt: '2023-10-12T14:00:00Z',
+              sentence: {
+                sentenceUuid: 'f327bc1d-610f-41ee-b700-410c08a9cefa',
+                chargeNumber: '1',
+                sentenceServeType: 'FORTHWITH',
+                consecutiveToSentenceUuid: null,
+                convictionDate: '2023-10-12',
+                sentenceType: null,
+                legacyData: {
+                  sentenceCalcType: 'A',
+                  sentenceCategory: 'B',
+                  sentenceTypeDesc: 'A NOMIS Sentence Type',
+                },
+                fineAmount: null,
+                periodLengths: [
+                  {
+                    periodLengthUuid: '88d80943-fb33-4e48-a694-2e4a980261d9',
+                    years: 1,
+                    months: null,
+                    weeks: null,
+                    days: null,
+                    periodOrder: 'years,months,weeks,days',
+                    periodLengthType: 'SENTENCE_LENGTH',
+                    legacyData: null,
+                  },
+                ],
+              },
+            },
+            {
+              chargeUuid: 'b1c8a5e2-3d4f-4a6b-9c7d-2e1f0a9b8c7d',
+              offenceCode: 'PS90037',
+              offenceStartDate: '2025-05-20',
+              outcome: {
+                outcomeUuid: '63920fee-e43a-45ff-a92d-4679f1af2527',
+                outcomeName: 'Imprisonment',
+              },
+              legacyData: null,
+              createdAt: '2023-10-12T14:05:00Z',
+              sentence: {
+                sentenceUuid: '0d9a4f6c-5b3e-4c2a-8f1d-7e6b5a4c3d2e',
+                chargeNumber: '2',
+                sentenceServeType: 'CONSECUTIVE',
+                consecutiveToSentenceUuid: 'f327bc1d-610f-41ee-b700-410c08a9cefa',
+                convictionDate: '2023-10-12',
+                sentenceType: null,
+                legacyData: {
+                  sentenceCalcType: 'A',
+                  sentenceCategory: 'B',
+                  sentenceTypeDesc: 'A NOMIS Sentence Type',
+                },
+                fineAmount: null,
+                periodLengths: [
+                  {
+                    periodLengthUuid: '3c1f7e52-9a4b-4d8e-b6a1-5f2e8d7c4b90',
+                    years: 1,
+                    months: null,
+                    weeks: null,
+                    days: null,
+                    periodOrder: 'years,months,weeks,days',
+                    periodLengthType: 'SENTENCE_LENGTH',
+                    legacyData: null,
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      },
+    })
+  },
+
   verifyCreateAppealHearingRequest: (): Promise<number> => {
     return verifyRequest({
       requestUrlPattern: '/remand-and-sentencing-api/court-appearance/([a-zA-Z0-9-]*)',

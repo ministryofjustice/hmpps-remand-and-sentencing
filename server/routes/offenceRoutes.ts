@@ -2190,7 +2190,7 @@ export default class OffenceRoutes extends BaseRoutes {
     const offence = this.courtAppearanceService.getOffence(req.session, nomsId, chargeUuid, appearanceReference)
     const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
     if (warrantType === 'APPEAL') {
-      offence.updatedOutcome = true
+      offence.updatedSentenceServeType = true
     }
     this.offenceService.setSessionOffence(req.session, nomsId, courtCaseReference, offence)
     return res.redirect(

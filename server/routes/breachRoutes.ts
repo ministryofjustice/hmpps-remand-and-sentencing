@@ -88,11 +88,7 @@ export default class BreachRoutes extends BaseRoutes {
   public getBreachType: RequestHandler = async (req, res): Promise<void> => {
     const urlParameters = req.params as unknown as UrlParameters
     let breachTypeForm = (req.flash('breachTypeForm')[0] || {}) as BreachTypeForm
-    const { warrantType } = this.courtAppearanceService.getSessionCourtAppearance(
-      req.session,
-      urlParameters.nomsId,
-      urlParameters.appearanceReference,
-    )
+    const { warrantType } = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
     if (Object.keys(breachTypeForm).length === 0) {
       breachTypeForm = {
         breachType: warrantType,
@@ -121,11 +117,7 @@ export default class BreachRoutes extends BaseRoutes {
 
   public getTaskList: RequestHandler = async (req, res): Promise<void> => {
     const urlParameters = req.params as unknown as UrlParameters
-    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(
-      req.session,
-      urlParameters.nomsId,
-      urlParameters.appearanceReference,
-    )
+    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
 
     return res.render('pages/breach/task-list', {
       ...urlParameters,
@@ -137,11 +129,7 @@ export default class BreachRoutes extends BaseRoutes {
     const urlParameters = req.params as unknown as UrlParameters
     const { username } = res.locals.user
     const { prisonId } = res.locals.prisoner
-    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(
-      req.session,
-      urlParameters.nomsId,
-      urlParameters.appearanceReference,
-    )
+    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
     const courtAppearanceResponse = await this.remandAndSentencingService.createCourtAppearance(
       username,
       urlParameters.courtCaseReference,
@@ -178,8 +166,7 @@ export default class BreachRoutes extends BaseRoutes {
     let breachDateYear: number | string = breachDateForm['breachDate-year']
     const { warrantDate, referenceNumberSelect } = this.courtAppearanceService.getSessionCourtAppearance(
       req.session,
-      urlParameters.nomsId,
-      urlParameters.appearanceReference,
+      urlParameters,
     )
     if (warrantDate && Object.keys(breachDateForm).length === 0) {
       const breachDate = new Date(warrantDate)
@@ -196,7 +183,7 @@ export default class BreachRoutes extends BaseRoutes {
     )
     if (submitToCheckAnswers) {
       backLink = BreachJourneyUrls.checkHearingAnswers(urlParameters)
-    } else if (this.isEditJourney(urlParameters.addOrEditCourtCase, urlParameters.addOrEditCourtAppearance)) {
+    } else if (this.isEditJourney(urlParameters)) {
       backLink = BreachJourneyUrls.hearingDetails(urlParameters)
     } else if (referenceNumberSelect !== undefined) {
       backLink = JourneyUrls.selectReference(
@@ -214,7 +201,7 @@ export default class BreachRoutes extends BaseRoutes {
       breachDateYear,
       errors: req.flash('errors') || [],
       backLink,
-      showHearingDetails: this.isEditJourney(urlParameters.addOrEditCourtCase, urlParameters.addOrEditCourtAppearance),
+      showHearingDetails: this.isEditJourney(urlParameters),
     })
   }
 
@@ -238,11 +225,7 @@ export default class BreachRoutes extends BaseRoutes {
     let breachCourtNameForm = (req.flash('courtNameForm')[0] || {}) as BreachCourtNameForm
     if (Object.keys(breachCourtNameForm).length === 0) {
       breachCourtNameForm = {
-        courtCode: this.courtAppearanceService.getCourtCode(
-          req.session,
-          urlParameters.nomsId,
-          urlParameters.appearanceReference,
-        ),
+        courtCode: this.courtAppearanceService.getCourtCode(req.session, urlParameters),
       }
     }
     if (breachCourtNameForm.courtCode && breachCourtNameForm.courtName === undefined) {
@@ -254,7 +237,7 @@ export default class BreachRoutes extends BaseRoutes {
       }
     }
     let backLink = BreachJourneyUrls.hearingDate(urlParameters)
-    if (this.isEditJourney(urlParameters.addOrEditCourtCase, urlParameters.addOrEditCourtAppearance)) {
+    if (this.isEditJourney(urlParameters)) {
       backLink = BreachJourneyUrls.hearingDetails(urlParameters)
     } else if (submitToCheckAnswers) {
       backLink = BreachJourneyUrls.checkHearingAnswers(urlParameters)
@@ -264,7 +247,7 @@ export default class BreachRoutes extends BaseRoutes {
       breachCourtNameForm,
       errors: req.flash('errors') || [],
       backLink,
-      showHearingDetails: this.isEditJourney(urlParameters.addOrEditCourtCase, urlParameters.addOrEditCourtAppearance),
+      showHearingDetails: this.isEditJourney(urlParameters),
     })
   }
 
@@ -295,7 +278,7 @@ export default class BreachRoutes extends BaseRoutes {
       breachTermLengthForm = sentenceLengthToSentenceLengthForm(breachTerm)
     }
     let backLink = BreachJourneyUrls.breachCourt(urlParameters)
-    if (this.isEditJourney(urlParameters.addOrEditCourtCase, urlParameters.addOrEditCourtAppearance)) {
+    if (this.isEditJourney(urlParameters)) {
       backLink = BreachJourneyUrls.hearingDetails(urlParameters)
     } else if (submitToCheckAnswers) {
       backLink = BreachJourneyUrls.checkHearingAnswers(urlParameters)
@@ -305,7 +288,7 @@ export default class BreachRoutes extends BaseRoutes {
       breachTermLengthForm,
       errors: req.flash('errors') || [],
       backLink,
-      showHearingDetails: this.isEditJourney(urlParameters.addOrEditCourtCase, urlParameters.addOrEditCourtAppearance),
+      showHearingDetails: this.isEditJourney(urlParameters),
       submitToCheckAnswers,
     })
   }
@@ -320,11 +303,7 @@ export default class BreachRoutes extends BaseRoutes {
       req.flash('breachTermLengthForm', { ...breachTermLengthForm })
       return res.redirect(BreachJourneyUrls.breachTermLength(urlParameters, 'true', submitToCheckAnswers))
     }
-    const warrantType = this.courtAppearanceService.getWarrantType(
-      req.session,
-      urlParameters.nomsId,
-      urlParameters.appearanceReference,
-    )
+    const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
     let submitUrl = BreachJourneyUrls.checkHearingAnswers(urlParameters)
     if (warrantType === 'BREACH_OF_IMPRISONABLE_OFFENCE') {
       submitUrl = BreachJourneyUrls.breachOffenceDate(urlParameters)
@@ -342,7 +321,7 @@ export default class BreachRoutes extends BaseRoutes {
       )
     }
     let backLink = BreachJourneyUrls.breachTermLength(urlParameters, null, submitToCheckAnswers)
-    if (this.isEditJourney(urlParameters.addOrEditCourtCase, urlParameters.addOrEditCourtAppearance)) {
+    if (this.isEditJourney(urlParameters)) {
       backLink = BreachJourneyUrls.hearingDetails(urlParameters)
     } else if (submitToCheckAnswers) {
       backLink = BreachJourneyUrls.checkHearingAnswers(urlParameters)
@@ -352,7 +331,7 @@ export default class BreachRoutes extends BaseRoutes {
       breachTermLengthForm,
       errors: req.flash('errors') || [],
       backLink,
-      showHearingDetails: this.isEditJourney(urlParameters.addOrEditCourtCase, urlParameters.addOrEditCourtAppearance),
+      showHearingDetails: this.isEditJourney(urlParameters),
     })
   }
 
@@ -370,11 +349,7 @@ export default class BreachRoutes extends BaseRoutes {
       req.flash('breachTermLengthForm', { ...breachTermLengthForm })
       return res.redirect(BreachJourneyUrls.alternativeBreachTermLength(urlParameters, 'true', submitToCheckAnswers))
     }
-    const warrantType = this.courtAppearanceService.getWarrantType(
-      req.session,
-      urlParameters.nomsId,
-      urlParameters.appearanceReference,
-    )
+    const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
     let submitUrl = BreachJourneyUrls.checkHearingAnswers(urlParameters)
     if (warrantType === 'BREACH_OF_IMPRISONABLE_OFFENCE') {
       submitUrl = BreachJourneyUrls.breachOffenceDate(urlParameters)
@@ -407,7 +382,7 @@ export default class BreachRoutes extends BaseRoutes {
     }
     const breachTerm = this.courtAppearanceService.getBreachTerm(req.session, urlParameters)
     let backLink = BreachJourneyUrls.breachTermLength(urlParameters)
-    if (this.isEditJourney(urlParameters.addOrEditCourtCase, urlParameters.addOrEditCourtAppearance)) {
+    if (this.isEditJourney(urlParameters)) {
       backLink = BreachJourneyUrls.hearingDetails(urlParameters)
     } else if (submitToCheckAnswers) {
       backLink = BreachJourneyUrls.checkHearingAnswers(urlParameters)
@@ -424,7 +399,7 @@ export default class BreachRoutes extends BaseRoutes {
       offenceEndDateYear,
       errors: req.flash('errors') || [],
       backLink,
-      showHearingDetails: this.isEditJourney(urlParameters.addOrEditCourtCase, urlParameters.addOrEditCourtAppearance),
+      showHearingDetails: this.isEditJourney(urlParameters),
     })
   }
 
@@ -449,11 +424,7 @@ export default class BreachRoutes extends BaseRoutes {
   public getCheckHearingAnswers: RequestHandler = async (req, res): Promise<void> => {
     const urlParameters = req.params as unknown as UrlParameters
     const { username } = res.locals.user
-    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(
-      req.session,
-      urlParameters.nomsId,
-      urlParameters.appearanceReference,
-    )
+    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
     const courtDetails = await this.courtRegisterService.findCourtById(courtAppearance.courtCode, username)
     const breachTermLength = this.courtAppearanceService.getBreachTerm(req.session, urlParameters)
     const breachTermHref = breachTermLength.isAlternative
@@ -471,11 +442,7 @@ export default class BreachRoutes extends BaseRoutes {
 
   public submitCheckHearingAnswers: RequestHandler = async (req, res): Promise<void> => {
     const urlParameters = req.params as unknown as UrlParameters
-    this.courtAppearanceService.setAppearanceInformationAcceptedTrue(
-      req.session,
-      urlParameters.nomsId,
-      urlParameters.appearanceReference,
-    )
+    this.courtAppearanceService.setAppearanceInformationAcceptedTrue(req.session, urlParameters)
     return res.redirect(BreachJourneyUrls.taskList(urlParameters))
   }
 
@@ -503,13 +470,9 @@ export default class BreachRoutes extends BaseRoutes {
   public getViewBreachOrder: RequestHandler = async (req, res) => {
     const urlParameters = req.params as unknown as UrlParameters
     const { backToUpload } = req.query
-    const warrantType = this.courtAppearanceService.getWarrantType(
-      req.session,
-      urlParameters.nomsId,
-      urlParameters.appearanceReference,
-    )
+    const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
     const documentRowMetadata = this.getDocumentRowMetadata(req, urlParameters, documentTypes[warrantType])
-    const isEditJourney = this.isEditJourney(urlParameters.addOrEditCourtCase, urlParameters.addOrEditCourtAppearance)
+    const isEditJourney = this.isEditJourney(urlParameters)
     let backLink = BreachJourneyUrls.taskList(urlParameters)
     if (backToUpload) {
       backLink = BreachJourneyUrls.uploadBreachOrder(urlParameters)
@@ -526,13 +489,9 @@ export default class BreachRoutes extends BaseRoutes {
 
   public confirmViewBreachOrder: RequestHandler = async (req, res) => {
     const urlParameters = req.params as unknown as UrlParameters
-    this.courtAppearanceService.setDocumentUploadedTrue(
-      req.session,
-      urlParameters.nomsId,
-      urlParameters.appearanceReference,
-    )
+    this.courtAppearanceService.setDocumentUploadedTrue(req.session, urlParameters)
     return res.redirect(
-      this.isEditJourney(urlParameters.addOrEditCourtCase, urlParameters.addOrEditCourtAppearance)
+      this.isEditJourney(urlParameters)
         ? BreachJourneyUrls.hearingDetails(urlParameters)
         : BreachJourneyUrls.taskList(urlParameters),
     )
@@ -540,12 +499,7 @@ export default class BreachRoutes extends BaseRoutes {
 
   public getDeleteDocument: RequestHandler = async (req, res) => {
     const urlParameters = req.params as unknown as UrlParameters
-    const document = this.courtAppearanceService.getUploadedDocument(
-      req.session,
-      urlParameters.nomsId,
-      urlParameters.documentUuid,
-      urlParameters.appearanceReference,
-    )
+    const document = this.courtAppearanceService.getUploadedDocument(req.session, urlParameters)
     const deleteDocumentForm = (req.flash('deleteDocumentForm')[0] || {}) as DeleteDocumentForm
     return res.render('pages/appeals/delete-document', {
       ...urlParameters,
@@ -558,16 +512,8 @@ export default class BreachRoutes extends BaseRoutes {
 
   public submitDeleteDocument: RequestHandler = async (req, res) => {
     const urlParameters = req.params as unknown as UrlParameters
-    const { username } = res.locals.user
     const deleteDocumentForm = trimForm<DeleteDocumentForm>(req.body)
-    const errors = await this.courtAppearanceService.removeUploadedDocument(
-      req.session,
-      urlParameters.nomsId,
-      urlParameters.documentUuid,
-      deleteDocumentForm,
-      username,
-      urlParameters.appearanceReference,
-    )
+    const errors = this.courtAppearanceService.removeUploadedDocument(req.session, urlParameters, deleteDocumentForm)
     if (errors.length > 0) {
       req.flash('errors', errors)
       req.flash('deleteDocumentForm', { ...deleteDocumentForm })
@@ -599,7 +545,7 @@ export default class BreachRoutes extends BaseRoutes {
     this.offenceService.clearAllOffences(req.session, urlParameters.nomsId, urlParameters.courtCaseReference)
     this.courtAppearanceService.setSessionCourtAppearance(
       req.session,
-      urlParameters.nomsId,
+      urlParameters,
       pageCourtCaseAppearanceToCourtAppearance(storedAppearance),
     )
     return res.redirect(BreachJourneyUrls.hearingDetails(urlParameters))
@@ -608,13 +554,7 @@ export default class BreachRoutes extends BaseRoutes {
   public getHearingDetails: RequestHandler = async (req, res): Promise<void> => {
     const urlParameters = req.params as unknown as UrlParameters
     const { username } = res.locals.user
-    if (
-      !this.courtAppearanceService.sessionCourtAppearanceExists(
-        req.session,
-        urlParameters.nomsId,
-        urlParameters.appearanceReference,
-      )
-    ) {
+    if (!this.courtAppearanceService.sessionCourtAppearanceExists(req.session, urlParameters)) {
       const storedAppearance = await this.remandAndSentencingService.getCourtAppearanceByAppearanceUuid(
         urlParameters.appearanceReference,
         username,
@@ -622,20 +562,12 @@ export default class BreachRoutes extends BaseRoutes {
       this.offenceService.clearAllOffences(req.session, urlParameters.nomsId, urlParameters.courtCaseReference)
       this.courtAppearanceService.setSessionCourtAppearance(
         req.session,
-        urlParameters.nomsId,
+        urlParameters,
         pageCourtCaseAppearanceToCourtAppearance(storedAppearance),
       )
     }
-    const hearing = this.courtAppearanceService.getSessionCourtAppearance(
-      req.session,
-      urlParameters.nomsId,
-      urlParameters.appearanceReference,
-    )
-    const consecutiveToSentenceDetailsFromApi = await this.getConsecutiveToFromApi(
-      req,
-      urlParameters.nomsId,
-      urlParameters.appearanceReference,
-    )
+    const hearing = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
+    const consecutiveToSentenceDetailsFromApi = await this.getConsecutiveToFromApi(req, urlParameters)
     const chargeCodes = hearing.offences
       .map(offences => offences.offenceCode)
       .concat(
@@ -710,11 +642,7 @@ export default class BreachRoutes extends BaseRoutes {
     )
 
     const documentsWithUiType = getSortedDocumentsWithUiDocumentType(
-      this.courtAppearanceService.getUploadedDocuments(
-        req.session,
-        urlParameters.nomsId,
-        urlParameters.appearanceReference,
-      ),
+      this.courtAppearanceService.getUploadedDocuments(req.session, urlParameters),
       hearing.warrantType,
     )
 
@@ -755,24 +683,12 @@ export default class BreachRoutes extends BaseRoutes {
 
   public submitHearingDetails: RequestHandler = async (req, res, next): Promise<void> => {
     const urlParameters = req.params as unknown as UrlParameters
-    const errors = this.courtAppearanceService.checkOffencesHaveMandatoryFields(
-      req.session,
-      urlParameters.nomsId,
-      urlParameters.appearanceReference,
-    )
+    const errors = this.courtAppearanceService.checkOffencesHaveMandatoryFields(req.session, urlParameters)
     if (errors.length > 0) {
       req.flash('errors', errors)
       return res.redirect(BreachJourneyUrls.hearingDetails(urlParameters, 'true'))
     }
-    return this.updateCourtAppearance(
-      req,
-      res,
-      next,
-      urlParameters.nomsId,
-      urlParameters.addOrEditCourtCase,
-      urlParameters.courtCaseReference,
-      urlParameters.appearanceReference,
-    )
+    return this.updateCourtAppearance(req, res, next, urlParameters)
   }
 
   public checkDeleteOffence: RequestHandler = async (req, res): Promise<void> => {
@@ -810,7 +726,7 @@ export default class BreachRoutes extends BaseRoutes {
   }
 
   private submitRedirect(res, urlParameters: UrlParameters, submitToCheckAnswers, fallbackUrl) {
-    if (this.isEditJourney(urlParameters.addOrEditCourtCase, urlParameters.addOrEditCourtAppearance)) {
+    if (this.isEditJourney(urlParameters)) {
       return res.redirect(BreachJourneyUrls.hearingDetails(urlParameters))
     }
     if (submitToCheckAnswers) {

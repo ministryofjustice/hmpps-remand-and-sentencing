@@ -32,7 +32,9 @@ context('Update Offence Outcomes Page', () => {
       const receivedCustodialSentencePage = Page.verifyOnPage(ReceivedCustodialSentencePage)
       receivedCustodialSentencePage.radioLabelSelector('true').click()
       receivedCustodialSentencePage.continueButton().click()
-      cy.visit('/person/A1234AB/add-court-case/0/add-court-appearance/0/sentencing/overall-case-outcome')
+      cy.visit(
+        '/person/A1234AB/add-court-case/3fa85f64-5717-4562-b3fc-2c963f66afa6/add-court-appearance/5286de02-77ed-4ff6-b597-a05c3e2c4e0f/sentencing/overall-case-outcome',
+      )
       const courtCaseOverallCaseOutcomePage = Page.verifyOnPageTitle(
         CourtCaseOverallCaseOutcomePage,
         'Select the overall case outcome',
@@ -40,7 +42,7 @@ context('Update Offence Outcomes Page', () => {
       courtCaseOverallCaseOutcomePage.radioLabelContains('Imprisonment').click()
       courtCaseOverallCaseOutcomePage.continueButton().click()
       cy.visit(
-        '/person/A1234AB/edit-court-case/3fa85f64-5717-4562-b3fc-2c963f66afa6/add-court-appearance/2/sentencing/overall-sentence-length',
+        '/person/A1234AB/edit-court-case/3fa85f64-5717-4562-b3fc-2c963f66afa6/add-court-appearance/5286de02-77ed-4ff6-b597-a05c3e2c4e0f/sentencing/overall-sentence-length',
       )
       const courtCaseOverallSentenceLengthPage = Page.verifyOnPage(CourtCaseOverallSentenceLengthPage)
       courtCaseOverallSentenceLengthPage.radioLabelSelector('true').click()
@@ -50,7 +52,7 @@ context('Update Offence Outcomes Page', () => {
       courtCaseOverallSentenceLengthPage.daysInput().type('2')
       courtCaseOverallSentenceLengthPage.continueButton().click()
       cy.visit(
-        '/person/A1234AB/edit-court-case/3fa85f64-5717-4562-b3fc-2c963f66afa6/add-court-appearance/2/update-offence-outcomes',
+        '/person/A1234AB/edit-court-case/3fa85f64-5717-4562-b3fc-2c963f66afa6/add-court-appearance/5286de02-77ed-4ff6-b597-a05c3e2c4e0f/update-offence-outcomes',
       )
       offenceUpdateOffenceOutcomesPage = Page.verifyOnPage(OffenceUpdateOffenceOutcomesPage)
     })

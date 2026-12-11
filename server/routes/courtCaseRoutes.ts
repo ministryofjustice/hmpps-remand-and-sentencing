@@ -621,14 +621,12 @@ export default class CourtCaseRoutes extends BaseRoutes {
   }
 
   private renderConfirmMarkCourtCaseStatus = async (req, res, view: string): Promise<void> => {
-    const { nomsId, courtCaseReference, addOrEditCourtCase } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { username } = res.locals.user
-    const backLink = `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/details`
-    const { caseReference, courtName } = await this.getCaseAndCourtDetails(courtCaseReference, username)
+    const backLink = `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/details`
+    const { caseReference, courtName } = await this.getCaseAndCourtDetails(urlParameters.courtCaseReference, username)
     return res.render(view, {
-      nomsId,
-      courtCaseReference,
-      addOrEditCourtCase,
+      ...urlParameters,
       backLink,
       caseReference,
       courtName,
@@ -637,67 +635,67 @@ export default class CourtCaseRoutes extends BaseRoutes {
   }
 
   public submitConfirmMarkCourtCaseAsActive: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, addOrEditCourtCase } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { username } = res.locals.user
     const confirmMarkCourtCaseStatusForm = trimForm<ConfirmMarkCourtCaseStatusForm>(req.body)
     const errors = await this.remandAndSentencingService.confirmMarkCourtCaseAsActive(
-      courtCaseReference,
+      urlParameters.courtCaseReference,
       username,
       confirmMarkCourtCaseStatusForm,
     )
     if (errors.length > 0) {
       req.flash('errors', errors)
       return res.redirect(
-        `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/confirm-mark-court-case-as-active`,
+        `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/confirm-mark-court-case-as-active`,
       )
     }
     if (confirmMarkCourtCaseStatusForm.confirmMarkCourtCaseStatus === 'true') {
       req.flash('courtCaseStatusChangeSuccess', 'Court case successfully marked active')
     }
-    return res.redirect(`/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/details`)
+    return res.redirect(
+      `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/details`,
+    )
   }
 
   public submitConfirmMarkCourtCaseAsInactive: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, addOrEditCourtCase } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const confirmMarkCourtCaseStatusForm = trimForm<ConfirmMarkCourtCaseStatusForm>(req.body)
     const errors = await this.remandAndSentencingService.confirmMarkCourtCaseAsInactive(confirmMarkCourtCaseStatusForm)
     if (errors.length > 0) {
       req.flash('errors', errors)
       return res.redirect(
-        `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/confirm-mark-court-case-as-inactive`,
+        `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/confirm-mark-court-case-as-inactive`,
       )
     }
     if (confirmMarkCourtCaseStatusForm.confirmMarkCourtCaseStatus !== 'true') {
-      return res.redirect(`/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/details`)
+      return res.redirect(
+        `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/details`,
+      )
     }
     return res.redirect(
-      `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/provide-reason-for-marking-court-case-as-inactive`,
+      `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/provide-reason-for-marking-court-case-as-inactive`,
     )
   }
 
   public getCannotMarkCourtCaseAsInactiveActiveSentences: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, addOrEditCourtCase } = req.params
-    const backLink = `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/details`
+    const urlParameters = req.params as unknown as UrlParameters
+    const backLink = `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/details`
     return res.render('pages/courtCase/cannot-mark-court-case-as-inactive-active-sentences', {
-      nomsId,
-      courtCaseReference,
-      addOrEditCourtCase,
+      ...urlParameters,
       backLink,
     })
   }
 
   public getProvideReasonForMarkingCourtCaseAsInactive: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, addOrEditCourtCase } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { username } = res.locals.user
-    const backLink = `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/confirm-mark-court-case-as-inactive`
-    const cancelLink = `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/details`
-    const { caseReference, courtName } = await this.getCaseAndCourtDetails(courtCaseReference, username)
+    const backLink = `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/confirm-mark-court-case-as-inactive`
+    const cancelLink = `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/details`
+    const { caseReference, courtName } = await this.getCaseAndCourtDetails(urlParameters.courtCaseReference, username)
     const markCourtCaseAsInactiveReasonForm = (req.flash('markCourtCaseAsInactiveReasonForm')[0] ||
       {}) as MarkCourtCaseAsInactiveReasonForm
     return res.render('pages/courtCase/provide-reason-for-marking-court-case-as-inactive', {
-      nomsId,
-      courtCaseReference,
-      addOrEditCourtCase,
+      ...urlParameters,
       backLink,
       cancelLink,
       caseReference,
@@ -708,11 +706,11 @@ export default class CourtCaseRoutes extends BaseRoutes {
   }
 
   public submitProvideReasonForMarkingCourtCaseAsInactive: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, addOrEditCourtCase } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { username } = res.locals.user
     const markCourtCaseAsInactiveReasonForm = trimForm<MarkCourtCaseAsInactiveReasonForm>(req.body)
     const errors = await this.remandAndSentencingService.markCourtCaseAsInactive(
-      courtCaseReference,
+      urlParameters.courtCaseReference,
       username,
       markCourtCaseAsInactiveReasonForm,
     )
@@ -720,11 +718,13 @@ export default class CourtCaseRoutes extends BaseRoutes {
       req.flash('errors', errors)
       req.flash('markCourtCaseAsInactiveReasonForm', { ...markCourtCaseAsInactiveReasonForm })
       return res.redirect(
-        `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/provide-reason-for-marking-court-case-as-inactive`,
+        `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/provide-reason-for-marking-court-case-as-inactive`,
       )
     }
     req.flash('courtCaseStatusChangeSuccess', 'Court case successfully marked inactive')
-    return res.redirect(`/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/details`)
+    return res.redirect(
+      `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/details`,
+    )
   }
 
   private getCourtCaseAuditUuids(
@@ -771,23 +771,22 @@ export default class CourtCaseRoutes extends BaseRoutes {
   }
 
   public getDeleteAppearanceConfirmation: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { username } = res.locals.user
     const appearance = await this.remandAndSentencingService.getCourtAppearanceByAppearanceUuid(
-      appearanceReference,
+      urlParameters.appearanceReference,
       username,
     )
     const courtDetails = await this.courtRegisterService.findCourtById(appearance.courtCode, req.user.username)
     const description = `${appearance.courtCaseReference ? appearance.courtCaseReference : 'Hearing'} at ${courtDetails.courtName} on ${dayjs(appearance.appearanceDate).format(config.dateFormat)}. All the information for this hearing will be lost.`
-    const courtCaseDetails = await this.remandAndSentencingService.getCourtCaseDetails(courtCaseReference, username)
+    const courtCaseDetails = await this.remandAndSentencingService.getCourtCaseDetails(
+      urlParameters.courtCaseReference,
+      username,
+    )
     const lastAppearance = courtCaseDetails.appearances.length === 1
-    const backLink = `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/details`
+    const backLink = `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/details`
     return res.render('pages/courtAppearance/delete-appearance', {
-      nomsId,
-      courtCaseReference,
-      appearanceReference,
-      addOrEditCourtCase,
-      addOrEditCourtAppearance,
+      ...urlParameters,
       appearance,
       description,
       courtDetails,
@@ -798,12 +797,15 @@ export default class CourtCaseRoutes extends BaseRoutes {
   }
 
   public submitDeleteAppearanceConfirmation: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { username } = res.locals.user as PrisonUser
     const deleteHearingForm = trimForm<DeleteHearingForm>(req.body)
-    const courtCaseDetails = await this.remandAndSentencingService.getCourtCaseDetails(courtCaseReference, username)
+    const courtCaseDetails = await this.remandAndSentencingService.getCourtCaseDetails(
+      urlParameters.courtCaseReference,
+      username,
+    )
     const appearance = await this.remandAndSentencingService.getCourtAppearanceByAppearanceUuid(
-      appearanceReference,
+      urlParameters.appearanceReference,
       username,
     )
     const courtDetails = await this.courtRegisterService.findCourtById(appearance.courtCode, username)
@@ -811,7 +813,7 @@ export default class CourtCaseRoutes extends BaseRoutes {
     const formattedDate = dayjs(appearance.appearanceDate).format(config.dateFormat)
 
     const errors = await this.remandAndSentencingService.deleteCourtAppearance(
-      appearanceReference,
+      urlParameters.appearanceReference,
       username,
       deleteHearingForm,
     )
@@ -819,14 +821,14 @@ export default class CourtCaseRoutes extends BaseRoutes {
     if (errors.length > 0) {
       req.flash('errors', errors)
       return res.redirect(
-        `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${appearanceReference}/confirm-delete?hasErrors=true`,
+        `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/${urlParameters.appearanceReference}/confirm-delete?hasErrors=true`,
       )
     }
 
     const lastAppearance = courtCaseDetails.appearances.length === 1
 
     const auditDetails = {
-      courtCaseUuids: [courtCaseReference],
+      courtCaseUuids: [urlParameters.courtCaseReference],
       courtAppearanceUuids: [appearance.appearanceUuid],
       chargesUuids: appearance.charges?.map(charge => charge.chargeUuid),
       sentenceUuids: (appearance.charges ?? []).flatMap(charge =>
@@ -843,7 +845,7 @@ export default class CourtCaseRoutes extends BaseRoutes {
         who: username,
         correlationId: req.id,
         subjectType: 'PRISONER_ID',
-        subjectId: nomsId,
+        subjectId: urlParameters.nomsId,
         details: auditDetails,
       },
       lastAppearance,
@@ -851,7 +853,9 @@ export default class CourtCaseRoutes extends BaseRoutes {
     const caseReference = courtCaseDetails.latestAppearance?.courtCaseReference ?? ''
 
     if (deleteHearingForm.deleteHearing === 'false') {
-      return res.redirect(`/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/details`)
+      return res.redirect(
+        `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/details`,
+      )
     }
     const successMessage = lastAppearance
       ? `Court case ${caseReference ? `${caseReference} ` : ''}at ${deletedCourtCaseCourtName} on ${formattedDate}`
@@ -859,32 +863,32 @@ export default class CourtCaseRoutes extends BaseRoutes {
 
     req.flash('success', successMessage)
     if (lastAppearance) {
-      return res.redirect(JourneyUrls.courtCases(nomsId))
+      return res.redirect(JourneyUrls.courtCases(urlParameters.nomsId))
     }
-    return res.redirect(`/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/details`)
+    return res.redirect(
+      `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/details`,
+    )
   }
 
   public getCancelCourtCase: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { returnUrl } = req.query
-    const courtCode = this.courtAppearanceService.getCourtCode(req.session, nomsId, appearanceReference)
-    const warrantDate = this.courtAppearanceService.getWarrantDate(req.session, nomsId, appearanceReference)
+    const courtCode = this.courtAppearanceService.getCourtCode(req.session, urlParameters)
+    const warrantDate = this.courtAppearanceService.getWarrantDate(req.session, urlParameters)
     const courtDetails =
       courtCode !== undefined ? await this.courtRegisterService.findCourtById(courtCode, req.user.username) : null
 
     let model = new AddJourneyCancelDetailsModel(courtDetails, warrantDate)
-    if (this.isRepeatJourney(addOrEditCourtCase, addOrEditCourtAppearance)) {
+    if (this.isRepeatJourney(urlParameters)) {
       model = new RepeatJourneyCancelDetailsModel(courtDetails, warrantDate)
-    } else if (this.isEditJourney(addOrEditCourtCase, addOrEditCourtAppearance)) {
+    } else if (this.isEditJourney(urlParameters)) {
       model = new EditJourneyCancelDetailsModel(courtDetails, warrantDate)
     }
-    const backLink = (returnUrl as string) || `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/details`
+    const backLink =
+      (returnUrl as string) ||
+      `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/details`
     return res.render('pages/courtAppearance/cancel-court-case', {
-      nomsId,
-      courtCaseReference,
-      appearanceReference,
-      addOrEditCourtCase,
-      addOrEditCourtAppearance,
+      ...urlParameters,
       courtDetails,
       backLink,
       model,
@@ -893,25 +897,25 @@ export default class CourtCaseRoutes extends BaseRoutes {
   }
 
   public submitCancelCourtCase: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { returnUrl } = req.query as { returnUrl: string }
     const cancelCourtCaseForm = trimForm<CancelCourtCaseForm>(req.body)
 
     const errors = this.remandAndSentencingService.cancelCourtCase(
       cancelCourtCaseForm,
-      this.isRepeatJourney(addOrEditCourtCase, addOrEditCourtAppearance),
-      this.isEditJourney(addOrEditCourtCase, addOrEditCourtAppearance),
+      this.isRepeatJourney(urlParameters),
+      this.isEditJourney(urlParameters),
     )
 
     if (errors.length > 0) {
       req.flash('errors', errors)
       return res.redirect(
         JourneyUrls.cancelCourtCase(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
           returnUrl,
           true,
         ),
@@ -919,10 +923,13 @@ export default class CourtCaseRoutes extends BaseRoutes {
     }
 
     if (cancelCourtCaseForm.cancelCourtCase === 'false') {
-      return res.redirect(<string>returnUrl || `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/details`)
+      return res.redirect(
+        <string>returnUrl ||
+          `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/details`,
+      )
     }
 
-    return res.redirect(JourneyUrls.courtCases(nomsId))
+    return res.redirect(JourneyUrls.courtCases(urlParameters.nomsId))
   }
 
   public getAppearanceUpdatedConfirmation: RequestHandler = async (req, res): Promise<void> => {
@@ -943,13 +950,12 @@ export default class CourtCaseRoutes extends BaseRoutes {
   }
 
   public getReference: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
     const urlParameters = req.params as unknown as UrlParameters
     const { submitToCheckAnswers } = req.query
-    const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
+    const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
     let courtCaseReferenceForm = (req.flash('courtCaseReferenceForm')[0] || {}) as CourtCaseReferenceForm
     const { caseReferenceNumber, referenceNumberSelect, noCaseReference, isMissedHearing } =
-      this.courtAppearanceService.getSessionCourtAppearance(req.session, nomsId, appearanceReference)
+      this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
     if (Object.keys(courtCaseReferenceForm).length === 0) {
       courtCaseReferenceForm = {
         referenceNumber: caseReferenceNumber,
@@ -958,28 +964,28 @@ export default class CourtCaseRoutes extends BaseRoutes {
     }
     let backLink = isMissedHearing
       ? JourneyUrls.overallCaseOutcome(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
           'taskList',
         )
       : JourneyUrls.taskList(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         )
-    if (this.isEditJourney(addOrEditCourtCase, addOrEditCourtAppearance)) {
+    if (this.isEditJourney(urlParameters)) {
       if (warrantType === 'SENTENCING') {
         backLink = JourneyUrls.sentencingHearing(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         )
       } else if (warrantType === 'APPEAL') {
         backLink = AppealsJourneyUrls.hearingDetails(urlParameters)
@@ -987,11 +993,11 @@ export default class CourtCaseRoutes extends BaseRoutes {
         backLink = BreachJourneyUrls.hearingDetails(urlParameters)
       } else {
         backLink = JourneyUrls.nonSentencingHearing(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         )
       }
     } else if (submitToCheckAnswers) {
@@ -1001,23 +1007,20 @@ export default class CourtCaseRoutes extends BaseRoutes {
         backLink = BreachJourneyUrls.checkHearingAnswers(urlParameters)
       } else {
         backLink = JourneyUrls.checkAppearanceAnswers(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         )
       }
-    } else if (
-      this.isRepeatJourney(addOrEditCourtCase, addOrEditCourtAppearance) &&
-      referenceNumberSelect !== undefined
-    ) {
+    } else if (this.isRepeatJourney(urlParameters) && referenceNumberSelect !== undefined) {
       backLink = JourneyUrls.selectReference(
-        nomsId,
-        addOrEditCourtCase,
-        courtCaseReference,
-        addOrEditCourtAppearance,
-        appearanceReference,
+        urlParameters.nomsId,
+        urlParameters.addOrEditCourtCase,
+        urlParameters.courtCaseReference,
+        urlParameters.addOrEditCourtAppearance,
+        urlParameters.appearanceReference,
       )
     } else if (warrantType === 'APPEAL') {
       backLink = AppealsJourneyUrls.taskList(urlParameters)
@@ -1026,46 +1029,40 @@ export default class CourtCaseRoutes extends BaseRoutes {
     }
 
     return res.render('pages/courtAppearance/reference', {
-      nomsId,
+      ...urlParameters,
       submitToCheckAnswers,
       courtCaseReferenceForm,
-      courtCaseReference,
-      appearanceReference,
       errors: req.flash('errors') || [],
-      addOrEditCourtCase,
-      addOrEditCourtAppearance,
       backLink,
-      showHearingDetails: this.isEditJourney(addOrEditCourtCase, addOrEditCourtAppearance),
+      showHearingDetails: this.isEditJourney(urlParameters),
     })
   }
 
   public submitReference: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
     const urlParameters = req.params as unknown as UrlParameters
     const courtCaseReferenceForm = trimForm<CourtCaseReferenceForm>(req.body)
     const errors = this.courtAppearanceService.setCaseReferenceNumber(
       req.session,
-      nomsId,
+      urlParameters,
       courtCaseReferenceForm,
-      appearanceReference,
     )
-    const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
+    const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
     if (errors.length > 0) {
       req.flash('errors', errors)
       req.flash('courtCaseReferenceForm', { ...courtCaseReferenceForm })
       return res.redirect(
-        `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/reference?hasErrors=true`,
+        `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/${urlParameters.addOrEditCourtAppearance}/${urlParameters.appearanceReference}/reference?hasErrors=true`,
       )
     }
-    if (addOrEditCourtAppearance === 'edit-court-appearance') {
+    if (this.isEditJourney(urlParameters)) {
       if (warrantType === 'SENTENCING') {
         return res.redirect(
           JourneyUrls.sentencingHearing(
-            nomsId,
-            addOrEditCourtCase,
-            courtCaseReference,
-            addOrEditCourtAppearance,
-            appearanceReference,
+            urlParameters.nomsId,
+            urlParameters.addOrEditCourtCase,
+            urlParameters.courtCaseReference,
+            urlParameters.addOrEditCourtAppearance,
+            urlParameters.appearanceReference,
           ),
         )
       }
@@ -1077,11 +1074,11 @@ export default class CourtCaseRoutes extends BaseRoutes {
       }
       return res.redirect(
         JourneyUrls.nonSentencingHearing(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         ),
       )
     }
@@ -1095,11 +1092,11 @@ export default class CourtCaseRoutes extends BaseRoutes {
       }
       return res.redirect(
         JourneyUrls.checkAppearanceAnswers(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         ),
       )
     }
@@ -1110,57 +1107,49 @@ export default class CourtCaseRoutes extends BaseRoutes {
       return res.redirect(BreachJourneyUrls.hearingDate(urlParameters))
     }
     return res.redirect(
-      `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/warrant-date`,
+      `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/${urlParameters.addOrEditCourtAppearance}/${urlParameters.appearanceReference}/warrant-date`,
     )
   }
 
   public getSelectReference: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
     const urlParameters = req.params as unknown as UrlParameters
     const { submitToCheckAnswers } = req.query
     const latestCourtAppearance = await this.remandAndSentencingService.getLatestCourtAppearanceByCourtCaseUuid(
       req.user.username,
-      courtCaseReference,
+      urlParameters.courtCaseReference,
     )
     let referenceForm = (req.flash('referenceForm')[0] || {}) as CourtCaseSelectReferenceForm
     if (Object.keys(referenceForm).length === 0) {
       referenceForm = {
-        referenceNumberSelect: this.courtAppearanceService.getSessionCourtAppearance(
-          req.session,
-          nomsId,
-          appearanceReference,
-        ).referenceNumberSelect,
+        referenceNumberSelect: this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
+          .referenceNumberSelect,
       }
     }
-    const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
-    const { isMissedHearing } = this.courtAppearanceService.getSessionCourtAppearance(
-      req.session,
-      nomsId,
-      appearanceReference,
-    )
+    const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
+    const { isMissedHearing } = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
     let backLink = isMissedHearing
       ? JourneyUrls.overallCaseOutcome(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
           'taskList',
         )
       : JourneyUrls.taskList(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         )
     if (submitToCheckAnswers) {
       backLink = JourneyUrls.checkAppearanceAnswers(
-        nomsId,
-        addOrEditCourtCase,
-        courtCaseReference,
-        addOrEditCourtAppearance,
-        appearanceReference,
+        urlParameters.nomsId,
+        urlParameters.addOrEditCourtCase,
+        urlParameters.courtCaseReference,
+        urlParameters.addOrEditCourtAppearance,
+        urlParameters.appearanceReference,
       )
     } else if (warrantType === 'APPEAL') {
       backLink = AppealsJourneyUrls.taskList(urlParameters)
@@ -1168,55 +1157,48 @@ export default class CourtCaseRoutes extends BaseRoutes {
       backLink = BreachJourneyUrls.taskList(urlParameters)
     }
     return res.render('pages/courtAppearance/select-reference', {
-      nomsId,
+      ...urlParameters,
       submitToCheckAnswers,
       lastCaseReferenceNumber: latestCourtAppearance.courtCaseReference,
-      courtCaseReference,
-      appearanceReference,
-      addOrEditCourtCase,
-      addOrEditCourtAppearance,
       referenceForm,
       errors: req.flash('errors') || [],
       backLink,
-      showHearingDetails: this.isEditJourney(urlParameters.addOrEditCourtCase, urlParameters.addOrEditCourtAppearance),
+      showHearingDetails: this.isEditJourney(urlParameters),
     })
   }
 
   public submitSelectReference: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
     const urlParameters = req.params as unknown as UrlParameters
     const { submitToCheckAnswers } = req.query
     const submitToCheckAnswersQuery = submitToCheckAnswers ? `?submitToCheckAnswers=${submitToCheckAnswers}` : ''
     const referenceForm = trimForm<CourtCaseSelectReferenceForm>(req.body)
     const errors = await this.courtAppearanceService.setCaseReferenceFromSelectCaseReference(
       req.session,
-      nomsId,
-      courtCaseReference,
+      urlParameters,
       req.user.username,
       referenceForm,
-      appearanceReference,
     )
 
     if (errors.length > 0) {
       req.flash('errors', errors)
       req.flash('referenceForm', { ...referenceForm })
       return res.redirect(
-        `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/select-reference${submitToCheckAnswersQuery.length > 0 ? `${submitToCheckAnswersQuery}&hasErrors=true` : '?hasErrors=true'}`,
+        `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/${urlParameters.addOrEditCourtAppearance}/${urlParameters.appearanceReference}/select-reference${submitToCheckAnswersQuery.length > 0 ? `${submitToCheckAnswersQuery}&hasErrors=true` : '?hasErrors=true'}`,
       )
     }
     if (referenceForm.referenceNumberSelect === 'true') {
       if (submitToCheckAnswers) {
         return res.redirect(
           JourneyUrls.checkAppearanceAnswers(
-            nomsId,
-            addOrEditCourtCase,
-            courtCaseReference,
-            addOrEditCourtAppearance,
-            appearanceReference,
+            urlParameters.nomsId,
+            urlParameters.addOrEditCourtCase,
+            urlParameters.courtCaseReference,
+            urlParameters.addOrEditCourtAppearance,
+            urlParameters.appearanceReference,
           ),
         )
       }
-      const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
+      const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
       if (warrantType === 'APPEAL') {
         return res.redirect(AppealsJourneyUrls.criminalOfficeReference(urlParameters))
       }
@@ -1224,24 +1206,24 @@ export default class CourtCaseRoutes extends BaseRoutes {
         return res.redirect(BreachJourneyUrls.hearingDate(urlParameters))
       }
       return res.redirect(
-        `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/warrant-date`,
+        `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/${urlParameters.addOrEditCourtAppearance}/${urlParameters.appearanceReference}/warrant-date`,
       )
     }
 
     return res.redirect(
-      `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/reference${submitToCheckAnswersQuery}`,
+      `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/${urlParameters.addOrEditCourtAppearance}/${urlParameters.appearanceReference}/reference${submitToCheckAnswersQuery}`,
     )
   }
 
   public getWarrantDate: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToCheckAnswers } = req.query
     const warrantDateForm = (req.flash('warrantDateForm')[0] || {}) as CourtCaseWarrantDateForm
-    const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
+    const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
     let warrantDateDay: number | string = warrantDateForm['warrantDate-day']
     let warrantDateMonth: number | string = warrantDateForm['warrantDate-month']
     let warrantDateYear: number | string = warrantDateForm['warrantDate-year']
-    const warrantDateValue = this.courtAppearanceService.getWarrantDate(req.session, nomsId, appearanceReference)
+    const warrantDateValue = this.courtAppearanceService.getWarrantDate(req.session, urlParameters)
     if (warrantDateValue && Object.keys(warrantDateForm).length === 0) {
       const warrantDate = new Date(warrantDateValue)
       warrantDateDay = warrantDate.getDate()
@@ -1250,45 +1232,41 @@ export default class CourtCaseRoutes extends BaseRoutes {
     }
 
     let backLink = JourneyUrls.reference(
-      nomsId,
-      addOrEditCourtCase,
-      courtCaseReference,
-      addOrEditCourtAppearance,
-      appearanceReference,
+      urlParameters.nomsId,
+      urlParameters.addOrEditCourtCase,
+      urlParameters.courtCaseReference,
+      urlParameters.addOrEditCourtAppearance,
+      urlParameters.appearanceReference,
     )
-    if (addOrEditCourtAppearance === 'edit-court-appearance') {
+    if (this.isEditJourney(urlParameters)) {
       if (warrantType === 'SENTENCING') {
         backLink = JourneyUrls.sentencingHearing(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         )
       } else {
         backLink = JourneyUrls.nonSentencingHearing(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         )
       }
     } else if (submitToCheckAnswers) {
       backLink = JourneyUrls.checkAppearanceAnswers(
-        nomsId,
-        addOrEditCourtCase,
-        courtCaseReference,
-        addOrEditCourtAppearance,
-        appearanceReference,
+        urlParameters.nomsId,
+        urlParameters.addOrEditCourtCase,
+        urlParameters.courtCaseReference,
+        urlParameters.addOrEditCourtAppearance,
+        urlParameters.appearanceReference,
       )
     }
 
-    const appearanceOutcomeUuid = this.courtAppearanceService.getAppearanceOutcomeUuid(
-      req.session,
-      nomsId,
-      appearanceReference,
-    )
+    const appearanceOutcomeUuid = this.courtAppearanceService.getAppearanceOutcomeUuid(req.session, urlParameters)
 
     const warrantOrHearing = await this.courtAppearanceService.getWarrantOrHearing(
       res,
@@ -1298,37 +1276,30 @@ export default class CourtCaseRoutes extends BaseRoutes {
     )
 
     return res.render('pages/courtAppearance/warrant-date', {
-      nomsId,
+      ...urlParameters,
       submitToCheckAnswers,
       warrantDateDay,
       warrantDateMonth,
       warrantDateYear,
-      courtCaseReference,
-      appearanceReference,
-      addOrEditCourtCase,
-      addOrEditCourtAppearance,
       errors: req.flash('errors') || [],
       backLink,
-      showHearingDetails: this.isEditJourney(addOrEditCourtCase, addOrEditCourtAppearance),
+      showHearingDetails: this.isEditJourney(urlParameters),
       warrantOrHearing,
     })
   }
 
   public submitWarrantDate: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const warrantDateForm = trimForm<CourtCaseWarrantDateForm>(req.body)
-    const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
+    const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
     const { username } = res.locals.user
     const { warrantOrHearing } = res.locals
     const { submitToCheckAnswers } = req.query
     const submitToCheckAnswersQuery = submitToCheckAnswers ? `&submitToCheckAnswers=${submitToCheckAnswers}` : ''
     const errors = await this.courtAppearanceService.setWarrantDate(
       req.session,
-      nomsId,
+      urlParameters,
       warrantDateForm,
-      courtCaseReference,
-      appearanceReference,
-      addOrEditCourtCase,
       username,
       warrantOrHearing,
     )
@@ -1336,92 +1307,84 @@ export default class CourtCaseRoutes extends BaseRoutes {
       req.flash('errors', errors)
       req.flash('warrantDateForm', { ...warrantDateForm })
       return res.redirect(
-        `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/warrant-date?hasErrors=true${submitToCheckAnswersQuery}`,
+        `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/${urlParameters.addOrEditCourtAppearance}/${urlParameters.appearanceReference}/warrant-date?hasErrors=true${submitToCheckAnswersQuery}`,
       )
     }
-    if (addOrEditCourtAppearance === 'edit-court-appearance') {
+    if (this.isEditJourney(urlParameters)) {
       if (warrantType === 'SENTENCING') {
         return res.redirect(
           JourneyUrls.sentencingHearing(
-            nomsId,
-            addOrEditCourtCase,
-            courtCaseReference,
-            addOrEditCourtAppearance,
-            appearanceReference,
+            urlParameters.nomsId,
+            urlParameters.addOrEditCourtCase,
+            urlParameters.courtCaseReference,
+            urlParameters.addOrEditCourtAppearance,
+            urlParameters.appearanceReference,
           ),
         )
       }
       return res.redirect(
         JourneyUrls.nonSentencingHearing(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         ),
       )
     }
     if (submitToCheckAnswers) {
       return res.redirect(
         JourneyUrls.checkAppearanceAnswers(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         ),
       )
     }
-    const sessionAppearance = this.courtAppearanceService.getSessionCourtAppearance(
-      req.session,
-      nomsId,
-      appearanceReference,
-    )
-    if (addOrEditCourtCase === 'edit-court-case' && !sessionAppearance.isCommonPlatformJourney) {
+    const sessionAppearance = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
+    if (this.isRepeatJourney(urlParameters) && !sessionAppearance.isCommonPlatformJourney) {
       try {
         const latestCourtAppearance = await this.remandAndSentencingService.getLatestCourtAppearanceByCourtCaseUuid(
           req.user.username,
-          courtCaseReference,
+          urlParameters.courtCaseReference,
         )
         if (latestCourtAppearance) {
           return res.redirect(
             JourneyUrls.selectCourtName(
-              nomsId,
-              addOrEditCourtCase,
-              courtCaseReference,
-              addOrEditCourtAppearance,
-              appearanceReference,
+              urlParameters.nomsId,
+              urlParameters.addOrEditCourtCase,
+              urlParameters.courtCaseReference,
+              urlParameters.addOrEditCourtAppearance,
+              urlParameters.appearanceReference,
             ),
           )
         }
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
       } catch (e) {
-        logger.info(`no latest appearance for ${courtCaseReference}`)
+        logger.info(`no latest appearance for ${urlParameters.courtCaseReference}`)
       }
     }
     return res.redirect(
       JourneyUrls.courtName(
-        nomsId,
-        addOrEditCourtCase,
-        courtCaseReference,
-        addOrEditCourtAppearance,
-        appearanceReference,
+        urlParameters.nomsId,
+        urlParameters.addOrEditCourtCase,
+        urlParameters.courtCaseReference,
+        urlParameters.addOrEditCourtAppearance,
+        urlParameters.appearanceReference,
       ),
     )
   }
 
   public getSelectCourtName: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToCheckAnswers } = req.query
     const latestCourtAppearance = await this.remandAndSentencingService.getLatestCourtAppearanceByCourtCaseUuid(
       req.user.username,
-      courtCaseReference,
+      urlParameters.courtCaseReference,
     )
-    const sessionAppearance = this.courtAppearanceService.getSessionCourtAppearance(
-      req.session,
-      nomsId,
-      appearanceReference,
-    )
+    const sessionAppearance = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
     let { courtCode } = latestCourtAppearance
     let nextCourtAppearanceUsed = false
     if (latestCourtAppearance.nextCourtAppearance?.appearanceDate) {
@@ -1434,7 +1397,7 @@ export default class CourtCaseRoutes extends BaseRoutes {
     }
     let selectCourtNameForm = (req.flash('selectCourtNameForm')[0] || {}) as CourtCaseSelectCourtNameForm
     if (Object.keys(selectCourtNameForm).length === 0) {
-      const court = this.courtAppearanceService.getCourtCode(req.session, nomsId, appearanceReference)
+      const court = this.courtAppearanceService.getCourtCode(req.session, urlParameters)
       if (court) {
         selectCourtNameForm = {
           courtNameSelect: court === courtCode ? 'true' : 'false',
@@ -1445,72 +1408,63 @@ export default class CourtCaseRoutes extends BaseRoutes {
 
     const lastCourtName = (await this.courtRegisterService.findCourtById(courtCode, req.user.username)).courtName
     return res.render('pages/courtAppearance/select-court-name', {
-      nomsId,
+      ...urlParameters,
       submitToCheckAnswers,
       lastCourtName,
-      courtCaseReference,
-      appearanceReference,
-      addOrEditCourtCase,
-      addOrEditCourtAppearance,
       errors: req.flash('errors') || [],
       selectCourtNameForm,
       previousCourtCode: courtCode,
       nextCourtAppearanceUsed,
       backLink: submitToCheckAnswers
         ? JourneyUrls.checkAppearanceAnswers(
-            nomsId,
-            addOrEditCourtCase,
-            courtCaseReference,
-            addOrEditCourtAppearance,
-            appearanceReference,
+            urlParameters.nomsId,
+            urlParameters.addOrEditCourtCase,
+            urlParameters.courtCaseReference,
+            urlParameters.addOrEditCourtAppearance,
+            urlParameters.appearanceReference,
           )
-        : `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/warrant-date`,
+        : `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/${urlParameters.addOrEditCourtAppearance}/${urlParameters.appearanceReference}/warrant-date`,
     })
   }
 
   public submitSelectCourtName: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const selectCourtNameForm = trimForm<CourtCaseSelectCourtNameForm>(req.body)
-    const errors = this.courtAppearanceService.setCourtNameFromSelect(
-      req.session,
-      nomsId,
-      selectCourtNameForm,
-      appearanceReference,
-    )
+    const errors = this.courtAppearanceService.setCourtNameFromSelect(req.session, urlParameters, selectCourtNameForm)
 
     if (errors.length > 0) {
       req.flash('errors', errors)
       req.flash('selectCourtNameForm', { ...selectCourtNameForm })
       return res.redirect(
-        `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/select-court-name?hasErrors=true`,
+        `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/${urlParameters.addOrEditCourtAppearance}/${urlParameters.appearanceReference}/select-court-name?hasErrors=true`,
       )
     }
     if (selectCourtNameForm.courtNameSelect === 'true') {
       return res.redirect(
         JourneyUrls.checkAppearanceAnswers(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         ),
       )
     }
     const { submitToCheckAnswers } = req.query
     const submitToCheckAnswersQuery = submitToCheckAnswers ? `?submitToCheckAnswers=${submitToCheckAnswers}` : ''
     return res.redirect(
-      `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/court-name${submitToCheckAnswersQuery}`,
+      `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/${urlParameters.addOrEditCourtAppearance}/${urlParameters.appearanceReference}/court-name${submitToCheckAnswersQuery}`,
     )
   }
 
   public getCourtName: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToCheckAnswers } = req.query
-    const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
+    const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
     let courtNameForm = (req.flash('courtNameForm')[0] || {}) as CourtCaseCourtNameForm
     if (Object.keys(courtNameForm).length === 0) {
       courtNameForm = {
-        courtCode: this.courtAppearanceService.getCourtCode(req.session, nomsId, appearanceReference),
+        courtCode: this.courtAppearanceService.getCourtCode(req.session, urlParameters),
       }
     }
     if (courtNameForm.courtCode && courtNameForm.courtName === undefined) {
@@ -1521,147 +1475,137 @@ export default class CourtCaseRoutes extends BaseRoutes {
         logger.error(e)
       }
     }
-    let backLink = `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/warrant-date`
+    let backLink = `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/${urlParameters.addOrEditCourtAppearance}/${urlParameters.appearanceReference}/warrant-date`
 
-    if (addOrEditCourtAppearance === 'edit-court-appearance') {
+    if (this.isEditJourney(urlParameters)) {
       if (warrantType === 'SENTENCING') {
         backLink = JourneyUrls.sentencingHearing(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         )
       } else {
         backLink = JourneyUrls.nonSentencingHearing(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         )
       }
     } else if (submitToCheckAnswers) {
       backLink = JourneyUrls.checkAppearanceAnswers(
-        nomsId,
-        addOrEditCourtCase,
-        courtCaseReference,
-        addOrEditCourtAppearance,
-        appearanceReference,
+        urlParameters.nomsId,
+        urlParameters.addOrEditCourtCase,
+        urlParameters.courtCaseReference,
+        urlParameters.addOrEditCourtAppearance,
+        urlParameters.appearanceReference,
       )
-    } else if (addOrEditCourtCase === 'edit-court-case') {
+    } else if (this.isRepeatJourney(urlParameters)) {
       const latestCourtAppearance = await this.remandAndSentencingService.getLatestCourtAppearanceByCourtCaseUuid(
         req.user.username,
-        courtCaseReference,
+        urlParameters.courtCaseReference,
       )
       if (latestCourtAppearance.nextCourtAppearance?.courtCode) {
         backLink = JourneyUrls.selectCourtName(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         )
       }
     }
 
     return res.render('pages/courtAppearance/court-name', {
-      nomsId,
+      ...urlParameters,
       submitToCheckAnswers,
       courtNameForm,
-      courtCaseReference,
-      appearanceReference,
       errors: req.flash('errors') || [],
-      addOrEditCourtCase,
-      addOrEditCourtAppearance,
       backLink,
-      showHearingDetails: this.isEditJourney(addOrEditCourtCase, addOrEditCourtAppearance),
+      showHearingDetails: this.isEditJourney(urlParameters),
     })
   }
 
   public submitCourtName: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
-    const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
+    const urlParameters = req.params as unknown as UrlParameters
+    const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
     const courtNameForm = trimForm<CourtCaseCourtNameForm>(req.body)
 
-    const errors = this.courtAppearanceService.setCourtName(req.session, nomsId, courtNameForm, appearanceReference)
+    const errors = this.courtAppearanceService.setCourtName(req.session, urlParameters, courtNameForm)
     if (errors.length > 0) {
       req.flash('errors', errors)
       req.flash('courtNameForm', { ...courtNameForm })
       return res.redirect(
-        `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/court-name?hasErrors=true`,
+        `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/${urlParameters.addOrEditCourtAppearance}/${urlParameters.appearanceReference}/court-name?hasErrors=true`,
       )
     }
-    if (addOrEditCourtAppearance === 'edit-court-appearance') {
+    if (this.isEditJourney(urlParameters)) {
       if (warrantType === 'SENTENCING') {
         return res.redirect(
           JourneyUrls.sentencingHearing(
-            nomsId,
-            addOrEditCourtCase,
-            courtCaseReference,
-            addOrEditCourtAppearance,
-            appearanceReference,
+            urlParameters.nomsId,
+            urlParameters.addOrEditCourtCase,
+            urlParameters.courtCaseReference,
+            urlParameters.addOrEditCourtAppearance,
+            urlParameters.appearanceReference,
           ),
         )
       }
       return res.redirect(
         JourneyUrls.nonSentencingHearing(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         ),
       )
     }
     return res.redirect(
       JourneyUrls.checkAppearanceAnswers(
-        nomsId,
-        addOrEditCourtCase,
-        courtCaseReference,
-        addOrEditCourtAppearance,
-        appearanceReference,
+        urlParameters.nomsId,
+        urlParameters.addOrEditCourtCase,
+        urlParameters.courtCaseReference,
+        urlParameters.addOrEditCourtAppearance,
+        urlParameters.appearanceReference,
       ),
     )
   }
 
   public newJourney: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
-    this.courtAppearanceService.clearSessionCourtAppearance(req.session, nomsId)
-    this.offenceService.clearAllOffences(req.session, nomsId, courtCaseReference)
-    let courtAppearanceUuid = appearanceReference
-    if (!res.locals.isAddCourtCase) {
+    const urlParameters = req.params as unknown as UrlParameters
+    this.courtAppearanceService.clearSessionCourtAppearance(req.session, urlParameters.nomsId)
+    this.offenceService.clearAllOffences(req.session, urlParameters.nomsId, urlParameters.courtCaseReference)
+    if (this.isRepeatJourney(urlParameters)) {
       const latestCourtAppearance = await this.remandAndSentencingService.getLatestCourtAppearanceByCourtCaseUuid(
         req.user.username,
-        courtCaseReference,
+        urlParameters.courtCaseReference,
       )
       if (latestCourtAppearance.nextCourtAppearance?.futureSkeletonAppearanceUuid) {
-        courtAppearanceUuid = latestCourtAppearance.nextCourtAppearance?.futureSkeletonAppearanceUuid
+        urlParameters.appearanceReference = latestCourtAppearance.nextCourtAppearance?.futureSkeletonAppearanceUuid
       }
-      this.courtAppearanceService.addChargesFromPreviousAppearance(
-        req.session,
-        nomsId,
-        courtAppearanceUuid,
-        latestCourtAppearance,
-      )
+      this.courtAppearanceService.addChargesFromPreviousAppearance(req.session, urlParameters, latestCourtAppearance)
     }
     return res.redirect(
       JourneyUrls.receivedCustodialSentence(
-        nomsId,
-        addOrEditCourtCase,
-        courtCaseReference,
-        addOrEditCourtAppearance,
-        courtAppearanceUuid,
+        urlParameters.nomsId,
+        urlParameters.addOrEditCourtCase,
+        urlParameters.courtCaseReference,
+        urlParameters.addOrEditCourtAppearance,
+        urlParameters.appearanceReference,
       ),
     )
   }
 
   public getReceivedCustodialSentence: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
 
     let receivedCustodialSentenceForm = (req.flash('receivedCustodialSentenceForm')[0] ||
       {}) as ReceivedCustodialSentenceForm
-    const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
+    const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
     if (Object.keys(receivedCustodialSentenceForm).length === 0 && warrantType) {
       let receivedCustodialSentence = 'false'
       if (warrantType === 'SENTENCING') {
@@ -1674,27 +1618,22 @@ export default class CourtCaseRoutes extends BaseRoutes {
     const { prisoner } = res.locals
     const prisonerName = firstNameSpaceLastName({ firstName: prisoner.firstName, lastName: prisoner.lastName })
     return res.render('pages/courtAppearance/received-custodial-sentence', {
-      nomsId,
+      ...urlParameters,
       receivedCustodialSentenceForm,
-      courtCaseReference,
-      appearanceReference,
       errors: req.flash('errors') || [],
-      addOrEditCourtCase,
-      addOrEditCourtAppearance,
       prisonerName,
-      backLink: JourneyUrls.courtCases(nomsId),
+      backLink: JourneyUrls.courtCases(urlParameters.nomsId),
     })
   }
 
   public submitReceivedCustodialSentence: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { prisoner } = res.locals
     const receivedCustodialSentenceForm = trimForm<ReceivedCustodialSentenceForm>(req.body)
     const prisonerName = firstNameSpaceLastName({ firstName: prisoner.firstName, lastName: prisoner.lastName })
     const errors = this.courtAppearanceService.setReceivedCustodialSentence(
       req.session,
-      nomsId,
-      appearanceReference,
+      urlParameters,
       receivedCustodialSentenceForm,
       prisonerName,
     )
@@ -1702,34 +1641,29 @@ export default class CourtCaseRoutes extends BaseRoutes {
       req.flash('errors', errors)
       req.flash('receivedCustodialSentenceForm', { ...receivedCustodialSentenceForm })
       return res.redirect(
-        `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/received-custodial-sentence?hasErrors=true`,
+        `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/${urlParameters.addOrEditCourtAppearance}/${urlParameters.appearanceReference}/received-custodial-sentence?hasErrors=true`,
       )
     }
     if (receivedCustodialSentenceForm.receivedCustodialSentence === 'false') {
       return res.redirect(
-        `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/overall-case-outcome?backTo=receivedCustodialSentence`,
+        `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/${urlParameters.addOrEditCourtAppearance}/${urlParameters.appearanceReference}/overall-case-outcome?backTo=receivedCustodialSentence`,
       )
     }
     return res.redirect(
       JourneyUrls.taskList(
-        nomsId,
-        addOrEditCourtCase,
-        courtCaseReference,
-        addOrEditCourtAppearance,
-        appearanceReference,
+        urlParameters.nomsId,
+        urlParameters.addOrEditCourtCase,
+        urlParameters.courtCaseReference,
+        urlParameters.addOrEditCourtAppearance,
+        urlParameters.appearanceReference,
       ),
     )
   }
 
   public getTaskList: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
     const urlParameters = req.params as unknown as UrlParameters
-    const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
-    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(
-      req.session,
-      nomsId,
-      appearanceReference,
-    )
+    const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
+    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
     const caseReferenceSet = await this.getCaseReferenceSet(courtAppearance, req.user.username, urlParameters)
 
     let appearanceOutcome
@@ -1745,51 +1679,34 @@ export default class CourtCaseRoutes extends BaseRoutes {
         model = new SentencingTaskListModel(urlParameters, courtAppearance, caseReferenceSet)
         break
       default:
-        model = new NonSentencingTaskListModel(
-          nomsId,
-          addOrEditCourtCase,
-          addOrEditCourtAppearance,
-          courtCaseReference,
-          appearanceReference,
-          courtAppearance,
-          caseReferenceSet,
-          appearanceOutcome,
-        )
+        model = new NonSentencingTaskListModel(urlParameters, courtAppearance, caseReferenceSet, appearanceOutcome)
     }
     return res.render('pages/courtAppearance/task-list', {
-      nomsId,
+      ...urlParameters,
       warrantType,
-      courtCaseReference,
-      appearanceReference,
-      addOrEditCourtCase,
-      addOrEditCourtAppearance,
       model,
     })
   }
 
   public submitTaskList: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { username } = res.locals.user
     const { prisonId } = res.locals.prisoner
-    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(
-      req.session,
-      nomsId,
-      appearanceReference,
-    )
+    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
     if (courtAppearance.isCommonPlatformJourney) {
       await this.remandAndSentencingService.createUploadDocuments(
         courtAppearance.uploadedDocuments.filter(it => it.courtDataIngested),
         username,
       )
     }
-    if (addOrEditCourtCase === 'add-court-case') {
+    if (this.isAddJourney(urlParameters)) {
       const courtCase = { appearances: [courtAppearance] } as CourtCase
       const courtCaseResponse = await this.remandAndSentencingService.createCourtCase(
-        nomsId,
+        urlParameters.nomsId,
         username,
         courtCase,
         prisonId,
-        courtCaseReference,
+        urlParameters.courtCaseReference,
       )
       const auditDetails = {
         courtCaseUuids: [courtCaseResponse.courtCaseUuid],
@@ -1806,7 +1723,7 @@ export default class CourtCaseRoutes extends BaseRoutes {
       }
       await this.auditService.logCreateCourtCase({
         who: username,
-        subjectId: nomsId,
+        subjectId: urlParameters.nomsId,
         subjectType: 'PRISONER_ID',
         correlationId: req.id,
         details: auditDetails,
@@ -1814,13 +1731,13 @@ export default class CourtCaseRoutes extends BaseRoutes {
     } else {
       const courtAppearanceResponse = await this.remandAndSentencingService.createCourtAppearance(
         username,
-        courtCaseReference,
-        appearanceReference,
+        urlParameters.courtCaseReference,
+        urlParameters.appearanceReference,
         courtAppearance,
         prisonId,
       )
       const auditDetails = {
-        courtCaseUuids: [courtCaseReference],
+        courtCaseUuids: [urlParameters.courtCaseReference],
         courtAppearanceUuids: [courtAppearanceResponse.appearanceUuid],
         chargesUuids: courtAppearance.offences?.map(offence => offence.chargeUuid),
         sentenceUuids: (courtAppearance.offences ?? []).flatMap(offence =>
@@ -1834,7 +1751,7 @@ export default class CourtCaseRoutes extends BaseRoutes {
       }
       await this.auditService.logCreateHearing({
         who: username,
-        subjectId: nomsId,
+        subjectId: urlParameters.nomsId,
         subjectType: 'PRISONER_ID',
         correlationId: req.id,
         details: auditDetails,
@@ -1857,36 +1774,32 @@ export default class CourtCaseRoutes extends BaseRoutes {
         logger.error(`Failed to mark cdia documents as viewed`, err)
       }
     }
-    this.courtAppearanceService.clearSessionCourtAppearance(req.session, nomsId)
+    this.courtAppearanceService.clearSessionCourtAppearance(req.session, urlParameters.nomsId)
     if (courtAppearance.warrantType === 'SENTENCING') {
       return res.redirect(
-        `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/sentencing/confirmation`,
+        `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/${urlParameters.addOrEditCourtAppearance}/${urlParameters.appearanceReference}/sentencing/confirmation`,
       )
     }
     return res.redirect(
-      `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/confirmation`,
+      `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/${urlParameters.addOrEditCourtAppearance}/${urlParameters.appearanceReference}/confirmation`,
     )
   }
 
   public getOverallCaseOutcome: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { backTo, submitToCheckAnswers } = req.query as { backTo: string; submitToCheckAnswers: string }
     const backLink = buildReturnUrlFromKey(
       backTo,
-      nomsId,
-      addOrEditCourtCase,
-      courtCaseReference,
-      addOrEditCourtAppearance,
-      appearanceReference,
+      urlParameters.nomsId,
+      urlParameters.addOrEditCourtCase,
+      urlParameters.courtCaseReference,
+      urlParameters.addOrEditCourtAppearance,
+      urlParameters.appearanceReference,
       '',
     )
 
     let overallCaseOutcomeForm = (req.flash('overallCaseOutcomeForm')[0] || {}) as CourtCaseOverallCaseOutcomeForm
-    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(
-      req.session,
-      nomsId,
-      appearanceReference,
-    )
+    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
     if (Object.keys(overallCaseOutcomeForm).length === 0) {
       overallCaseOutcomeForm = {
         overallCaseOutcome: `${courtAppearance.appearanceOutcomeUuid}|${courtAppearance.relatedOffenceOutcomeUuid}`,
@@ -1920,12 +1833,8 @@ export default class CourtCaseRoutes extends BaseRoutes {
     }
 
     return res.render('pages/courtAppearance/overall-case-outcome', {
-      nomsId,
+      ...urlParameters,
       overallCaseOutcomeForm,
-      courtCaseReference,
-      appearanceReference,
-      addOrEditCourtCase,
-      addOrEditCourtAppearance,
       errors: req.flash('errors') || [],
       backLink,
       mainOutcomes,
@@ -1933,56 +1842,51 @@ export default class CourtCaseRoutes extends BaseRoutes {
       legacyCaseOutcome,
       backTo,
       submitToCheckAnswers,
-      showHearingDetails: this.isEditJourney(addOrEditCourtCase, addOrEditCourtAppearance),
+      showHearingDetails: this.isEditJourney(urlParameters),
     })
   }
 
   public submitOverallCaseOutcome: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { backTo, submitToCheckAnswers } = req.query
     const overallCaseOutcomeForm = trimForm<CourtCaseOverallCaseOutcomeForm>(req.body)
     const errors = await this.courtAppearanceService.setAppearanceOutcomeUuid(
       req.session,
-      nomsId,
+      urlParameters,
       overallCaseOutcomeForm,
-      appearanceReference,
       req.user.username,
     )
     if (errors.length > 0) {
       req.flash('errors', errors)
       req.flash('overallCaseOutcomeForm', { ...overallCaseOutcomeForm })
       return res.redirect(
-        `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/overall-case-outcome?hasErrors=true&backTo=${backTo}`,
+        `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/${urlParameters.addOrEditCourtAppearance}/${urlParameters.appearanceReference}/overall-case-outcome?hasErrors=true&backTo=${backTo}`,
       )
     }
-    if (addOrEditCourtAppearance === 'edit-court-appearance') {
+    if (this.isEditJourney(urlParameters)) {
       return res.redirect(
         JourneyUrls.nonSentencingHearing(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         ),
       )
     }
     if (submitToCheckAnswers) {
       return res.redirect(
         JourneyUrls.checkAppearanceAnswers(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         ),
       )
     }
 
-    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(
-      req.session,
-      nomsId,
-      appearanceReference,
-    )
+    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
     if (courtAppearance.isMissedHearing) {
       const caseReferenceSet = await this.getCaseReferenceSet(
         courtAppearance,
@@ -1991,40 +1895,42 @@ export default class CourtCaseRoutes extends BaseRoutes {
       )
       const nextUrl = caseReferenceSet ? JourneyUrls.selectReference : JourneyUrls.reference
       return res.redirect(
-        nextUrl(nomsId, addOrEditCourtCase, courtCaseReference, addOrEditCourtAppearance, appearanceReference),
+        nextUrl(
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
+        ),
       )
     }
     const isHmctsJourneyWithChargeOutcomesData =
       courtAppearance.isCommonPlatformJourney && courtAppearance.offences?.some(it => it.outcomeUuid)
-    if (this.isAddJourney(addOrEditCourtCase, addOrEditCourtAppearance) && !isHmctsJourneyWithChargeOutcomesData) {
+    if (this.isAddJourney(urlParameters) && !isHmctsJourneyWithChargeOutcomesData) {
       return res.redirect(
         JourneyUrls.overallCaseOutcomeAppliedAll(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         ),
       )
     }
     return res.redirect(
       JourneyUrls.taskList(
-        nomsId,
-        addOrEditCourtCase,
-        courtCaseReference,
-        addOrEditCourtAppearance,
-        appearanceReference,
+        urlParameters.nomsId,
+        urlParameters.addOrEditCourtCase,
+        urlParameters.courtCaseReference,
+        urlParameters.addOrEditCourtAppearance,
+        urlParameters.appearanceReference,
       ),
     )
   }
 
   public getCaseOutcomeAppliedAll: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
-    const appearanceOutcomeUuid = this.courtAppearanceService.getAppearanceOutcomeUuid(
-      req.session,
-      nomsId,
-      appearanceReference,
-    )
+    const urlParameters = req.params as unknown as UrlParameters
+    const appearanceOutcomeUuid = this.courtAppearanceService.getAppearanceOutcomeUuid(req.session, urlParameters)
     const overallCaseOutcome = (
       await this.refDataService.getAppearanceOutcomeByUuid(appearanceOutcomeUuid, req.user.username)
     ).outcomeName
@@ -2033,75 +1939,62 @@ export default class CourtCaseRoutes extends BaseRoutes {
       {}) as CourtCaseCaseOutcomeAppliedAllForm
     if (Object.keys(caseOutcomeAppliedAllForm).length === 0) {
       caseOutcomeAppliedAllForm = {
-        caseOutcomeAppliedAll: this.courtAppearanceService.getCaseOutcomeAppliedAll(
-          req.session,
-          nomsId,
-          appearanceReference,
-        ),
+        caseOutcomeAppliedAll: this.courtAppearanceService.getCaseOutcomeAppliedAll(req.session, urlParameters),
       }
     }
 
     return res.render('pages/courtAppearance/case-outcome-applied-all', {
-      nomsId,
+      ...urlParameters,
       overallCaseOutcome,
       caseOutcomeAppliedAllForm,
-      courtCaseReference,
-      appearanceReference,
-      addOrEditCourtCase,
-      addOrEditCourtAppearance,
       errors: req.flash('errors') || [],
       backLink: JourneyUrls.overallCaseOutcome(
-        nomsId,
-        addOrEditCourtCase,
-        courtCaseReference,
-        addOrEditCourtAppearance,
-        appearanceReference,
+        urlParameters.nomsId,
+        urlParameters.addOrEditCourtCase,
+        urlParameters.courtCaseReference,
+        urlParameters.addOrEditCourtAppearance,
+        urlParameters.appearanceReference,
       ),
     })
   }
 
   public submitCaseOutcomeAppliedAll: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const caseOutcomeAppliedAllForm = trimForm<CourtCaseCaseOutcomeAppliedAllForm>(req.body)
     const errors = this.courtAppearanceService.setCaseOutcomeAppliedAll(
       req.session,
-      nomsId,
+      urlParameters,
       caseOutcomeAppliedAllForm,
-      appearanceReference,
     )
     if (errors.length > 0) {
       req.flash('errors', errors)
       req.flash('caseOutcomeAppliedAllForm', { ...caseOutcomeAppliedAllForm })
       return res.redirect(
         JourneyUrls.overallCaseOutcomeAppliedAll(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
           true,
         ),
       )
     }
     return res.redirect(
       JourneyUrls.taskList(
-        nomsId,
-        addOrEditCourtCase,
-        courtCaseReference,
-        addOrEditCourtAppearance,
-        appearanceReference,
+        urlParameters.nomsId,
+        urlParameters.addOrEditCourtCase,
+        urlParameters.courtCaseReference,
+        urlParameters.addOrEditCourtAppearance,
+        urlParameters.appearanceReference,
       ),
     )
   }
 
   public getCheckAnswers: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
-    const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
-    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(
-      req.session,
-      nomsId,
-      appearanceReference,
-    )
+    const urlParameters = req.params as unknown as UrlParameters
+    const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
+    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
 
     let overallCaseOutcome = ''
     if (courtAppearance.warrantType !== 'SENTENCING') {
@@ -2130,194 +2023,181 @@ export default class CourtCaseRoutes extends BaseRoutes {
     )
 
     return res.render('pages/courtAppearance/check-answers', {
-      nomsId,
+      ...urlParameters,
       courtAppearance: { ...courtAppearance, offences: orderOffences(courtAppearance.offences) },
       courtName,
       overallCaseOutcome,
-      courtCaseReference,
-      appearanceReference,
-      addOrEditCourtCase,
-      addOrEditCourtAppearance,
       warrantOrHearing,
     })
   }
 
   public submitCheckAnswers: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
-    this.courtAppearanceService.setAppearanceInformationAcceptedTrue(req.session, nomsId, appearanceReference)
+    const urlParameters = req.params as unknown as UrlParameters
+    this.courtAppearanceService.setAppearanceInformationAcceptedTrue(req.session, urlParameters)
     return res.redirect(
       JourneyUrls.taskList(
-        nomsId,
-        addOrEditCourtCase,
-        courtCaseReference,
-        addOrEditCourtAppearance,
-        appearanceReference,
+        urlParameters.nomsId,
+        urlParameters.addOrEditCourtCase,
+        urlParameters.courtCaseReference,
+        urlParameters.addOrEditCourtAppearance,
+        urlParameters.appearanceReference,
       ),
     )
   }
 
   public getNextAppearanceSelect: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToCheckAnswers } = req.query
-    const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
+    const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
     let nextAppearanceSelectForm = (req.flash('nextAppearanceSelectForm')[0] || {}) as CourtCaseNextAppearanceSelectForm
     if (Object.keys(nextAppearanceSelectForm).length === 0) {
       nextAppearanceSelectForm = {
         nextAppearanceSelect: this.courtAppearanceService
-          .getNextAppearanceSelect(req.session, nomsId, appearanceReference)
+          .getNextAppearanceSelect(req.session, urlParameters)
           ?.toString(),
       }
     }
     let backLink = JourneyUrls.taskList(
-      nomsId,
-      addOrEditCourtCase,
-      courtCaseReference,
-      addOrEditCourtAppearance,
-      appearanceReference,
+      urlParameters.nomsId,
+      urlParameters.addOrEditCourtCase,
+      urlParameters.courtCaseReference,
+      urlParameters.addOrEditCourtAppearance,
+      urlParameters.appearanceReference,
     )
-    if (addOrEditCourtAppearance === 'edit-court-appearance') {
+    if (this.isEditJourney(urlParameters)) {
       if (warrantType === 'SENTENCING') {
         backLink = JourneyUrls.sentencingHearing(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         )
       } else {
         backLink = JourneyUrls.nonSentencingHearing(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         )
       }
     } else if (submitToCheckAnswers) {
       backLink = JourneyUrls.checkNextAppearanceAnswers(
-        nomsId,
-        addOrEditCourtCase,
-        courtCaseReference,
-        addOrEditCourtAppearance,
-        appearanceReference,
+        urlParameters.nomsId,
+        urlParameters.addOrEditCourtCase,
+        urlParameters.courtCaseReference,
+        urlParameters.addOrEditCourtAppearance,
+        urlParameters.appearanceReference,
       )
     }
 
     return res.render('pages/courtAppearance/next-appearance-select', {
-      nomsId,
+      ...urlParameters,
       nextAppearanceSelectForm,
-      courtCaseReference,
-      appearanceReference,
-      addOrEditCourtCase,
-      addOrEditCourtAppearance,
       errors: req.flash('errors') || [],
       backLink,
     })
   }
 
   public submitNextAppearanceSelect: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToCheckAnswers } = req.query
-    const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
+    const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
     const nextAppearanceSelectForm = trimForm<CourtCaseNextAppearanceSelectForm>(req.body)
     const errors = this.courtAppearanceService.setNextAppearanceSelect(
       req.session,
-      nomsId,
+      urlParameters,
       nextAppearanceSelectForm,
-      appearanceReference,
     )
     if (errors.length > 0) {
       req.flash('errors', errors)
       req.flash('nextAppearanceSelectForm', { ...nextAppearanceSelectForm })
       return res.redirect(
-        `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/next-appearance-select?hasErrors=true${submitToCheckAnswers ? '&submitToCheckAnswers=true' : ''}`,
+        `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/${urlParameters.addOrEditCourtAppearance}/${urlParameters.appearanceReference}/next-appearance-select?hasErrors=true${submitToCheckAnswers ? '&submitToCheckAnswers=true' : ''}`,
       )
     }
-    if (this.courtAppearanceService.isNextCourtAppearanceAccepted(req.session, nomsId, appearanceReference)) {
-      if (addOrEditCourtAppearance === 'edit-court-appearance') {
+    if (this.courtAppearanceService.isNextCourtAppearanceAccepted(req.session, urlParameters)) {
+      if (this.isEditJourney(urlParameters)) {
         if (warrantType === 'SENTENCING') {
           return res.redirect(
             JourneyUrls.sentencingHearing(
-              nomsId,
-              addOrEditCourtCase,
-              courtCaseReference,
-              addOrEditCourtAppearance,
-              appearanceReference,
+              urlParameters.nomsId,
+              urlParameters.addOrEditCourtCase,
+              urlParameters.courtCaseReference,
+              urlParameters.addOrEditCourtAppearance,
+              urlParameters.appearanceReference,
             ),
           )
         }
         return res.redirect(
           JourneyUrls.nonSentencingHearing(
-            nomsId,
-            addOrEditCourtCase,
-            courtCaseReference,
-            addOrEditCourtAppearance,
-            appearanceReference,
+            urlParameters.nomsId,
+            urlParameters.addOrEditCourtCase,
+            urlParameters.courtCaseReference,
+            urlParameters.addOrEditCourtAppearance,
+            urlParameters.appearanceReference,
           ),
         )
       }
       return res.redirect(
         JourneyUrls.checkNextAppearanceAnswers(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         ),
       )
     }
     return res.redirect(
-      `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/next-appearance-type`,
+      `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/${urlParameters.addOrEditCourtAppearance}/${urlParameters.appearanceReference}/next-appearance-type`,
     )
   }
 
   public getNextAppearanceType: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToCheckAnswers } = req.query
-    const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
+    const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
     let nextAppearanceTypeForm = (req.flash('nextAppearanceTypeForm')[0] || {}) as CourtCaseNextAppearanceTypeForm
-    const nextAppearanceTypeUuid = this.courtAppearanceService.getNextAppearanceTypeUuid(
-      req.session,
-      nomsId,
-      appearanceReference,
-    )
+    const nextAppearanceTypeUuid = this.courtAppearanceService.getNextAppearanceTypeUuid(req.session, urlParameters)
     if (Object.keys(nextAppearanceTypeForm).length === 0) {
       nextAppearanceTypeForm = {
         nextAppearanceType: nextAppearanceTypeUuid,
       }
     }
     let backLink = JourneyUrls.nextAppearanceSelect(
-      nomsId,
-      addOrEditCourtCase,
-      courtCaseReference,
-      addOrEditCourtAppearance,
-      appearanceReference,
+      urlParameters.nomsId,
+      urlParameters.addOrEditCourtCase,
+      urlParameters.courtCaseReference,
+      urlParameters.addOrEditCourtAppearance,
+      urlParameters.appearanceReference,
     )
-    if (addOrEditCourtAppearance === 'edit-court-appearance') {
+    if (this.isEditJourney(urlParameters)) {
       if (warrantType === 'SENTENCING') {
         backLink = JourneyUrls.sentencingHearing(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         )
       } else {
         backLink = JourneyUrls.nonSentencingHearing(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         )
       }
     } else if (submitToCheckAnswers) {
       backLink = JourneyUrls.checkNextAppearanceAnswers(
-        nomsId,
-        addOrEditCourtCase,
-        courtCaseReference,
-        addOrEditCourtAppearance,
-        appearanceReference,
+        urlParameters.nomsId,
+        urlParameters.addOrEditCourtCase,
+        urlParameters.courtCaseReference,
+        urlParameters.addOrEditCourtAppearance,
+        urlParameters.appearanceReference,
       )
     }
     const appearanceTypes = (await this.refDataService.getAllAppearanceTypes(req.user.username)).sort(
@@ -2336,14 +2216,10 @@ export default class CourtCaseRoutes extends BaseRoutes {
       currentlySetTypeDescription = currentlySetType.description
     }
     return res.render('pages/courtAppearance/next-appearance-type', {
-      nomsId,
+      ...urlParameters,
       nextAppearanceTypeForm,
-      courtCaseReference,
-      appearanceReference,
       appearanceTypes,
       submitToCheckAnswers,
-      addOrEditCourtCase,
-      addOrEditCourtAppearance,
       currentlySetTypeDescription,
       errors: req.flash('errors') || [],
       backLink,
@@ -2351,52 +2227,46 @@ export default class CourtCaseRoutes extends BaseRoutes {
   }
 
   public submitNextAppearanceType: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToCheckAnswers } = req.query as { submitToCheckAnswers: string }
-    const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
+    const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
     const nextAppearanceTypeForm = trimForm<CourtCaseNextAppearanceTypeForm>(req.body)
-    const errors = this.courtAppearanceService.setNextAppearanceType(
-      req.session,
-      nomsId,
-      nextAppearanceTypeForm,
-      appearanceReference,
-    )
+    const errors = this.courtAppearanceService.setNextAppearanceType(req.session, urlParameters, nextAppearanceTypeForm)
     if (errors.length > 0) {
       req.flash('errors', errors)
       req.flash('nextAppearanceTypeForm', { ...nextAppearanceTypeForm })
       return res.redirect(
-        `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/next-appearance-type?hasErrors=true${submitToCheckAnswers ? '&submitToCheckAnswers=true' : ''}`,
+        `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/${urlParameters.addOrEditCourtAppearance}/${urlParameters.appearanceReference}/next-appearance-type?hasErrors=true${submitToCheckAnswers ? '&submitToCheckAnswers=true' : ''}`,
       )
     }
     if (
-      addOrEditCourtAppearance === 'edit-court-appearance' &&
-      this.courtAppearanceService.isNextCourtAppearanceAccepted(req.session, nomsId, appearanceReference)
+      this.isEditJourney(urlParameters) &&
+      this.courtAppearanceService.isNextCourtAppearanceAccepted(req.session, urlParameters)
     ) {
       if (warrantType === 'SENTENCING') {
         return res.redirect(
           JourneyUrls.sentencingHearing(
-            nomsId,
-            addOrEditCourtCase,
-            courtCaseReference,
-            addOrEditCourtAppearance,
-            appearanceReference,
+            urlParameters.nomsId,
+            urlParameters.addOrEditCourtCase,
+            urlParameters.courtCaseReference,
+            urlParameters.addOrEditCourtAppearance,
+            urlParameters.appearanceReference,
           ),
         )
       }
       return res.redirect(
         JourneyUrls.nonSentencingHearing(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         ),
       )
     }
     const { nextAppearanceSubTypeUuid } = this.courtAppearanceService.getSessionCourtAppearance(
       req.session,
-      nomsId,
-      appearanceReference,
+      urlParameters,
     )
     const allSubtypes = await this.refDataService.getAllAppearanceSubtypes(req.user.username)
     if (
@@ -2405,11 +2275,11 @@ export default class CourtCaseRoutes extends BaseRoutes {
     ) {
       return res.redirect(
         NextCourtAppearanceJourneyUrls.nextAppearanceSubtype(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
           null,
           submitToCheckAnswers,
         ),
@@ -2418,24 +2288,24 @@ export default class CourtCaseRoutes extends BaseRoutes {
     if (submitToCheckAnswers) {
       return res.redirect(
         JourneyUrls.checkNextAppearanceAnswers(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         ),
       )
     }
     return res.redirect(
-      `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/next-appearance-date`,
+      `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/${urlParameters.addOrEditCourtAppearance}/${urlParameters.appearanceReference}/next-appearance-date`,
     )
   }
 
   public getNextAppearanceSubtype: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToCheckAnswers } = req.query
     const { warrantType, nextAppearanceSubTypeUuid, nextAppearanceTypeUuid } =
-      this.courtAppearanceService.getSessionCourtAppearance(req.session, nomsId, appearanceReference)
+      this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
     let nextAppearanceSubtypeForm = (req.flash('nextAppearanceSubtypeForm')[0] ||
       {}) as CourtCaseNextAppearanceSubtypeForm
     if (Object.keys(nextAppearanceSubtypeForm).length === 0) {
@@ -2444,37 +2314,37 @@ export default class CourtCaseRoutes extends BaseRoutes {
       }
     }
     let backLink = NextCourtAppearanceJourneyUrls.nextAppearanceType(
-      nomsId,
-      addOrEditCourtCase,
-      courtCaseReference,
-      addOrEditCourtAppearance,
-      appearanceReference,
+      urlParameters.nomsId,
+      urlParameters.addOrEditCourtCase,
+      urlParameters.courtCaseReference,
+      urlParameters.addOrEditCourtAppearance,
+      urlParameters.appearanceReference,
     )
-    if (this.isEditJourney(addOrEditCourtCase, addOrEditCourtAppearance)) {
+    if (this.isEditJourney(urlParameters)) {
       if (warrantType === 'SENTENCING') {
         backLink = JourneyUrls.sentencingHearing(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         )
       } else {
         backLink = JourneyUrls.nonSentencingHearing(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         )
       }
     } else if (submitToCheckAnswers) {
       backLink = JourneyUrls.checkNextAppearanceAnswers(
-        nomsId,
-        addOrEditCourtCase,
-        courtCaseReference,
-        addOrEditCourtAppearance,
-        appearanceReference,
+        urlParameters.nomsId,
+        urlParameters.addOrEditCourtCase,
+        urlParameters.courtCaseReference,
+        urlParameters.addOrEditCourtAppearance,
+        urlParameters.appearanceReference,
       )
     }
     const [apiSubtypes, appearanceType] = await Promise.all([
@@ -2485,29 +2355,24 @@ export default class CourtCaseRoutes extends BaseRoutes {
       .filter(subtype => subtype.appearanceTypeUuid === nextAppearanceTypeUuid)
       .sort((first, second) => first.displayOrder - second.displayOrder)
     return res.render('pages/courtAppearance/next-appearance-subtype', {
-      nomsId,
+      ...urlParameters,
       nextAppearanceSubtypeForm,
-      courtCaseReference,
-      appearanceReference,
       subtypes,
       appearanceType,
       submitToCheckAnswers,
-      addOrEditCourtCase,
-      addOrEditCourtAppearance,
       errors: req.flash('errors') || [],
       backLink,
     })
   }
 
   public submitNextAppearanceSubtype: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToCheckAnswers } = req.query as { submitToCheckAnswers: string }
-    const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
+    const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
     const nextAppearanceSubtypeForm = trimForm<CourtCaseNextAppearanceSubtypeForm>(req.body)
     const errors = this.courtAppearanceService.setNextAppearanceSubtype(
       req.session,
-      nomsId,
-      appearanceReference,
+      urlParameters,
       nextAppearanceSubtypeForm,
     )
     if (errors.length > 0) {
@@ -2515,38 +2380,38 @@ export default class CourtCaseRoutes extends BaseRoutes {
       req.flash('nextAppearanceSubtypeForm', { ...nextAppearanceSubtypeForm })
       return res.redirect(
         NextCourtAppearanceJourneyUrls.nextAppearanceSubtype(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
           'true',
           submitToCheckAnswers,
         ),
       )
     }
     if (
-      this.isEditJourney(addOrEditCourtCase, addOrEditCourtAppearance) &&
-      this.courtAppearanceService.isNextCourtAppearanceAccepted(req.session, nomsId, appearanceReference)
+      this.isEditJourney(urlParameters) &&
+      this.courtAppearanceService.isNextCourtAppearanceAccepted(req.session, urlParameters)
     ) {
       if (warrantType === 'SENTENCING') {
         return res.redirect(
           JourneyUrls.sentencingHearing(
-            nomsId,
-            addOrEditCourtCase,
-            courtCaseReference,
-            addOrEditCourtAppearance,
-            appearanceReference,
+            urlParameters.nomsId,
+            urlParameters.addOrEditCourtCase,
+            urlParameters.courtCaseReference,
+            urlParameters.addOrEditCourtAppearance,
+            urlParameters.appearanceReference,
           ),
         )
       }
       return res.redirect(
         JourneyUrls.nonSentencingHearing(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         ),
       )
     }
@@ -2554,33 +2419,28 @@ export default class CourtCaseRoutes extends BaseRoutes {
     if (submitToCheckAnswers) {
       return res.redirect(
         JourneyUrls.checkNextAppearanceAnswers(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         ),
       )
     }
     return res.redirect(
-      `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/next-appearance-date`,
+      `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/${urlParameters.addOrEditCourtAppearance}/${urlParameters.appearanceReference}/next-appearance-date`,
     )
   }
 
   public getNextAppearanceDate: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToCheckAnswers } = req.query
     const { warrantType, nextAppearanceSubTypeUuid } = this.courtAppearanceService.getSessionCourtAppearance(
       req.session,
-      nomsId,
-      appearanceReference,
+      urlParameters,
     )
     const nextAppearanceDateForm = (req.flash('nextAppearanceDateForm')[0] || {}) as CourtCaseNextAppearanceDateForm
-    const nextAppearanceDateValue = this.courtAppearanceService.getNextAppearanceDate(
-      req.session,
-      nomsId,
-      appearanceReference,
-    )
+    const nextAppearanceDateValue = this.courtAppearanceService.getNextAppearanceDate(req.session, urlParameters)
     let nextAppearanceDateDay: number | string = nextAppearanceDateForm['nextAppearanceDate-day']
     let nextAppearanceDateMonth: number | string = nextAppearanceDateForm['nextAppearanceDate-month']
     let nextAppearanceDateYear: number | string = nextAppearanceDateForm['nextAppearanceDate-year']
@@ -2590,74 +2450,66 @@ export default class CourtCaseRoutes extends BaseRoutes {
       nextAppearanceDateDay = nextAppearanceDate.getDate()
       nextAppearanceDateMonth = nextAppearanceDate.getMonth() + 1
       nextAppearanceDateYear = nextAppearanceDate.getFullYear()
-      nextAppearanceTime = this.courtAppearanceService.hasNextHearingTimeSet(req.session, nomsId, appearanceReference)
+      nextAppearanceTime = this.courtAppearanceService.hasNextHearingTimeSet(req.session, urlParameters)
         ? dayjs(nextAppearanceDate).format('HH:mm')
         : ''
     }
     let backLink = NextCourtAppearanceJourneyUrls.nextAppearanceType(
-      nomsId,
-      addOrEditCourtCase,
-      courtCaseReference,
-      addOrEditCourtAppearance,
-      appearanceReference,
+      urlParameters.nomsId,
+      urlParameters.addOrEditCourtCase,
+      urlParameters.courtCaseReference,
+      urlParameters.addOrEditCourtAppearance,
+      urlParameters.appearanceReference,
     )
-    const nextAppearanceTypeUuid = this.courtAppearanceService.getNextAppearanceTypeUuid(
-      req.session,
-      nomsId,
-      appearanceReference,
-    )
+    const nextAppearanceTypeUuid = this.courtAppearanceService.getNextAppearanceTypeUuid(req.session, urlParameters)
     const appearanceAttendingMediumInsetText =
       nextAppearanceTypeUuid === COURT_APPEARANCE_TYPE_UUID
         ? 'You will still need to book transport for this person, using the Book a secure move service.'
         : undefined
 
-    if (this.isEditJourney(addOrEditCourtCase, addOrEditCourtAppearance)) {
+    if (this.isEditJourney(urlParameters)) {
       if (warrantType === 'SENTENCING') {
         backLink = JourneyUrls.sentencingHearing(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         )
       } else {
         backLink = JourneyUrls.nonSentencingHearing(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         )
       }
     } else if (submitToCheckAnswers) {
       backLink = JourneyUrls.checkNextAppearanceAnswers(
-        nomsId,
-        addOrEditCourtCase,
-        courtCaseReference,
-        addOrEditCourtAppearance,
-        appearanceReference,
+        urlParameters.nomsId,
+        urlParameters.addOrEditCourtCase,
+        urlParameters.courtCaseReference,
+        urlParameters.addOrEditCourtAppearance,
+        urlParameters.appearanceReference,
       )
     } else if (nextAppearanceSubTypeUuid) {
       backLink = NextCourtAppearanceJourneyUrls.nextAppearanceSubtype(
-        nomsId,
-        addOrEditCourtCase,
-        courtCaseReference,
-        addOrEditCourtAppearance,
-        appearanceReference,
+        urlParameters.nomsId,
+        urlParameters.addOrEditCourtCase,
+        urlParameters.courtCaseReference,
+        urlParameters.addOrEditCourtAppearance,
+        urlParameters.appearanceReference,
       )
     }
 
     return res.render('pages/courtAppearance/next-appearance-date', {
-      nomsId,
+      ...urlParameters,
       nextAppearanceDateDay,
       nextAppearanceDateMonth,
       nextAppearanceDateYear,
       nextAppearanceTime,
-      courtCaseReference,
-      appearanceReference,
       submitToCheckAnswers,
-      addOrEditCourtCase,
-      addOrEditCourtAppearance,
       appearanceAttendingMediumInsetText,
       errors: req.flash('errors') || [],
       backLink,
@@ -2665,46 +2517,41 @@ export default class CourtCaseRoutes extends BaseRoutes {
   }
 
   public submitNextAppearanceDate: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
-    const appearance = this.courtAppearanceService.getSessionCourtAppearance(req.session, nomsId, appearanceReference)
+    const urlParameters = req.params as unknown as UrlParameters
+    const appearance = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
     const { warrantType } = appearance
     const nextAppearanceDateForm = trimForm<CourtCaseNextAppearanceDateForm>(req.body)
-    const errors = this.courtAppearanceService.setNextAppearanceDate(
-      req.session,
-      nomsId,
-      nextAppearanceDateForm,
-      appearanceReference,
-    )
+    const errors = this.courtAppearanceService.setNextAppearanceDate(req.session, urlParameters, nextAppearanceDateForm)
 
     if (errors.length > 0) {
       req.flash('errors', errors)
       req.flash('nextAppearanceDateForm', { ...nextAppearanceDateForm })
       return res.redirect(
-        `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/next-appearance-date?hasErrors=true`,
+        `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/${urlParameters.addOrEditCourtAppearance}/${urlParameters.appearanceReference}/next-appearance-date?hasErrors=true`,
       )
     }
     if (
-      addOrEditCourtAppearance === 'edit-court-appearance' &&
-      this.courtAppearanceService.isNextCourtAppearanceAccepted(req.session, nomsId, appearanceReference)
+      this.isEditJourney(urlParameters) &&
+      this.courtAppearanceService.isNextCourtAppearanceAccepted(req.session, urlParameters)
     ) {
       if (warrantType === 'SENTENCING') {
         return res.redirect(
           JourneyUrls.sentencingHearing(
-            nomsId,
-            addOrEditCourtCase,
-            courtCaseReference,
-            addOrEditCourtAppearance,
-            appearanceReference,
+            urlParameters.nomsId,
+            urlParameters.addOrEditCourtCase,
+            urlParameters.courtCaseReference,
+            urlParameters.addOrEditCourtAppearance,
+            urlParameters.appearanceReference,
           ),
         )
       }
       return res.redirect(
         JourneyUrls.nonSentencingHearing(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         ),
       )
     }
@@ -2712,11 +2559,11 @@ export default class CourtCaseRoutes extends BaseRoutes {
     if (submitToCheckAnswers) {
       return res.redirect(
         JourneyUrls.checkNextAppearanceAnswers(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         ),
       )
     }
@@ -2724,156 +2571,143 @@ export default class CourtCaseRoutes extends BaseRoutes {
     if (appearance.nextAppearanceCourtCode) {
       return res.redirect(
         JourneyUrls.nextAppearanceCourtName(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         ),
       )
     }
     return res.redirect(
       JourneyUrls.nextAppearanceCourtSelect(
-        nomsId,
-        addOrEditCourtCase,
-        courtCaseReference,
-        addOrEditCourtAppearance,
-        appearanceReference,
+        urlParameters.nomsId,
+        urlParameters.addOrEditCourtCase,
+        urlParameters.courtCaseReference,
+        urlParameters.addOrEditCourtAppearance,
+        urlParameters.appearanceReference,
       ),
     )
   }
 
   public getNextAppearanceCourtSelect: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
-    const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
+    const urlParameters = req.params as unknown as UrlParameters
+    const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
     const { submitToCheckAnswers } = req.query
     let nextAppearanceCourtSelectForm = (req.flash('nextAppearanceCourtSelectForm')[0] ||
       {}) as CourtCaseNextAppearanceCourtSelectForm
     if (Object.keys(nextAppearanceCourtSelectForm).length === 0) {
       nextAppearanceCourtSelectForm = {
-        nextAppearanceCourtSelect: this.courtAppearanceService.getNextAppearanceCourtSelect(
-          req.session,
-          nomsId,
-          appearanceReference,
-        ),
+        nextAppearanceCourtSelect: this.courtAppearanceService.getNextAppearanceCourtSelect(req.session, urlParameters),
       }
     }
-    const courtCode = this.courtAppearanceService.getCourtCode(req.session, nomsId, appearanceReference)
+    const courtCode = this.courtAppearanceService.getCourtCode(req.session, urlParameters)
     const court = await this.courtRegisterService.findCourtById(courtCode, res.locals.user.username)
     let backLink
     if (submitToCheckAnswers) {
       backLink = JourneyUrls.checkNextAppearanceAnswers(
-        nomsId,
-        addOrEditCourtCase,
-        courtCaseReference,
-        addOrEditCourtAppearance,
-        appearanceReference,
+        urlParameters.nomsId,
+        urlParameters.addOrEditCourtCase,
+        urlParameters.courtCaseReference,
+        urlParameters.addOrEditCourtAppearance,
+        urlParameters.appearanceReference,
       )
     } else if (res.locals.isAddCourtAppearance) {
-      backLink = `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/next-appearance-date`
-    } else if (addOrEditCourtAppearance === 'edit-court-appearance') {
+      backLink = `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/${urlParameters.addOrEditCourtAppearance}/${urlParameters.appearanceReference}/next-appearance-date`
+    } else if (this.isEditJourney(urlParameters)) {
       if (warrantType === 'SENTENCING') {
         backLink = JourneyUrls.sentencingHearing(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         )
       } else {
         backLink = JourneyUrls.nonSentencingHearing(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         )
       }
     }
     return res.render('pages/courtAppearance/next-appearance-court-select', {
-      nomsId,
+      ...urlParameters,
       nextAppearanceCourtSelectForm,
       courtName: court.courtName,
-      courtCaseReference,
-      appearanceReference,
-      addOrEditCourtCase,
-      addOrEditCourtAppearance,
       errors: req.flash('errors') || [],
       backLink,
     })
   }
 
   public submitNextAppearanceCourtSelect: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
-    const { warrantType } = this.courtAppearanceService.getSessionCourtAppearance(
-      req.session,
-      nomsId,
-      appearanceReference,
-    )
+    const urlParameters = req.params as unknown as UrlParameters
+    const { warrantType } = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
     const nextAppearanceCourtSelectForm = trimForm<CourtCaseNextAppearanceCourtSelectForm>(req.body)
     const errors = this.courtAppearanceService.setNextAppearanceCourtSelect(
       req.session,
-      nomsId,
+      urlParameters,
       nextAppearanceCourtSelectForm,
-      appearanceReference,
     )
     if (errors.length > 0) {
       req.flash('errors', errors)
       req.flash('nextAppearanceCourtSelectForm', { ...nextAppearanceCourtSelectForm })
       return res.redirect(
-        `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/next-appearance-court-select?hasErrors=true`,
+        `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/${urlParameters.addOrEditCourtAppearance}/${urlParameters.appearanceReference}/next-appearance-court-select?hasErrors=true`,
       )
     }
     if (nextAppearanceCourtSelectForm.nextAppearanceCourtSelect === 'true') {
       if (
-        addOrEditCourtAppearance === 'edit-court-appearance' &&
-        this.courtAppearanceService.isNextCourtAppearanceAccepted(req.session, nomsId, appearanceReference)
+        this.isEditJourney(urlParameters) &&
+        this.courtAppearanceService.isNextCourtAppearanceAccepted(req.session, urlParameters)
       ) {
         if (warrantType === 'SENTENCING') {
           return res.redirect(
             JourneyUrls.sentencingHearing(
-              nomsId,
-              addOrEditCourtCase,
-              courtCaseReference,
-              addOrEditCourtAppearance,
-              appearanceReference,
+              urlParameters.nomsId,
+              urlParameters.addOrEditCourtCase,
+              urlParameters.courtCaseReference,
+              urlParameters.addOrEditCourtAppearance,
+              urlParameters.appearanceReference,
             ),
           )
         }
         return res.redirect(
           JourneyUrls.nonSentencingHearing(
-            nomsId,
-            addOrEditCourtCase,
-            courtCaseReference,
-            addOrEditCourtAppearance,
-            appearanceReference,
+            urlParameters.nomsId,
+            urlParameters.addOrEditCourtCase,
+            urlParameters.courtCaseReference,
+            urlParameters.addOrEditCourtAppearance,
+            urlParameters.appearanceReference,
           ),
         )
       }
       return res.redirect(
         JourneyUrls.checkNextAppearanceAnswers(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         ),
       )
     }
     return res.redirect(
-      `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/next-appearance-court-name`,
+      `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/${urlParameters.addOrEditCourtAppearance}/${urlParameters.appearanceReference}/next-appearance-court-name`,
     )
   }
 
   public getNextAppearanceCourtName: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
-    const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
+    const urlParameters = req.params as unknown as UrlParameters
+    const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
     const { submitToCheckAnswers } = req.query
     let nextAppearanceCourtNameForm = (req.flash('nextAppearanceCourtNameForm')[0] ||
       {}) as CourtCaseNextAppearanceCourtNameForm
     if (Object.keys(nextAppearanceCourtNameForm).length === 0) {
       nextAppearanceCourtNameForm = {
-        courtCode: this.courtAppearanceService.getNextAppearanceCourtCode(req.session, nomsId, appearanceReference),
+        courtCode: this.courtAppearanceService.getNextAppearanceCourtCode(req.session, urlParameters),
       }
     }
     if (nextAppearanceCourtNameForm.courtCode && nextAppearanceCourtNameForm.nextAppearanceCourtName === undefined) {
@@ -2888,109 +2722,100 @@ export default class CourtCaseRoutes extends BaseRoutes {
       }
     }
 
-    let backLink = `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/next-appearance-court-select`
+    let backLink = `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/${urlParameters.addOrEditCourtAppearance}/${urlParameters.appearanceReference}/next-appearance-court-select`
 
-    if (addOrEditCourtAppearance === 'edit-court-appearance') {
+    if (this.isEditJourney(urlParameters)) {
       if (warrantType === 'SENTENCING') {
         backLink = JourneyUrls.sentencingHearing(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         )
       } else {
         backLink = JourneyUrls.nonSentencingHearing(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         )
       }
     } else if (submitToCheckAnswers) {
       backLink = JourneyUrls.checkNextAppearanceAnswers(
-        nomsId,
-        addOrEditCourtCase,
-        courtCaseReference,
-        addOrEditCourtAppearance,
-        appearanceReference,
+        urlParameters.nomsId,
+        urlParameters.addOrEditCourtCase,
+        urlParameters.courtCaseReference,
+        urlParameters.addOrEditCourtAppearance,
+        urlParameters.appearanceReference,
       )
     }
 
     return res.render('pages/courtAppearance/next-appearance-court-name', {
-      nomsId,
+      ...urlParameters,
       submitToCheckAnswers,
       nextAppearanceCourtNameForm,
-      courtCaseReference,
-      appearanceReference,
       errors: req.flash('errors') || [],
-      addOrEditCourtCase,
-      addOrEditCourtAppearance,
       backLink,
     })
   }
 
   public submitNextAppearanceCourtName: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
-    const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
+    const urlParameters = req.params as unknown as UrlParameters
+    const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
     const nextAppearanceCourtNameForm = trimForm<CourtCaseNextAppearanceCourtNameForm>(req.body)
     const errors = this.courtAppearanceService.setNextAppearanceCourtName(
       req.session,
-      nomsId,
+      urlParameters,
       nextAppearanceCourtNameForm,
-      appearanceReference,
     )
     if (errors.length > 0) {
       req.flash('errors', errors)
       req.flash('nextAppearanceCourtNameForm', { ...nextAppearanceCourtNameForm })
       return res.redirect(
-        `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/next-appearance-court-name?hasErrors=true`,
+        `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/${urlParameters.addOrEditCourtAppearance}/${urlParameters.appearanceReference}/next-appearance-court-name?hasErrors=true`,
       )
     }
     if (
-      addOrEditCourtAppearance === 'edit-court-appearance' &&
-      this.courtAppearanceService.isNextCourtAppearanceAccepted(req.session, nomsId, appearanceReference)
+      this.isEditJourney(urlParameters) &&
+      this.courtAppearanceService.isNextCourtAppearanceAccepted(req.session, urlParameters)
     ) {
       if (warrantType === 'SENTENCING') {
         return res.redirect(
           JourneyUrls.sentencingHearing(
-            nomsId,
-            addOrEditCourtCase,
-            courtCaseReference,
-            addOrEditCourtAppearance,
-            appearanceReference,
+            urlParameters.nomsId,
+            urlParameters.addOrEditCourtCase,
+            urlParameters.courtCaseReference,
+            urlParameters.addOrEditCourtAppearance,
+            urlParameters.appearanceReference,
           ),
         )
       }
       return res.redirect(
         JourneyUrls.nonSentencingHearing(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         ),
       )
     }
     return res.redirect(
       JourneyUrls.checkNextAppearanceAnswers(
-        nomsId,
-        addOrEditCourtCase,
-        courtCaseReference,
-        addOrEditCourtAppearance,
-        appearanceReference,
+        urlParameters.nomsId,
+        urlParameters.addOrEditCourtCase,
+        urlParameters.courtCaseReference,
+        urlParameters.addOrEditCourtAppearance,
+        urlParameters.appearanceReference,
       ),
     )
   }
 
   public getChecknextAppearanceAnswers: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
-    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(
-      req.session,
-      nomsId,
-      appearanceReference,
-    )
+    const urlParameters = req.params as unknown as UrlParameters
+    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
     let nextAppearanceCourtName
     let nextAppearanceType
     let nextAppearanceSubtype
@@ -3014,51 +2839,47 @@ export default class CourtCaseRoutes extends BaseRoutes {
       }
     }
     return res.render('pages/courtAppearance/check-next-appearance-answers', {
-      nomsId,
+      ...urlParameters,
       courtAppearance,
       nextAppearanceCourtName,
       nextAppearanceType,
       nextAppearanceSubtype,
-      courtCaseReference,
-      appearanceReference,
-      addOrEditCourtCase,
-      addOrEditCourtAppearance,
     })
   }
 
   public submitChecknextAppearanceAnswers: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
-    const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
-    this.courtAppearanceService.setNextCourtAppearanceAcceptedTrue(req.session, nomsId, appearanceReference)
-    if (addOrEditCourtAppearance === 'edit-court-appearance') {
+    const urlParameters = req.params as unknown as UrlParameters
+    const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
+    this.courtAppearanceService.setNextCourtAppearanceAcceptedTrue(req.session, urlParameters)
+    if (this.isEditJourney(urlParameters)) {
       if (warrantType === 'SENTENCING') {
         return res.redirect(
           JourneyUrls.sentencingHearing(
-            nomsId,
-            addOrEditCourtCase,
-            courtCaseReference,
-            addOrEditCourtAppearance,
-            appearanceReference,
+            urlParameters.nomsId,
+            urlParameters.addOrEditCourtCase,
+            urlParameters.courtCaseReference,
+            urlParameters.addOrEditCourtAppearance,
+            urlParameters.appearanceReference,
           ),
         )
       }
       return res.redirect(
         JourneyUrls.nonSentencingHearing(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         ),
       )
     }
     return res.redirect(
       JourneyUrls.taskList(
-        nomsId,
-        addOrEditCourtCase,
-        courtCaseReference,
-        addOrEditCourtAppearance,
-        appearanceReference,
+        urlParameters.nomsId,
+        urlParameters.addOrEditCourtCase,
+        urlParameters.courtCaseReference,
+        urlParameters.addOrEditCourtAppearance,
+        urlParameters.appearanceReference,
       ),
     )
   }
@@ -3089,8 +2910,8 @@ export default class CourtCaseRoutes extends BaseRoutes {
     return res.render('pages/courtAppearance/upload-court-documents', {
       ...urlParameters,
       ...documentRowMetadata,
-      isEditJourney: this.isEditJourney(urlParameters.addOrEditCourtCase, urlParameters.addOrEditCourtAppearance),
-      backLink: this.isEditJourney(urlParameters.addOrEditCourtCase, urlParameters.addOrEditCourtAppearance)
+      isEditJourney: this.isEditJourney(urlParameters),
+      backLink: this.isEditJourney(urlParameters)
         ? JourneyUrls.nonSentencingHearing(
             urlParameters.nomsId,
             urlParameters.addOrEditCourtCase,
@@ -3109,128 +2930,97 @@ export default class CourtCaseRoutes extends BaseRoutes {
   }
 
   public submitCourtDocuments: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
-    this.courtAppearanceService.setDocumentUploadedTrue(req.session, nomsId, appearanceReference)
+    const urlParameters = req.params as unknown as UrlParameters
+    this.courtAppearanceService.setDocumentUploadedTrue(req.session, urlParameters)
     return res.redirect(
-      this.isEditJourney(addOrEditCourtCase, addOrEditCourtAppearance)
+      this.isEditJourney(urlParameters)
         ? JourneyUrls.nonSentencingHearing(
-            nomsId,
-            addOrEditCourtCase,
-            courtCaseReference,
-            addOrEditCourtAppearance,
-            appearanceReference,
+            urlParameters.nomsId,
+            urlParameters.addOrEditCourtCase,
+            urlParameters.courtCaseReference,
+            urlParameters.addOrEditCourtAppearance,
+            urlParameters.appearanceReference,
           )
         : JourneyUrls.taskList(
-            nomsId,
-            addOrEditCourtCase,
-            courtCaseReference,
-            addOrEditCourtAppearance,
-            appearanceReference,
+            urlParameters.nomsId,
+            urlParameters.addOrEditCourtCase,
+            urlParameters.courtCaseReference,
+            urlParameters.addOrEditCourtAppearance,
+            urlParameters.appearanceReference,
           ),
     )
   }
 
   public getUploadCourtDocuments: RequestHandler = async (req, res): Promise<void> => {
-    const {
-      nomsId,
-      courtCaseReference,
-      appearanceReference,
-      addOrEditCourtCase,
-      addOrEditCourtAppearance,
-      documentType,
-    } = req.params
-    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(
-      req.session,
-      nomsId,
-      appearanceReference,
-    )
-    const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
-    const documentName = this.getDocumentName(documentType, warrantType)
+    const urlParameters = req.params as unknown as UrlParameters
+    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
+    const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
+    const documentName = this.getDocumentName(urlParameters.documentType, warrantType)
 
     const errors = req.flash('errors')
 
     return res.render('pages/courtAppearance/document-upload', {
-      nomsId,
-      courtCaseReference,
-      appearanceReference,
-      addOrEditCourtCase,
-      addOrEditCourtAppearance,
-      documentType,
+      ...urlParameters,
       documentName,
       courtAppearance,
       errors: errors.length > 0 ? errors : undefined,
       backLink:
         warrantType === 'SENTENCING'
           ? JourneyUrls.sentencingUploadCourtDocuments(
-              nomsId,
-              addOrEditCourtCase,
-              courtCaseReference,
-              addOrEditCourtAppearance,
-              appearanceReference,
+              urlParameters.nomsId,
+              urlParameters.addOrEditCourtCase,
+              urlParameters.courtCaseReference,
+              urlParameters.addOrEditCourtAppearance,
+              urlParameters.appearanceReference,
             )
           : JourneyUrls.uploadCourtDocuments(
-              nomsId,
-              addOrEditCourtCase,
-              courtCaseReference,
-              addOrEditCourtAppearance,
-              appearanceReference,
+              urlParameters.nomsId,
+              urlParameters.addOrEditCourtCase,
+              urlParameters.courtCaseReference,
+              urlParameters.addOrEditCourtAppearance,
+              urlParameters.appearanceReference,
             ),
     })
   }
 
   public submitUploadDocuments: RequestHandler = async (req, res): Promise<void> => {
-    const {
-      nomsId,
-      courtCaseReference,
-      appearanceReference,
-      addOrEditCourtCase,
-      addOrEditCourtAppearance,
-      documentType,
-    } = req.params
     const urlParameters = req.params as unknown as UrlParameters
-    const documentTypeName = this.getDocumentType(documentType)
-    const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
+    const documentTypeName = this.getDocumentType(urlParameters.documentType)
+    const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
     const redirectSuccessToPath =
       warrantType === 'SENTENCING'
         ? JourneyUrls.sentencingUploadCourtDocuments(
-            nomsId,
-            addOrEditCourtCase,
-            courtCaseReference,
-            addOrEditCourtAppearance,
-            appearanceReference,
+            urlParameters.nomsId,
+            urlParameters.addOrEditCourtCase,
+            urlParameters.courtCaseReference,
+            urlParameters.addOrEditCourtAppearance,
+            urlParameters.appearanceReference,
           )
         : JourneyUrls.uploadCourtDocuments(
-            nomsId,
-            addOrEditCourtCase,
-            courtCaseReference,
-            addOrEditCourtAppearance,
-            appearanceReference,
+            urlParameters.nomsId,
+            urlParameters.addOrEditCourtCase,
+            urlParameters.courtCaseReference,
+            urlParameters.addOrEditCourtAppearance,
+            urlParameters.appearanceReference,
           )
     return this.uploadTemporaryDocument(
       req,
       res,
       urlParameters,
       documentTypeName,
-      `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/${documentType}/upload-documents?hasErrors=true`,
+      `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/${urlParameters.addOrEditCourtAppearance}/${urlParameters.appearanceReference}/${urlParameters.documentType}/upload-documents?hasErrors=true`,
       redirectSuccessToPath,
     )
   }
 
   public downloadUploadedDocument: RequestHandler = async (req, res): Promise<void> => {
-    const {
-      nomsId,
-      documentId,
-      courtCaseReference,
-      appearanceReference,
-      addOrEditCourtCase,
-      addOrEditCourtAppearance,
-    } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { username } = res.locals.user as PrisonUser
 
-    const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
+    const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
 
     try {
-      const result = await this.documentManagementService.downloadDocument(documentId, username)
+      const result = await this.documentManagementService.downloadDocument(urlParameters.documentUuid, username)
 
       let fileStream: Readable
       if (result.body instanceof Readable) {
@@ -3240,7 +3030,7 @@ export default class CourtCaseRoutes extends BaseRoutes {
         fileStream.push(result.body)
         fileStream.push(null)
       } else {
-        throw new Error(`Unexpected body type for documentId=${documentId}`)
+        throw new Error(`Unexpected body type for documentId=${urlParameters.documentUuid}`)
       }
 
       // Copy headers from API response
@@ -3258,29 +3048,25 @@ export default class CourtCaseRoutes extends BaseRoutes {
       fileStream.pipe(res)
 
       fileStream.on('end', async () => {
-        logger.info(`Successfully streamed document ${documentId} to client.`)
+        logger.info(`Successfully streamed document ${urlParameters.documentUuid} to client.`)
         await this.auditService.logViewDocument({
           who: username,
-          subjectId: nomsId,
+          subjectId: urlParameters.nomsId,
           subjectType: 'PRISONER_ID',
           correlationId: req.id,
           details: {
-            courtCaseUuids: [courtCaseReference],
-            courtAppearanceUuids: [appearanceReference],
-            documentId,
+            courtCaseUuids: [urlParameters.courtCaseReference],
+            courtAppearanceUuids: [urlParameters.appearanceReference],
+            documentId: urlParameters.documentUuid,
           },
         })
       })
 
       fileStream.on('error', err => {
-        logger.error(`Stream error during document download ${documentId}: ${err.message}`)
+        logger.error(`Stream error during document download ${urlParameters.documentUuid}: ${err.message}`)
         if (!res.headersSent) {
           this.redirectWithError(res, {
-            nomsId,
-            courtCaseReference,
-            appearanceReference,
-            addOrEditCourtCase,
-            addOrEditCourtAppearance,
+            urlParameters,
             warrantType,
             message: 'Error transferring document.',
           })
@@ -3289,14 +3075,10 @@ export default class CourtCaseRoutes extends BaseRoutes {
         }
       })
     } catch (err) {
-      logger.error(`Error downloading document ${documentId}: ${err.message}`)
+      logger.error(`Error downloading document ${urlParameters.documentUuid}: ${err.message}`)
       if (!res.headersSent) {
         this.redirectWithError(res, {
-          nomsId,
-          courtCaseReference,
-          appearanceReference,
-          addOrEditCourtCase,
-          addOrEditCourtAppearance,
+          urlParameters,
           warrantType,
           message: 'Error downloading document.',
         })
@@ -3309,42 +3091,31 @@ export default class CourtCaseRoutes extends BaseRoutes {
   private redirectWithError(
     res,
     opts: {
-      nomsId: string
-      courtCaseReference: string
-      appearanceReference: string
-      addOrEditCourtCase: string
-      addOrEditCourtAppearance: string
+      urlParameters: UrlParameters
       warrantType: string
       message: string
     },
   ): void {
-    const {
-      nomsId,
-      courtCaseReference,
-      appearanceReference,
-      addOrEditCourtCase,
-      addOrEditCourtAppearance,
-      warrantType,
-    } = opts
+    const { urlParameters, warrantType } = opts
 
     let redirectPath: string
-    if (addOrEditCourtCase === 'edit-court-case') {
-      redirectPath = `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/details`
+    if (urlParameters.addOrEditCourtCase === 'edit-court-case') {
+      redirectPath = `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/details`
     } else if (warrantType === 'SENTENCING') {
       redirectPath = JourneyUrls.sentencingUploadCourtDocuments(
-        nomsId,
-        addOrEditCourtCase,
-        courtCaseReference,
-        addOrEditCourtAppearance,
-        appearanceReference,
+        urlParameters.nomsId,
+        urlParameters.addOrEditCourtCase,
+        urlParameters.courtCaseReference,
+        urlParameters.addOrEditCourtAppearance,
+        urlParameters.appearanceReference,
       )
     } else {
       redirectPath = JourneyUrls.uploadCourtDocuments(
-        nomsId,
-        addOrEditCourtCase,
-        courtCaseReference,
-        addOrEditCourtAppearance,
-        appearanceReference,
+        urlParameters.nomsId,
+        urlParameters.addOrEditCourtCase,
+        urlParameters.courtCaseReference,
+        urlParameters.addOrEditCourtAppearance,
+        urlParameters.appearanceReference,
       )
     }
 
@@ -3352,91 +3123,60 @@ export default class CourtCaseRoutes extends BaseRoutes {
   }
 
   public confirmDeleteUploadedDocument: RequestHandler = async (req, res): Promise<void> => {
-    const {
-      nomsId,
-      courtCaseReference,
-      appearanceReference,
-      addOrEditCourtCase,
-      addOrEditCourtAppearance,
-      documentId,
-    } = req.params
-    const document = this.courtAppearanceService.getUploadedDocument(
-      req.session,
-      nomsId,
-      documentId,
-      appearanceReference,
-    )
-    const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
+    const urlParameters = req.params as unknown as UrlParameters
+    const document = this.courtAppearanceService.getUploadedDocument(req.session, urlParameters)
+    const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
     return res.render('pages/courtAppearance/delete-document', {
-      nomsId,
-      courtCaseReference,
-      appearanceReference,
-      addOrEditCourtCase,
-      addOrEditCourtAppearance,
+      ...urlParameters,
       document,
       errors: req.flash('errors') || [],
       backLink:
         warrantType === 'SENTENCING'
           ? JourneyUrls.sentencingUploadCourtDocuments(
-              nomsId,
-              addOrEditCourtCase,
-              courtCaseReference,
-              addOrEditCourtAppearance,
-              appearanceReference,
+              urlParameters.nomsId,
+              urlParameters.addOrEditCourtCase,
+              urlParameters.courtCaseReference,
+              urlParameters.addOrEditCourtAppearance,
+              urlParameters.appearanceReference,
             )
           : JourneyUrls.uploadCourtDocuments(
-              nomsId,
-              addOrEditCourtCase,
-              courtCaseReference,
-              addOrEditCourtAppearance,
-              appearanceReference,
+              urlParameters.nomsId,
+              urlParameters.addOrEditCourtCase,
+              urlParameters.courtCaseReference,
+              urlParameters.addOrEditCourtAppearance,
+              urlParameters.appearanceReference,
             ),
     })
   }
 
   public submitConfirmDeleteUploadedDocument: RequestHandler = async (req, res): Promise<void> => {
-    const {
-      nomsId,
-      courtCaseReference,
-      appearanceReference,
-      addOrEditCourtCase,
-      addOrEditCourtAppearance,
-      documentId,
-    } = req.params
-    const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
-    const { username } = res.locals.user as PrisonUser
+    const urlParameters = req.params as unknown as UrlParameters
+    const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
     const deleteDocumentForm = trimForm<DeleteDocumentForm>(req.body)
-    const errors = await this.courtAppearanceService.removeUploadedDocument(
-      req.session,
-      nomsId,
-      documentId,
-      deleteDocumentForm,
-      username,
-      appearanceReference,
-    )
+    const errors = this.courtAppearanceService.removeUploadedDocument(req.session, urlParameters, deleteDocumentForm)
 
     if (errors.length > 0) {
       req.flash('errors', errors)
       return res.redirect(
-        `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/${documentId}/delete-document?hasErrors=true`,
+        `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/${urlParameters.addOrEditCourtAppearance}/${urlParameters.appearanceReference}/${urlParameters.documentUuid}/delete-document?hasErrors=true`,
       )
     }
 
     return res.redirect(
       warrantType === 'SENTENCING'
         ? JourneyUrls.sentencingUploadCourtDocuments(
-            nomsId,
-            addOrEditCourtCase,
-            courtCaseReference,
-            addOrEditCourtAppearance,
-            appearanceReference,
+            urlParameters.nomsId,
+            urlParameters.addOrEditCourtCase,
+            urlParameters.courtCaseReference,
+            urlParameters.addOrEditCourtAppearance,
+            urlParameters.appearanceReference,
           )
         : JourneyUrls.uploadCourtDocuments(
-            nomsId,
-            addOrEditCourtCase,
-            courtCaseReference,
-            addOrEditCourtAppearance,
-            appearanceReference,
+            urlParameters.nomsId,
+            urlParameters.addOrEditCourtCase,
+            urlParameters.courtCaseReference,
+            urlParameters.addOrEditCourtAppearance,
+            urlParameters.appearanceReference,
           ),
     )
   }

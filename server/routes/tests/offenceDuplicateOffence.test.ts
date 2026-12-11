@@ -343,10 +343,12 @@ describe('Duplicate offence', () => {
 
     expect(defaultServices.courtAppearanceService.addOffence).toHaveBeenCalledWith(
       expect.anything(),
-      'A1234AB',
+      expect.objectContaining({
+        nomsId: 'A1234AB',
+        appearanceReference: '0',
+      }),
       '5',
       duplicatedOffence,
-      '0',
     )
     expect(draft.duplicatedFromUuid).toBeUndefined()
   })
@@ -460,10 +462,12 @@ describe('Duplicate offence with a non-custodial outcome', () => {
 
     expect(defaultServices.courtAppearanceService.addOffence).toHaveBeenCalledWith(
       expect.anything(),
-      'A1234AB',
+      expect.objectContaining({
+        nomsId: 'A1234AB',
+        appearanceReference: '0',
+      }),
       '8',
       { chargeUuid: '8', offenceCode: 'PS90037', outcomeUuid: '7', offenceStartDate: new Date('2023-05-11') },
-      '0',
     )
     expect(draft.duplicatedFromUuid).toBeUndefined()
   })

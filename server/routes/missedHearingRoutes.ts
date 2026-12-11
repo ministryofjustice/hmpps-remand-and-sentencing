@@ -22,50 +22,44 @@ export type SelectableHearings = {
 
 export default class MissedHearingRoutes extends BaseRoutes {
   public newJourney: RequestHandler = async (req, res, next): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } =
-      req.params as unknown as UrlParameters
-    if (!config.featureToggles.missedHearing || res.locals.isAddCourtCase) {
+    const urlParameters = req.params as unknown as UrlParameters
+    if (!config.featureToggles.missedHearing || this.isAddJourney(urlParameters)) {
       return next(createError(404, 'Not found'))
     }
-    this.courtAppearanceService.clearSessionCourtAppearance(req.session, nomsId)
-    this.offenceService.clearAllOffences(req.session, nomsId, courtCaseReference)
-    this.courtAppearanceService.startMissedHearing(req.session, nomsId, appearanceReference)
+    this.courtAppearanceService.clearSessionCourtAppearance(req.session, urlParameters.nomsId)
+    this.offenceService.clearAllOffences(req.session, urlParameters.nomsId, urlParameters.courtCaseReference)
+    this.courtAppearanceService.startMissedHearing(req.session, urlParameters)
     return res.redirect(
       JourneyUrls.taskList(
-        nomsId,
-        addOrEditCourtCase,
-        courtCaseReference,
-        addOrEditCourtAppearance,
-        appearanceReference,
+        urlParameters.nomsId,
+        urlParameters.addOrEditCourtCase,
+        urlParameters.courtCaseReference,
+        urlParameters.addOrEditCourtAppearance,
+        urlParameters.appearanceReference,
       ),
     )
   }
 
   public getSelectOffences: RequestHandler = async (req, res, next): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } =
-      req.params as unknown as UrlParameters
+    const urlParameters = req.params as unknown as UrlParameters
     const { username } = res.locals.user
-    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(
-      req.session,
-      nomsId,
-      appearanceReference,
-    )
+    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
     if (!this.isMissedHearingJourney(courtAppearance)) {
       return next(createError(404, 'Not found'))
     }
     const taskListUrl = JourneyUrls.taskList(
-      nomsId,
-      addOrEditCourtCase,
-      courtCaseReference,
-      addOrEditCourtAppearance,
-      appearanceReference,
+      urlParameters.nomsId,
+      urlParameters.addOrEditCourtCase,
+      urlParameters.courtCaseReference,
+      urlParameters.addOrEditCourtAppearance,
+      urlParameters.appearanceReference,
     )
     if (!courtAppearance.warrantDate) {
       return res.redirect(taskListUrl)
     }
 
     const { previousHearing, nextHearing } = await this.getSelectableHearingsForCase(
-      courtCaseReference,
+      urlParameters.courtCaseReference,
       courtAppearance.warrantDate,
       username,
     )
@@ -88,11 +82,7 @@ export default class MissedHearingRoutes extends BaseRoutes {
     const selectedChargeUuids = courtAppearance.offences.map(offence => offence.chargeUuid)
 
     return res.render('pages/courtAppearance/select-missed-hearing-offences', {
-      nomsId,
-      courtCaseReference,
-      appearanceReference,
-      addOrEditCourtCase,
-      addOrEditCourtAppearance,
+      ...urlParameters,
       previousHearing,
       nextHearing,
       offenceMap,
@@ -103,21 +93,16 @@ export default class MissedHearingRoutes extends BaseRoutes {
   }
 
   public submitSelectOffences: RequestHandler = async (req, res, next): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } =
-      req.params as unknown as UrlParameters
+    const urlParameters = req.params as unknown as UrlParameters
     const { username } = res.locals.user
-    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(
-      req.session,
-      nomsId,
-      appearanceReference,
-    )
+    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
     if (!this.isMissedHearingJourney(courtAppearance) || !courtAppearance.warrantDate) {
       return next(createError(404, 'Not found'))
     }
 
     const submitted = [req.body.chargeUuids ?? []].flat() as string[]
     const { previousHearing, nextHearing } = await this.getSelectableHearingsForCase(
-      courtCaseReference,
+      urlParameters.courtCaseReference,
       courtAppearance.warrantDate,
       username,
     )
@@ -126,15 +111,15 @@ export default class MissedHearingRoutes extends BaseRoutes {
       .map((charge, index) => ({ ...chargeToOffence(charge, index), sentence: undefined, outcomeUuid: undefined }))
 
     // Persist to session
-    this.courtAppearanceService.setMissedHearingOffences(req.session, nomsId, appearanceReference, selectedOffences)
+    this.courtAppearanceService.setMissedHearingOffences(req.session, urlParameters, selectedOffences)
 
     return res.redirect(
       JourneyUrls.reviewOffences(
-        nomsId,
-        addOrEditCourtCase,
-        courtCaseReference,
-        addOrEditCourtAppearance,
-        appearanceReference,
+        urlParameters.nomsId,
+        urlParameters.addOrEditCourtCase,
+        urlParameters.courtCaseReference,
+        urlParameters.addOrEditCourtAppearance,
+        urlParameters.appearanceReference,
       ),
     )
   }

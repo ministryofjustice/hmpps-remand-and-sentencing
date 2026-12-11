@@ -81,6 +81,7 @@ export default class SentencingRoutes extends BaseRoutes {
       addOrEditCourtCase,
       addOrEditCourtAppearance,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToEditOffence } = req.query
     const offence = this.offenceService.getSessionOffence(req.session, nomsId, courtCaseReference, chargeUuid)
     const offenceDetails = await this.manageOffencesService.getOffenceByCode(
@@ -122,7 +123,7 @@ export default class SentencingRoutes extends BaseRoutes {
       offence,
       sentenceIsSentenceConsecutiveToForm,
       errors: req.flash('errors') || [],
-      isAddOffences: this.isAddJourney(addOrEditCourtCase, addOrEditCourtAppearance),
+      isAddOffences: this.isAddJourney(urlParameters),
       submitToEditOffence,
       backLink,
     })
@@ -137,6 +138,7 @@ export default class SentencingRoutes extends BaseRoutes {
       addOrEditCourtCase,
       addOrEditCourtAppearance,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToEditOffence } = req.query
     const sentenceIsSentenceConsecutiveToForm = trimForm<SentenceIsSentenceConsecutiveToForm>(req.body)
     const errors = this.offenceService.setIsSentenceConsecutiveTo(
@@ -188,20 +190,12 @@ export default class SentencingRoutes extends BaseRoutes {
         `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/offences/${chargeUuid}/edit-offence`,
       )
     }
-    return this.saveSessionOffenceInAppearance(
-      req,
-      res,
-      nomsId,
-      addOrEditCourtCase,
-      courtCaseReference,
-      addOrEditCourtAppearance,
-      appearanceReference,
-      chargeUuid,
-    )
+    return this.saveSessionOffenceInAppearance(req, res, urlParameters, chargeUuid)
   }
 
   public loadHearingDetails: RequestHandler = async (req, res): Promise<void> => {
     const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { username } = res.locals.user
     const storedAppearance = await this.remandAndSentencingService.getCourtAppearanceByAppearanceUuid(
       appearanceReference,
@@ -211,7 +205,7 @@ export default class SentencingRoutes extends BaseRoutes {
     this.offenceService.clearAllOffences(req.session, nomsId, courtCaseReference)
     this.courtAppearanceService.setSessionCourtAppearance(
       req.session,
-      nomsId,
+      urlParameters,
       pageCourtCaseAppearanceToCourtAppearance(storedAppearance),
     )
     return res.redirect(
@@ -227,8 +221,9 @@ export default class SentencingRoutes extends BaseRoutes {
 
   public getHearingDetails: RequestHandler = async (req, res): Promise<void> => {
     const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { username } = res.locals.user
-    if (!this.courtAppearanceService.sessionCourtAppearanceExists(req.session, nomsId, appearanceReference)) {
+    if (!this.courtAppearanceService.sessionCourtAppearanceExists(req.session, urlParameters)) {
       const storedAppearance = await this.remandAndSentencingService.getCourtAppearanceByAppearanceUuid(
         appearanceReference,
         username,
@@ -236,13 +231,13 @@ export default class SentencingRoutes extends BaseRoutes {
       this.offenceService.clearAllOffences(req.session, nomsId, courtCaseReference)
       this.courtAppearanceService.setSessionCourtAppearance(
         req.session,
-        nomsId,
+        urlParameters,
         pageCourtCaseAppearanceToCourtAppearance(storedAppearance),
       )
     }
-    const hearing = this.courtAppearanceService.getSessionCourtAppearance(req.session, nomsId, appearanceReference)
+    const hearing = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
     const hasAnyRecalls = this.hasAnyRecalls(hearing)
-    const consecutiveToSentenceDetailsFromApi = await this.getConsecutiveToFromApi(req, nomsId, appearanceReference)
+    const consecutiveToSentenceDetailsFromApi = await this.getConsecutiveToFromApi(req, urlParameters)
     const chargeCodes = hearing.offences
       .map(offences => offences.offenceCode)
       .concat(
@@ -319,7 +314,7 @@ export default class SentencingRoutes extends BaseRoutes {
     )
 
     const documentsWithUiType = getSortedDocumentsWithUiDocumentType(
-      this.courtAppearanceService.getUploadedDocuments(req.session, nomsId, appearanceReference),
+      this.courtAppearanceService.getUploadedDocuments(req.session, urlParameters),
       hearing.warrantType,
     )
 
@@ -329,8 +324,7 @@ export default class SentencingRoutes extends BaseRoutes {
     )
     const overallSentenceLength = this.courtAppearanceService.getOverallCustodialSentenceLength(
       req.session,
-      nomsId,
-      appearanceReference,
+      urlParameters,
     )
     const isReadOnly = hasAnyRecalls
     return res.render('pages/sentencing/hearing-details', {
@@ -367,26 +361,15 @@ export default class SentencingRoutes extends BaseRoutes {
 
   public submitHearingDetailsEdit: RequestHandler = async (req, res, next): Promise<void> => {
     const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
-    const errors = this.courtAppearanceService.checkOffencesHaveMandatoryFields(
-      req.session,
-      nomsId,
-      appearanceReference,
-    )
+    const urlParameters = req.params as unknown as UrlParameters
+    const errors = this.courtAppearanceService.checkOffencesHaveMandatoryFields(req.session, urlParameters)
     if (errors.length > 0) {
       req.flash('errors', errors)
       return res.redirect(
         `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/sentencing/hearing-details?hasErrors=true`,
       )
     }
-    return this.updateCourtAppearance(
-      req,
-      res,
-      next,
-      nomsId,
-      addOrEditCourtCase,
-      courtCaseReference,
-      appearanceReference,
-    )
+    return this.updateCourtAppearance(req, res, next, urlParameters)
   }
 
   public getFirstSentenceConsecutiveTo: RequestHandler = async (req, res): Promise<void> => {
@@ -398,12 +381,9 @@ export default class SentencingRoutes extends BaseRoutes {
       addOrEditCourtCase,
       addOrEditCourtAppearance,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToEditOffence } = req.query
-    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(
-      req.session,
-      nomsId,
-      appearanceReference,
-    )
+    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
     const offence = this.offenceService.getSessionOffence(req.session, nomsId, courtCaseReference, chargeUuid)
     const { sentence } = offence
     const [offenceHint, sentencesToChainTo] = await Promise.all([
@@ -486,7 +466,7 @@ export default class SentencingRoutes extends BaseRoutes {
       offenceMap,
       courtMap,
       errors: req.flash('errors') || [],
-      isAddOffences: this.isAddJourney(addOrEditCourtCase, addOrEditCourtAppearance),
+      isAddOffences: this.isAddJourney(urlParameters),
       submitToEditOffence,
       backLink,
       showOffenceValuesRow: config.featureToggles.chargeValue,
@@ -516,6 +496,7 @@ export default class SentencingRoutes extends BaseRoutes {
       addOrEditCourtCase,
       addOrEditCourtAppearance,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToEditOffence } = req.query
     const firstSentenceConsecutiveToForm = trimForm<FirstSentenceConsecutiveToForm>(req.body)
     const errors = this.offenceService.setFirstSentenceConsecutiveTo(
@@ -538,16 +519,7 @@ export default class SentencingRoutes extends BaseRoutes {
         `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/offences/${chargeUuid}/edit-offence`,
       )
     }
-    return this.saveSessionOffenceInAppearance(
-      req,
-      res,
-      nomsId,
-      addOrEditCourtCase,
-      courtCaseReference,
-      addOrEditCourtAppearance,
-      appearanceReference,
-      chargeUuid,
-    )
+    return this.saveSessionOffenceInAppearance(req, res, urlParameters, chargeUuid)
   }
 
   public getSentenceConsecutiveTo: RequestHandler = async (req, res): Promise<void> => {
@@ -559,12 +531,9 @@ export default class SentencingRoutes extends BaseRoutes {
       addOrEditCourtCase,
       addOrEditCourtAppearance,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToEditOffence, invalidatedFrom } = req.query
-    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(
-      req.session,
-      nomsId,
-      appearanceReference,
-    )
+    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
     const offence = this.offenceService.getSessionOffence(req.session, nomsId, courtCaseReference, chargeUuid)
     const { sentence } = offence
     const [offenceHint, sentencesToChainTo] = await Promise.all([
@@ -655,7 +624,7 @@ export default class SentencingRoutes extends BaseRoutes {
       offenceMap,
       courtMap,
       errors: req.flash('errors') || [],
-      isAddOffences: this.isAddJourney(addOrEditCourtCase, addOrEditCourtAppearance),
+      isAddOffences: this.isAddJourney(urlParameters),
       submitQuery,
       backLink,
       showOffenceValuesRow: config.featureToggles.chargeValue,
@@ -671,6 +640,7 @@ export default class SentencingRoutes extends BaseRoutes {
       addOrEditCourtCase,
       addOrEditCourtAppearance,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToEditOffence, invalidatedFrom } = req.query
     const submitQuery = this.queryParametersToString(submitToEditOffence, invalidatedFrom)
     const sentenceConsecutiveToForm = trimForm<SentenceConsecutiveToForm>(req.body)
@@ -680,7 +650,7 @@ export default class SentencingRoutes extends BaseRoutes {
       courtCaseReference,
       chargeUuid,
       sentenceConsecutiveToForm,
-      this.courtAppearanceService.getSessionCourtAppearance(req.session, nomsId, appearanceReference),
+      this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters),
       req.user.username,
     )
 
@@ -696,16 +666,7 @@ export default class SentencingRoutes extends BaseRoutes {
         `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/offences/${chargeUuid}/edit-offence`,
       )
     }
-    return this.saveSessionOffenceInAppearance(
-      req,
-      res,
-      nomsId,
-      addOrEditCourtCase,
-      courtCaseReference,
-      addOrEditCourtAppearance,
-      appearanceReference,
-      chargeUuid,
-    )
+    return this.saveSessionOffenceInAppearance(req, res, urlParameters, chargeUuid)
   }
 
   public getCourtDocumentsPage: RequestHandler = async (req, res): Promise<void> => {
@@ -715,8 +676,8 @@ export default class SentencingRoutes extends BaseRoutes {
     return res.render('pages/sentencing/upload-court-documents', {
       ...urlParameters,
       ...documentRowMetadata,
-      isEditJourney: this.isEditJourney(urlParameters.addOrEditCourtCase, urlParameters.addOrEditCourtAppearance),
-      backLink: this.isEditJourney(urlParameters.addOrEditCourtCase, urlParameters.addOrEditCourtAppearance)
+      isEditJourney: this.isEditJourney(urlParameters),
+      backLink: this.isEditJourney(urlParameters)
         ? JourneyUrls.sentencingHearing(
             urlParameters.nomsId,
             urlParameters.addOrEditCourtCase,
@@ -735,34 +696,31 @@ export default class SentencingRoutes extends BaseRoutes {
   }
 
   public submitCourtDocuments: RequestHandler = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
-    this.courtAppearanceService.setDocumentUploadedTrue(req.session, nomsId, appearanceReference)
+    const urlParameters = req.params as unknown as UrlParameters
+    this.courtAppearanceService.setDocumentUploadedTrue(req.session, urlParameters)
     return res.redirect(
-      this.isEditJourney(addOrEditCourtCase, addOrEditCourtAppearance)
+      this.isEditJourney(urlParameters)
         ? JourneyUrls.sentencingHearing(
-            nomsId,
-            addOrEditCourtCase,
-            courtCaseReference,
-            addOrEditCourtAppearance,
-            appearanceReference,
+            urlParameters.nomsId,
+            urlParameters.addOrEditCourtCase,
+            urlParameters.courtCaseReference,
+            urlParameters.addOrEditCourtAppearance,
+            urlParameters.appearanceReference,
           )
         : JourneyUrls.taskList(
-            nomsId,
-            addOrEditCourtCase,
-            courtCaseReference,
-            addOrEditCourtAppearance,
-            appearanceReference,
+            urlParameters.nomsId,
+            urlParameters.addOrEditCourtCase,
+            urlParameters.courtCaseReference,
+            urlParameters.addOrEditCourtAppearance,
+            urlParameters.appearanceReference,
           ),
     )
   }
 
   public getSentenceLengthMismatch: RequestHandler = async (req, res): Promise<void> => {
     const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
-    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(
-      req.session,
-      nomsId,
-      appearanceReference,
-    )
+    const urlParameters = req.params as unknown as UrlParameters
+    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
 
     const overallSentenceLengthComparison = await this.calculateReleaseDatesService.compareOverallSentenceLength(
       courtAppearance,
@@ -770,8 +728,7 @@ export default class SentencingRoutes extends BaseRoutes {
     )
     const overallSentenceLength = this.courtAppearanceService.getOverallCustodialSentenceLength(
       req.session,
-      nomsId,
-      appearanceReference,
+      urlParameters,
     )
     return res.render('pages/sentencing/sentence-length-mismatch', {
       nomsId,
@@ -793,16 +750,8 @@ export default class SentencingRoutes extends BaseRoutes {
   }
 
   public continueSentenceLengthMismatch: RequestHandler = async (req, res, next): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase } = req.params
-    return this.updateCourtAppearance(
-      req,
-      res,
-      next,
-      nomsId,
-      addOrEditCourtCase,
-      courtCaseReference,
-      appearanceReference,
-    )
+    const urlParameters = req.params as unknown as UrlParameters
+    return this.updateCourtAppearance(req, res, next, urlParameters)
   }
 
   public getDeleteSentenceInChain: RequestHandler = async (req, res): Promise<void> => {
@@ -816,7 +765,7 @@ export default class SentencingRoutes extends BaseRoutes {
     } = req.params
     const urlParameters = req.params as unknown as UrlParameters
     const { submitToEditOffence } = req.query
-    const offence = this.courtAppearanceService.getOffence(req.session, nomsId, chargeUuid, appearanceReference)
+    const offence = this.courtAppearanceService.getOffence(req.session, urlParameters, chargeUuid)
     const offenceDetails = await this.manageOffencesService.getOffenceByCode(
       offence.offenceCode,
       req.user.username,
@@ -824,8 +773,8 @@ export default class SentencingRoutes extends BaseRoutes {
     )
     const backLink = `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/offences/${chargeUuid}/delete-offence`
     let goBackLink = backLink
-    if (this.isEditJourney(addOrEditCourtCase, addOrEditCourtAppearance)) {
-      const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
+    if (this.isEditJourney(urlParameters)) {
+      const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
       if (warrantType === 'SENTENCING') {
         goBackLink = JourneyUrls.sentencingHearing(
           nomsId,
@@ -871,10 +820,10 @@ export default class SentencingRoutes extends BaseRoutes {
       addOrEditCourtAppearance,
     } = req.params
     const urlParameters = req.params as unknown as UrlParameters
-    this.courtAppearanceService.deleteSentenceInChain(req.session, nomsId, chargeUuid, appearanceReference)
+    this.courtAppearanceService.deleteSentenceInChain(req.session, urlParameters, chargeUuid)
 
-    if (this.isEditJourney(addOrEditCourtCase, addOrEditCourtAppearance)) {
-      const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
+    if (this.isEditJourney(urlParameters)) {
+      const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
       if (warrantType === 'SENTENCING') {
         return res.redirect(
           JourneyUrls.sentencingHearing(
@@ -963,10 +912,9 @@ export default class SentencingRoutes extends BaseRoutes {
 
   public getSelectSentencesToMarkAsInactive: RequestHandler = async (req, res): Promise<void> => {
     const urlParameters = req.params as unknown as UrlParameters
-    const { nomsId, appearanceReference } = urlParameters
-    const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
+    const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
     const backLink = this.getHearingDetailsLink(urlParameters, warrantType)
-    const hearing = this.courtAppearanceService.getSessionCourtAppearance(req.session, nomsId, appearanceReference)
+    const hearing = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
     const activeSentenceOffences = orderOffences(
       hearing.offences.filter(offence => offence.sentence?.status === 'ACTIVE'),
     )
@@ -976,7 +924,7 @@ export default class SentencingRoutes extends BaseRoutes {
       req.user.username,
       offencesToOffenceDescriptions(hearing.offences, []),
     )
-    const consecutiveToSentenceDetailsFromApi = await this.getConsecutiveToFromApi(req, nomsId, appearanceReference)
+    const consecutiveToSentenceDetailsFromApi = await this.getConsecutiveToFromApi(req, urlParameters)
     const countNumberBySentenceUuid = {
       ...this.countNumberBySentenceUuid(hearing.offences),
       ...Object.fromEntries(
@@ -1022,9 +970,8 @@ export default class SentencingRoutes extends BaseRoutes {
 
   public getProvideReasonForMarkingSentencesAsInactive: RequestHandler = async (req, res): Promise<void> => {
     const urlParameters = req.params as unknown as UrlParameters
-    const { nomsId, appearanceReference } = urlParameters
     const backLink = SentencingJourneyUrls.selectSentencesToMarkAsInactive(urlParameters)
-    const hearing = this.courtAppearanceService.getSessionCourtAppearance(req.session, nomsId, appearanceReference)
+    const hearing = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
     const selectedSentenceUuids = this.offenceService.getSentencesToMarkAsInactiveSentenceUuids(req.session)
     const selectedOffences = orderOffences(
       hearing.offences.filter(offence => selectedSentenceUuids.includes(offence.sentence?.sentenceUuid)),
@@ -1057,10 +1004,9 @@ export default class SentencingRoutes extends BaseRoutes {
 
   public submitProvideReasonForMarkingSentencesAsInactive: RequestHandler = async (req, res): Promise<void> => {
     const urlParameters = req.params as unknown as UrlParameters
-    const { nomsId, appearanceReference } = urlParameters
     const markSentencesAsInactiveReasonForm = trimForm<MarkSentencesAsInactiveReasonForm>(req.body)
     const sentenceUuids = this.offenceService.getSentencesToMarkAsInactiveSentenceUuids(req.session)
-    const hearing = this.courtAppearanceService.getSessionCourtAppearance(req.session, nomsId, appearanceReference)
+    const hearing = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
     const selectedOffences = hearing.offences.filter(offence => sentenceUuids.includes(offence.sentence?.sentenceUuid))
 
     const errors = this.offenceService.markSentencesAsInactive(selectedOffences, markSentencesAsInactiveReasonForm)
@@ -1072,17 +1018,16 @@ export default class SentencingRoutes extends BaseRoutes {
 
     this.offenceService.clearSentencesToMarkAsInactive(req.session)
 
-    const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
+    const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
     return res.redirect(this.getHearingDetailsLink(urlParameters, warrantType))
   }
 
   public getCannotMarkSentencesAsInactive: RequestHandler = async (req, res): Promise<void> => {
     const urlParameters = req.params as unknown as UrlParameters
-    const { nomsId, appearanceReference } = urlParameters
     const backLink = SentencingJourneyUrls.selectSentencesToMarkAsInactive(urlParameters)
-    const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
+    const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
     const editHearingLink = this.getHearingDetailsLink(urlParameters, warrantType)
-    const hearing = this.courtAppearanceService.getSessionCourtAppearance(req.session, nomsId, appearanceReference)
+    const hearing = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
     const blockedSentenceUuids = this.offenceService.getSentenceUuidsWithActiveSentencesAfter(req.session)
     const blockedOffences = orderOffences(
       hearing.offences.filter(offence => blockedSentenceUuids.includes(offence.sentence?.sentenceUuid)),
@@ -1113,11 +1058,10 @@ export default class SentencingRoutes extends BaseRoutes {
 
   public getConfirmMarkSentenceAsActive: RequestHandler = async (req, res): Promise<void> => {
     const urlParameters = req.params as unknown as UrlParameters
-    const { nomsId, chargeUuid, appearanceReference } = urlParameters
     const { username } = req.user
-    const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
+    const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
     const backLink = this.getHearingDetailsLink(urlParameters, warrantType)
-    const offence = this.courtAppearanceService.getOffence(req.session, nomsId, chargeUuid, appearanceReference)
+    const offence = this.courtAppearanceService.getOffence(req.session, urlParameters, urlParameters.chargeUuid)
     const offenceDetails = await this.manageOffencesService.getOffenceByCode(
       offence.offenceCode,
       username,
@@ -1135,24 +1079,22 @@ export default class SentencingRoutes extends BaseRoutes {
 
   public submitConfirmMarkSentenceAsActive: RequestHandler = async (req, res): Promise<void> => {
     const urlParameters = req.params as unknown as UrlParameters
-    const { nomsId, chargeUuid, appearanceReference } = urlParameters
     const confirmMarkSentenceAsActiveForm = trimForm<ConfirmMarkSentenceAsActiveForm>(req.body)
 
-    const offence = this.courtAppearanceService.getOffence(req.session, nomsId, chargeUuid, appearanceReference)
+    const offence = this.courtAppearanceService.getOffence(req.session, urlParameters, urlParameters.chargeUuid)
     const errors = this.offenceService.markSentenceAsActive(offence, confirmMarkSentenceAsActiveForm)
     if (errors.length > 0) {
       req.flash('errors', errors)
       return res.redirect(SentencingJourneyUrls.confirmMarkSentenceAsActive(urlParameters))
     }
 
-    const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
+    const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
     return res.redirect(this.getHearingDetailsLink(urlParameters, warrantType))
   }
 
   public getCannotMarkSentenceAsActiveInactiveCase: RequestHandler = async (req, res): Promise<void> => {
     const urlParameters = req.params as unknown as UrlParameters
-    const { nomsId, appearanceReference } = urlParameters
-    const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
+    const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
     const editHearingLink = this.getHearingDetailsLink(urlParameters, warrantType)
 
     return res.render('pages/sentencing/cannot-mark-sentence-as-active-inactive-case', {
@@ -1164,8 +1106,7 @@ export default class SentencingRoutes extends BaseRoutes {
 
   public getCannotMarkSentenceAsActiveConsecutiveChain: RequestHandler = async (req, res): Promise<void> => {
     const urlParameters = req.params as unknown as UrlParameters
-    const { nomsId, appearanceReference } = urlParameters
-    const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
+    const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
     const editHearingLink = this.getHearingDetailsLink(urlParameters, warrantType)
 
     return res.render('pages/sentencing/cannot-mark-sentence-as-active-consecutive-chain', {
@@ -1184,11 +1125,11 @@ export default class SentencingRoutes extends BaseRoutes {
       addOrEditCourtCase,
       addOrEditCourtAppearance,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { username } = req.user
     const sentenceUuidsInChain = this.courtAppearanceService.getSentenceUuidsInChain(
       req.session,
-      nomsId,
-      appearanceReference,
+      urlParameters,
       chargeUuid,
     )
     const offence = this.offenceService.getSessionOffence(req.session, nomsId, courtCaseReference, chargeUuid)

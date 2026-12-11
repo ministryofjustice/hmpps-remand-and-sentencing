@@ -4,7 +4,7 @@ import type {
   OffenceWithAggravatingFactorsForm,
   SelectWhichAggravatingFactorsForm,
 } from 'forms'
-import type { Offence } from 'models'
+import type { Offence, UrlParameters } from 'models'
 import BaseRoutes from './baseRoutes'
 import CourtAppearanceService from '../services/courtAppearanceService'
 import OffenceService from '../services/offenceService'
@@ -45,13 +45,10 @@ export default class AggravatingFactorsRoutes extends BaseRoutes {
 
   public getSelectOffenceWithAggravatedFactors: RequestHandler = async (req, res): Promise<void> => {
     const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const fromCheckAnswers = req.query.fromCheckAnswers === 'true'
 
-    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(
-      req.session,
-      nomsId,
-      appearanceReference,
-    )
+    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
 
     if (this.aggravatingFactorsService.getAggravatingOffenceQueue(req.session).length === 0)
       this.offenceService.setSessionOffences(req.session, nomsId, courtCaseReference, courtAppearance.offences)
@@ -62,7 +59,7 @@ export default class AggravatingFactorsRoutes extends BaseRoutes {
 
     const orderedOffences = orderOffences(allOffences)
 
-    const consecutiveToSentenceDetails = await this.getConsecutiveToFromApi(req, nomsId, appearanceReference)
+    const consecutiveToSentenceDetails = await this.getConsecutiveToFromApi(req, urlParameters)
     const offenceCodes = Array.from(
       new Set(
         orderedOffences
@@ -187,6 +184,7 @@ export default class AggravatingFactorsRoutes extends BaseRoutes {
       addOrEditCourtAppearance,
       chargeUuid,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
 
     const isEditing = req.query.isEditing === 'true'
     const returnTo = (req.query.returnTo as string) || undefined
@@ -246,7 +244,7 @@ export default class AggravatingFactorsRoutes extends BaseRoutes {
 
     if (isEditing) {
       const offenceToEdit = this.courtAppearanceService
-        .getSessionCourtAppearance(req.session, nomsId, appearanceReference)
+        .getSessionCourtAppearance(req.session, urlParameters)
         .offences.find(o => o.chargeUuid === chargeUuid)
 
       if (offenceToEdit) {
@@ -286,6 +284,7 @@ export default class AggravatingFactorsRoutes extends BaseRoutes {
       addOrEditCourtAppearance,
       chargeUuid,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
 
     const isEditing = req.query.isEditing === 'true'
     const returnTo = (req.query.returnTo as string) || undefined
@@ -304,7 +303,7 @@ export default class AggravatingFactorsRoutes extends BaseRoutes {
       chargeUuid,
       isEditing,
       selected,
-      this.isEditJourney(addOrEditCourtCase, addOrEditCourtAppearance),
+      this.isEditJourney(urlParameters),
       req.user.username,
     )
 
@@ -341,7 +340,7 @@ export default class AggravatingFactorsRoutes extends BaseRoutes {
         )
       }
 
-      this.saveAllOffencesToAppearance(req.session, nomsId, appearanceReference, courtCaseReference)
+      this.saveAllOffencesToAppearance(req.session, urlParameters)
       this.aggravatingFactorsService.clearAggravatingFactors(req.session)
 
       return res.redirect(
@@ -369,13 +368,14 @@ export default class AggravatingFactorsRoutes extends BaseRoutes {
 
   public getCheckAggravatingFactorsAnswers: RequestHandler = async (req, res): Promise<void> => {
     const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
 
-    const { offences } = this.courtAppearanceService.getSessionCourtAppearance(req.session, nomsId, appearanceReference)
+    const { offences } = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
 
     // Filter using correct unified logic
     const orderedOffences = orderOffences(offences.filter(o => (o.aggravatingFactors?.length ?? 0) > 0))
 
-    const consecutiveToSentenceDetails = await this.getConsecutiveToFromApi(req, nomsId, appearanceReference)
+    const consecutiveToSentenceDetails = await this.getConsecutiveToFromApi(req, urlParameters)
 
     const sentenceTypeIds = Array.from(
       new Set(
@@ -450,6 +450,7 @@ export default class AggravatingFactorsRoutes extends BaseRoutes {
 
   public submitCheckAggravatingFactorsAnswers: RequestHandler = async (req, res): Promise<void> => {
     const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const aggravatingFactorsFinishedAddingForm = trimForm<AggravatingFactorsFinishedAddingForm>(req.body)
     const errors = this.aggravatingFactorsService.checkFinishingAggravatingFactors(aggravatingFactorsFinishedAddingForm)
     if (errors.length > 0) {
@@ -462,12 +463,7 @@ export default class AggravatingFactorsRoutes extends BaseRoutes {
     const finishedAddingAggravatingFactors =
       aggravatingFactorsFinishedAddingForm.finishedAddingAggravatingFactors === 'true'
 
-    this.courtAppearanceService.setAggravatingFactors(
-      req.session,
-      nomsId,
-      finishedAddingAggravatingFactors,
-      appearanceReference,
-    )
+    this.courtAppearanceService.setAggravatingFactors(req.session, urlParameters, finishedAddingAggravatingFactors)
     return res.redirect(
       JourneyUrls.taskList(
         nomsId,
@@ -521,6 +517,7 @@ export default class AggravatingFactorsRoutes extends BaseRoutes {
       addOrEditCourtAppearance,
       chargeUuid,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
 
     const offence = this.offenceService.getSessionOffence(req.session, nomsId, courtCaseReference, chargeUuid)
     if (offence) {
@@ -530,7 +527,7 @@ export default class AggravatingFactorsRoutes extends BaseRoutes {
       })
     }
 
-    this.saveAllOffencesToAppearance(req.session, nomsId, appearanceReference, courtCaseReference)
+    this.saveAllOffencesToAppearance(req.session, urlParameters)
     this.aggravatingFactorsService.clearAggravatingFactors(req.session)
 
     return res.redirect(

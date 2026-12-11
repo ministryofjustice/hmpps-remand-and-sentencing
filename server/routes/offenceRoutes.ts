@@ -155,6 +155,7 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtCase,
       addOrEditCourtAppearance,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToEditOffence, invalidatedFrom } = req.query
     const offenceDateForm = (req.flash('offenceDateForm')[0] || {}) as OffenceOffenceDateForm
     let offenceStartDateDay: number | string = offenceDateForm['offenceStartDate-day']
@@ -184,11 +185,7 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtAppearance,
       appearanceReference,
     )
-    const { warrantType, offences } = this.courtAppearanceService.getSessionCourtAppearance(
-      req.session,
-      nomsId,
-      appearanceReference,
-    )
+    const { warrantType, offences } = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
     const isFirstOffence = offences.length === 0
     const submitQuery = this.queryParametersToString(submitToEditOffence, invalidatedFrom)
     const offenceName = await this.getOffenceDescription(
@@ -200,7 +197,7 @@ export default class OffenceRoutes extends BaseRoutes {
     )
     if (submitToEditOffence || invalidatedFrom) {
       backLink = `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/offences/${chargeUuid}/edit-offence?submitToEditOffence=${submitToEditOffence}`
-    } else if (this.isRepeatJourney(addOrEditCourtCase, addOrEditCourtAppearance)) {
+    } else if (this.isRepeatJourney(urlParameters)) {
       if (warrantType === 'NON_SENTENCING') {
         backLink = JourneyUrls.reviewOffences(
           nomsId,
@@ -227,7 +224,7 @@ export default class OffenceRoutes extends BaseRoutes {
           appearanceReference,
         )
       }
-    } else if (this.isEditJourney(addOrEditCourtCase, addOrEditCourtAppearance)) {
+    } else if (this.isEditJourney(urlParameters)) {
       if (warrantType === 'NON_SENTENCING') {
         backLink = JourneyUrls.nonSentencingHearing(
           nomsId,
@@ -278,7 +275,7 @@ export default class OffenceRoutes extends BaseRoutes {
       offenceEndDateMonth,
       offenceEndDateYear,
       submitToEditOffence,
-      isAddOffences: this.isAddJourney(addOrEditCourtCase, addOrEditCourtAppearance),
+      isAddOffences: this.isAddJourney(urlParameters),
       isFirstOffence,
       errors: req.flash('errors') || [],
       backLink,
@@ -296,6 +293,7 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtCase,
       addOrEditCourtAppearance,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToEditOffence, invalidatedFrom } = req.query
     const submitQuery = this.queryParametersToString(submitToEditOffence, invalidatedFrom)
     const offenceDateForm = trimForm<OffenceOffenceDateForm>(req.body)
@@ -304,8 +302,8 @@ export default class OffenceRoutes extends BaseRoutes {
       nomsId,
       courtCaseReference,
       offenceDateForm,
-      this.courtAppearanceService.getWarrantDate(req.session, nomsId, appearanceReference),
-      this.courtAppearanceService.getOverallConvictionDate(req.session, nomsId, appearanceReference),
+      this.courtAppearanceService.getWarrantDate(req.session, urlParameters),
+      this.courtAppearanceService.getOverallConvictionDate(req.session, urlParameters),
       chargeUuid,
     )
     if (errors.length > 0) {
@@ -319,12 +317,11 @@ export default class OffenceRoutes extends BaseRoutes {
       const offence = this.offenceService.getSessionOffence(req.session, nomsId, courtCaseReference, chargeUuid)
       const hasInvalidatedOffence = await this.courtAppearanceService.checkOffenceDatesHaveInvalidatedOffence(
         req.session,
-        nomsId,
+        urlParameters,
         chargeUuid,
         offence,
         res.locals.prisoner.dateOfBirth,
         req.user.username,
-        appearanceReference,
       )
       if (hasInvalidatedOffence) {
         this.offenceService.invalidateFromOffenceDate(req.session, nomsId, courtCaseReference, chargeUuid)
@@ -371,6 +368,7 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtCase,
       addOrEditCourtAppearance,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const returnUrl = JourneyUrls.updateOffenceOutcomes(
       nomsId,
       addOrEditCourtCase,
@@ -378,10 +376,10 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtAppearance,
       appearanceReference,
     )
-    const offence = this.courtAppearanceService.getOffence(req.session, nomsId, chargeUuid, appearanceReference)
+    const offence = this.courtAppearanceService.getOffence(req.session, urlParameters, chargeUuid)
     if (
       !config.featureToggles.applyOutcomeToMultipleOffences ||
-      this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference) !== 'SENTENCING' ||
+      this.courtAppearanceService.getWarrantType(req.session, urlParameters) !== 'SENTENCING' ||
       !offence?.updatedOutcome ||
       !offence.sentence
     ) {
@@ -481,14 +479,11 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtCase,
       addOrEditCourtAppearance,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { backTo } = req.query as { backTo: string }
     const backLink = `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/offences/${chargeUuid}/${multipleOutcomeQuestionPage(backTo)}?backTo=${backTo}`
 
-    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(
-      req.session,
-      nomsId,
-      appearanceReference,
-    )
+    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
     const remainingOffences = courtAppearance.offences.filter(
       offence => !(offence.outcomeUuid && offence.updatedOutcome) && offence.chargeUuid !== chargeUuid,
     )
@@ -547,6 +542,7 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtCase,
       addOrEditCourtAppearance,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToEditOffence, backTo, outcomeFlow } = req.query as {
       submitToEditOffence: string
       backTo: string
@@ -560,12 +556,7 @@ export default class OffenceRoutes extends BaseRoutes {
       offence.chargeUuid !== chargeUuid
     ) {
       this.offenceService.clearAllOffences(req.session, nomsId, courtCaseReference)
-      const existingOffence = this.courtAppearanceService.getOffence(
-        req.session,
-        nomsId,
-        chargeUuid,
-        appearanceReference,
-      )
+      const existingOffence = this.courtAppearanceService.getOffence(req.session, urlParameters, chargeUuid)
       const offenceDraft =
         backTo === 'updateOffenceOutcomes' && config.featureToggles.applyOutcomeToMultipleOffences
           ? structuredClone(existingOffence)
@@ -580,11 +571,7 @@ export default class OffenceRoutes extends BaseRoutes {
         offenceOutcome: offence.outcomeUuid,
       }
     }
-    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(
-      req.session,
-      nomsId,
-      appearanceReference,
-    )
+    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
 
     const [primaryNonCustodialOutcomes, offenceHint] = await Promise.all([
       this.refDataService.getPrimaryNonCustodialChargeOutcomes(
@@ -643,6 +630,7 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtCase,
       addOrEditCourtAppearance,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToEditOffence, backTo, outcomeFlow } = req.query
     const offenceOutcomeForm = trimForm<OffenceOffenceOutcomeForm>(req.body)
     const outcomeUpdateChargeUuids = this.offenceService.getOutcomeUpdateChargeUuids(req.session)
@@ -653,13 +641,9 @@ export default class OffenceRoutes extends BaseRoutes {
       backTo === 'updateOffenceOutcomes' &&
       outcomeFlow === OutcomeFlow.WHICH_OFFENCES &&
       config.featureToggles.applyOutcomeToMultipleOffences &&
-      this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference) === 'SENTENCING'
+      this.courtAppearanceService.getWarrantType(req.session, urlParameters) === 'SENTENCING'
     ) {
-      const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(
-        req.session,
-        nomsId,
-        appearanceReference,
-      )
+      const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
       const eligibleOffences = courtAppearance.offences.filter(
         offence => !(offence.outcomeUuid && offence.updatedOutcome),
       )
@@ -716,7 +700,7 @@ export default class OffenceRoutes extends BaseRoutes {
         } else {
           delete offence.bulkOutcomeSentenceNeedsUpdate
         }
-        this.courtAppearanceService.addOffence(req.session, nomsId, uuid, offence, appearanceReference)
+        this.courtAppearanceService.addOffence(req.session, urlParameters, uuid, offence)
         this.offenceService.clearOffence(req.session, nomsId, courtCaseReference, uuid)
       })
       this.offenceService.clearOutcomeUpdateChargeUuids(req.session)
@@ -751,12 +735,7 @@ export default class OffenceRoutes extends BaseRoutes {
     if (isMultipleOffences) {
       const otherChargeUuids = outcomeUpdateChargeUuids.filter(uuid => uuid && uuid !== chargeUuid)
       otherChargeUuids.forEach(otherChargeUuid => {
-        const existingOffence = this.courtAppearanceService.getOffence(
-          req.session,
-          nomsId,
-          otherChargeUuid,
-          appearanceReference,
-        )
+        const existingOffence = this.courtAppearanceService.getOffence(req.session, urlParameters, otherChargeUuid)
         this.offenceService.setSessionOffence(req.session, nomsId, courtCaseReference, existingOffence)
       })
       await Promise.all(
@@ -771,7 +750,7 @@ export default class OffenceRoutes extends BaseRoutes {
           ),
         ),
       )
-      this.saveAllOffencesToAppearance(req.session, nomsId, appearanceReference, courtCaseReference)
+      this.saveAllOffencesToAppearance(req.session, urlParameters)
       this.offenceService.clearOutcomeUpdateChargeUuids(req.session)
       return res.redirect(
         JourneyUrls.reviewOffences(
@@ -814,9 +793,9 @@ export default class OffenceRoutes extends BaseRoutes {
       )
     }
     const sessionOffence = this.offenceService.getSessionOffence(req.session, nomsId, courtCaseReference, chargeUuid)
-    this.saveAllOffencesToAppearance(req.session, nomsId, appearanceReference, courtCaseReference, sessionOffence)
+    this.saveAllOffencesToAppearance(req.session, urlParameters, sessionOffence)
 
-    const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
+    const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
     if (warrantType === 'SENTENCING') {
       return res.redirect(
         `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/update-offence-outcomes?backTo=OUTCOME&chargeUuid=${chargeUuid}`,
@@ -842,6 +821,7 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtCase,
       addOrEditCourtAppearance,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToEditOffence } = req.query
     let offenceOutcomeForm = (req.flash('offenceOutcomeForm')[0] || {}) as OffenceOffenceOutcomeForm
     const offence = this.offenceService.getSessionOffence(req.session, nomsId, courtCaseReference, chargeUuid)
@@ -851,8 +831,8 @@ export default class OffenceRoutes extends BaseRoutes {
       }
     }
 
-    const warrantType: string = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
-    const outcomeUuid = this.courtAppearanceService.getAppearanceOutcomeUuid(req.session, nomsId, appearanceReference)
+    const warrantType: string = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
+    const outcomeUuid = this.courtAppearanceService.getAppearanceOutcomeUuid(req.session, urlParameters)
     const [primaryNonCustodialOutcomes, offenceHint] = await Promise.all([
       this.refDataService.getPrimaryNonCustodialChargeOutcomes(
         outcomeUuid,
@@ -877,7 +857,7 @@ export default class OffenceRoutes extends BaseRoutes {
     let backLink = `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/offences/${chargeUuid}/confirm-offence-code`
     if (submitToEditOffence || offence.onFinishGoToEdit === true) {
       backLink = `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/offences/${chargeUuid}/edit-offence?submitToEditOffence=${submitToEditOffence}`
-    } else if (this.isRepeatJourney(addOrEditCourtCase, addOrEditCourtAppearance) && !offence.replacesOffenceUuid) {
+    } else if (this.isRepeatJourney(urlParameters) && !offence.replacesOffenceUuid) {
       if (warrantType === 'SENTENCING') {
         backLink = JourneyUrls.updateOffenceOutcomes(
           nomsId,
@@ -912,7 +892,7 @@ export default class OffenceRoutes extends BaseRoutes {
       nonCustodialOutcomes: primaryNonCustodialOutcomes.nonCustodialOutcomes,
       legacyCaseOutcome,
       offenceHint,
-      isAddOffences: this.isAddJourney(addOrEditCourtCase, addOrEditCourtAppearance),
+      isAddOffences: this.isAddJourney(urlParameters),
     })
   }
 
@@ -925,22 +905,17 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtCase,
       addOrEditCourtAppearance,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToEditOffence } = req.query
     const offenceOutcomeForm = trimForm<OffenceOffenceOutcomeForm>(req.body)
     const isEditingExistingOffence =
-      this.isEditJourney(addOrEditCourtCase, addOrEditCourtAppearance) ||
-      this.isRepeatJourney(addOrEditCourtCase, addOrEditCourtAppearance) ||
-      submitToEditOffence
-    const existingOffence = this.courtAppearanceService.getOffence(
-      req.session,
-      nomsId,
-      chargeUuid,
-      appearanceReference,
-    ) ?? { chargeUuid: crypto.randomUUID() }
+      this.isEditJourney(urlParameters) || this.isRepeatJourney(urlParameters) || submitToEditOffence
+    const existingOffence = this.courtAppearanceService.getOffence(req.session, urlParameters, chargeUuid) ?? {
+      chargeUuid: crypto.randomUUID(),
+    }
     const sentenceUuidsInChain = this.courtAppearanceService.getSentenceUuidsInChain(
       req.session,
-      nomsId,
-      appearanceReference,
+      urlParameters,
       chargeUuid,
     )
 
@@ -1011,16 +986,7 @@ export default class OffenceRoutes extends BaseRoutes {
         `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/offences/${chargeUuid}/count-number`,
       )
     }
-    return this.saveSessionOffenceInAppearance(
-      req,
-      res,
-      nomsId,
-      addOrEditCourtCase,
-      courtCaseReference,
-      addOrEditCourtAppearance,
-      appearanceReference,
-      chargeUuid,
-    )
+    return this.saveSessionOffenceInAppearance(req, res, urlParameters, chargeUuid)
   }
 
   public getCountNumber: RequestHandler = async (req, res): Promise<void> => {
@@ -1032,6 +998,7 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtCase,
       addOrEditCourtAppearance,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToEditOffence } = req.query
     let countNumberForm = (req.flash('countNumberForm')[0] || {}) as OffenceCountNumberForm
     const offence = this.offenceService.getSessionOffence(req.session, nomsId, courtCaseReference, chargeUuid)
@@ -1042,11 +1009,7 @@ export default class OffenceRoutes extends BaseRoutes {
         ...(countNumber && countNumber !== '-1' ? { countNumber } : {}),
       }
     }
-    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(
-      req.session,
-      nomsId,
-      appearanceReference,
-    )
+    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
 
     let backLink = `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/offences/${chargeUuid}/confirm-offence-code`
     if (submitToEditOffence) {
@@ -1086,7 +1049,7 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtAppearance,
       countNumberForm,
       submitToEditOffence,
-      isAddOffences: this.isAddJourney(addOrEditCourtCase, addOrEditCourtAppearance),
+      isAddOffences: this.isAddJourney(urlParameters),
       errors: req.flash('errors') || [],
       backLink,
       offence,
@@ -1103,21 +1066,17 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtCase,
       addOrEditCourtAppearance,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToEditOffence } = req.query
     const countNumberForm = trimForm<OffenceCountNumberForm>(req.body)
-    const existingCountNumbers = this.courtAppearanceService.getCountNumbers(
-      req.session,
-      nomsId,
-      chargeUuid,
-      appearanceReference,
-    )
+    const existingCountNumbers = this.courtAppearanceService.getCountNumbers(req.session, urlParameters, chargeUuid)
     const errors = await this.offenceService.setCountNumber(
       req.session,
       nomsId,
       courtCaseReference,
       chargeUuid,
       countNumberForm,
-      this.isRepeatJourney(addOrEditCourtCase, addOrEditCourtAppearance),
+      this.isRepeatJourney(urlParameters),
       existingCountNumbers,
       req.user.username,
     )
@@ -1134,11 +1093,7 @@ export default class OffenceRoutes extends BaseRoutes {
         `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/offences/${chargeUuid}/edit-offence?submitToEditOffence=true`,
       )
     }
-    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(
-      req.session,
-      nomsId,
-      appearanceReference,
-    )
+    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
     if (courtAppearance.overallConvictionDateAppliedAll === 'true') {
       this.offenceService.setConvictionDate(
         req.session,
@@ -1165,6 +1120,7 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtCase,
       addOrEditCourtAppearance,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToEditOffence } = req.query
     const offenceCodeForm = (req.flash('offenceCodeForm')[0] || {}) as OffenceOffenceCodeForm
     const offenceCode =
@@ -1187,7 +1143,7 @@ export default class OffenceRoutes extends BaseRoutes {
       courtCaseReference,
       chargeUuid,
       appearanceReference,
-      isAddOffences: this.isAddJourney(addOrEditCourtCase, addOrEditCourtAppearance),
+      isAddOffences: this.isAddJourney(urlParameters),
       errors: req.flash('errors') || [],
       offenceCode,
       unknownCode: offenceCodeForm.unknownCode,
@@ -1262,6 +1218,7 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtCase,
       addOrEditCourtAppearance,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToEditOffence } = req.query
     let offenceNameForm = (req.flash('offenceNameForm')[0] || {}) as OffenceOffenceNameForm
     if (Object.keys(offenceNameForm).length === 0) {
@@ -1292,7 +1249,7 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtAppearance,
       submitToEditOffence,
       offenceNameForm,
-      isAddOffences: this.isAddJourney(addOrEditCourtCase, addOrEditCourtAppearance),
+      isAddOffences: this.isAddJourney(urlParameters),
       errors: req.flash('errors') || [],
       backLink: `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/offences/${chargeUuid}/offence-code`,
     })
@@ -1355,6 +1312,7 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtCase,
       addOrEditCourtAppearance,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToEditOffence, backTo } = req.query as { submitToEditOffence: string; backTo: string }
     const offence = await this.manageOffencesService.getOffenceByCode(
       this.offenceService.getOffenceCode(req.session, nomsId, courtCaseReference, chargeUuid),
@@ -1382,7 +1340,7 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtAppearance,
       submitToEditOffence,
       backTo,
-      isAddOffences: this.isAddJourney(addOrEditCourtCase, addOrEditCourtAppearance),
+      isAddOffences: this.isAddJourney(urlParameters),
       continueLink,
       backLink:
         backTo === 'NAME'
@@ -1400,6 +1358,7 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtCase,
       addOrEditCourtAppearance,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToEditOffence } = req.query
     const sessionOffence = this.offenceService.getSessionOffence(req.session, nomsId, courtCaseReference, chargeUuid)
     const offence = await this.manageOffencesService.getOffenceByCode(
@@ -1419,7 +1378,7 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtCase,
       addOrEditCourtAppearance,
       submitToEditOffence,
-      isAddOffences: this.isAddJourney(addOrEditCourtCase, addOrEditCourtAppearance),
+      isAddOffences: this.isAddJourney(urlParameters),
       backLink,
     })
   }
@@ -1433,6 +1392,7 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtCase,
       addOrEditCourtAppearance,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const confirmOffenceForm = trimForm<OffenceConfirmOffenceForm>(req.body)
     this.offenceService.setOffenceCodeFromConfirm(
       req.session,
@@ -1442,13 +1402,7 @@ export default class OffenceRoutes extends BaseRoutes {
       chargeUuid,
     )
     const { submitToEditOffence } = req.query
-    const { outcomeAutoApplied, outcome } = await this.autoSetOutcome(
-      req,
-      nomsId,
-      courtCaseReference,
-      appearanceReference,
-      chargeUuid,
-    )
+    const { outcomeAutoApplied, outcome } = await this.autoSetOutcome(req, urlParameters)
 
     const offence = this.offenceService.getSessionOffence(req.session, nomsId, courtCaseReference, chargeUuid)
 
@@ -1475,16 +1429,7 @@ export default class OffenceRoutes extends BaseRoutes {
           `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/offences/${chargeUuid}/count-number`,
         )
       }
-      return this.saveSessionOffenceInAppearance(
-        req,
-        res,
-        nomsId,
-        addOrEditCourtCase,
-        courtCaseReference,
-        addOrEditCourtAppearance,
-        appearanceReference,
-        chargeUuid,
-      )
+      return this.saveSessionOffenceInAppearance(req, res, urlParameters, chargeUuid)
     }
     return res.redirect(
       `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/offences/${chargeUuid}/offence-outcome`,
@@ -1500,6 +1445,7 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtCase,
       addOrEditCourtAppearance,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
 
     const { submitToEditOffence } = req.query
 
@@ -1518,11 +1464,7 @@ export default class OffenceRoutes extends BaseRoutes {
       }
     }
 
-    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(
-      req.session,
-      nomsId,
-      appearanceReference,
-    )
+    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
 
     let backLink = `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/offences/${chargeUuid}/confirm-offence-code`
     if (submitToEditOffence) {
@@ -1555,7 +1497,7 @@ export default class OffenceRoutes extends BaseRoutes {
       offence,
       offenceHint,
       backLink,
-      isAddOffences: this.isAddJourney(addOrEditCourtCase, addOrEditCourtAppearance),
+      isAddOffences: this.isAddJourney(urlParameters),
       errors: req.flash('errors') || [],
     })
   }
@@ -1569,6 +1511,7 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtCase,
       addOrEditCourtAppearance,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
 
     const { submitToEditOffence } = req.query
 
@@ -1610,16 +1553,7 @@ export default class OffenceRoutes extends BaseRoutes {
     if (offence.outcomeUuid) {
       const outcome = await this.refDataService.getChargeOutcomeById(offence.outcomeUuid, req.user.username)
       if (outcome && outcome.outcomeType !== 'SENTENCING') {
-        return this.saveSessionOffenceInAppearance(
-          req,
-          res,
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
-          chargeUuid,
-        )
+        return this.saveSessionOffenceInAppearance(req, res, urlParameters, chargeUuid)
       }
     }
 
@@ -1637,6 +1571,7 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtCase,
       addOrEditCourtAppearance,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToEditOffence, invalidatedFrom } = req.query
     let offenceSentenceTypeForm = (req.flash('offenceSentenceTypeForm')[0] || {}) as OffenceSentenceTypeForm
     const offence = this.offenceService.getSessionOffence(req.session, nomsId, courtCaseReference, chargeUuid)
@@ -1674,11 +1609,7 @@ export default class OffenceRoutes extends BaseRoutes {
       legacySentenceType = sentenceTypeValueOrLegacy(undefined, offence.sentence?.legacyData)
     }
 
-    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(
-      req.session,
-      nomsId,
-      appearanceReference,
-    )
+    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
     let backLink = `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/offences/${chargeUuid}/conviction-date`
     if (courtAppearance.overallConvictionDateAppliedAll === 'true') {
       backLink = `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/offences/${chargeUuid}/count-number`
@@ -1715,7 +1646,7 @@ export default class OffenceRoutes extends BaseRoutes {
       legacySentenceType,
       submitToEditOffence,
       offenceHint,
-      isAddOffences: this.isAddJourney(addOrEditCourtCase, addOrEditCourtAppearance),
+      isAddOffences: this.isAddJourney(urlParameters),
       errors,
       backLink,
       submitQuery,
@@ -1732,6 +1663,7 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtCase,
       addOrEditCourtAppearance,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToEditOffence, invalidatedFrom } = req.query
     const submitQuery = this.queryParametersToString(submitToEditOffence, invalidatedFrom)
     const offenceSentenceTypeForm = trimForm<OffenceSentenceTypeForm>(req.body)
@@ -1773,16 +1705,7 @@ export default class OffenceRoutes extends BaseRoutes {
       )
     }
 
-    return this.determineSentenceServeType(
-      req,
-      res,
-      nomsId,
-      addOrEditCourtCase,
-      courtCaseReference,
-      addOrEditCourtAppearance,
-      appearanceReference,
-      chargeUuid,
-    )
+    return this.determineSentenceServeType(req, res, urlParameters)
   }
 
   public getPeriodLength: RequestHandler = async (req, res): Promise<void> => {
@@ -1794,6 +1717,7 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtCase,
       addOrEditCourtAppearance,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToEditOffence, periodLengthType, invalidatedFrom } = req.query
     const submitQuery = this.periodLengthQueryParameterToString(periodLengthType, submitToEditOffence, invalidatedFrom)
     const offence = this.offenceService.getSessionOffence(req.session, nomsId, courtCaseReference, chargeUuid)
@@ -1831,7 +1755,7 @@ export default class OffenceRoutes extends BaseRoutes {
     }
     const alternativePeriodLengthHref = `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/offences/${chargeUuid}/alternative-period-length${submitQuery}`
     const offenceHint = await this.getOffenceHint(offence, req.user.username)
-    const isEditJourney = this.isEditJourney(addOrEditCourtCase, addOrEditCourtAppearance)
+    const isEditJourney = this.isEditJourney(urlParameters)
     const showSentenceVariedBanner = await this.appealsService.showImportantInformation(
       isEditJourney,
       courtCaseReference,
@@ -1852,7 +1776,7 @@ export default class OffenceRoutes extends BaseRoutes {
       periodLengthForm,
       periodLengthHeader,
       sentenceTypeHint,
-      isAddOffences: this.isAddJourney(addOrEditCourtCase, addOrEditCourtAppearance),
+      isAddOffences: this.isAddJourney(urlParameters),
       offenceHint,
       errors: req.flash('errors') || [],
       backLink,
@@ -1870,6 +1794,7 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtCase,
       addOrEditCourtAppearance,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToEditOffence, periodLengthType, invalidatedFrom } = req.query
     const submitQuery = this.periodLengthQueryParameterToString(periodLengthType, submitToEditOffence, invalidatedFrom)
     const offenceSentenceLengthForm = trimForm<SentenceLengthForm>(req.body)
@@ -1927,16 +1852,7 @@ export default class OffenceRoutes extends BaseRoutes {
         `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/offences/${chargeUuid}/edit-offence?submitToEditOffence=${submitToEditOffence}`,
       )
     }
-    return this.determineSentenceServeType(
-      req,
-      res,
-      nomsId,
-      addOrEditCourtCase,
-      courtCaseReference,
-      addOrEditCourtAppearance,
-      appearanceReference,
-      chargeUuid,
-    )
+    return this.determineSentenceServeType(req, res, urlParameters)
   }
 
   public getFineAmount: RequestHandler = async (req, res): Promise<void> => {
@@ -1948,6 +1864,7 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtCase,
       addOrEditCourtAppearance,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToEditOffence, invalidatedFrom, periodLengthType } = req.query
     const submitQuery = this.periodLengthQueryParameterToString(periodLengthType, submitToEditOffence, invalidatedFrom)
     let offenceFineAmountForm = (req.flash('offenceFineAmountForm')[0] || {}) as OffenceFineAmountForm
@@ -1974,7 +1891,7 @@ export default class OffenceRoutes extends BaseRoutes {
       chargeUuid,
       backLink,
       submitToEditOffence,
-      isAddOffences: this.isAddJourney(addOrEditCourtCase, addOrEditCourtAppearance),
+      isAddOffences: this.isAddJourney(urlParameters),
       offenceHint,
       errors: req.flash('errors') || [],
       submitQuery,
@@ -1990,6 +1907,7 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtAppearance,
       chargeUuid,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToEditOffence } = req.query
     const offenceFineAmountForm = trimForm<OffenceFineAmountForm>(req.body)
     const errors = this.offenceService.setOffenceFineAmount(
@@ -2013,16 +1931,7 @@ export default class OffenceRoutes extends BaseRoutes {
         `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/offences/${chargeUuid}/edit-offence?submitToEditOffence=true`,
       )
     }
-    return this.determineSentenceServeType(
-      req,
-      res,
-      nomsId,
-      addOrEditCourtCase,
-      courtCaseReference,
-      addOrEditCourtAppearance,
-      appearanceReference,
-      chargeUuid,
-    )
+    return this.determineSentenceServeType(req, res, urlParameters)
   }
 
   public getAlternativePeriodLength: RequestHandler = async (req, res): Promise<void> => {
@@ -2034,6 +1943,7 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtCase,
       addOrEditCourtAppearance,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToEditOffence, periodLengthType, invalidatedFrom } = req.query
     const submitQuery = this.periodLengthQueryParameterToString(periodLengthType, submitToEditOffence, invalidatedFrom)
     const offence = this.offenceService.getSessionOffence(req.session, nomsId, courtCaseReference, chargeUuid)
@@ -2061,7 +1971,7 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtAppearance,
       offenceAlternativeSentenceLengthForm,
       submitToEditOffence,
-      isAddOffences: this.isAddJourney(addOrEditCourtCase, addOrEditCourtAppearance),
+      isAddOffences: this.isAddJourney(urlParameters),
       offenceHint,
       errors: req.flash('errors') || [],
       backLink: `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/offences/${chargeUuid}/period-length${submitQuery}`,
@@ -2080,6 +1990,7 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtCase,
       addOrEditCourtAppearance,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { periodLengthType, submitToEditOffence, invalidatedFrom } = req.query
     const submitQuery = this.periodLengthQueryParameterToString(periodLengthType, submitToEditOffence, invalidatedFrom)
     const offenceAlternativeSentenceLengthForm = trimForm<OffenceAlternativePeriodLengthForm>(req.body)
@@ -2129,16 +2040,7 @@ export default class OffenceRoutes extends BaseRoutes {
         `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/offences/${chargeUuid}/edit-offence?submitToEditOffence=true`,
       )
     }
-    return this.determineSentenceServeType(
-      req,
-      res,
-      nomsId,
-      addOrEditCourtCase,
-      courtCaseReference,
-      addOrEditCourtAppearance,
-      appearanceReference,
-      chargeUuid,
-    )
+    return this.determineSentenceServeType(req, res, urlParameters)
   }
 
   public getCorrectManyPeriodLengthInterrupt: RequestHandler = async (req, res): Promise<void> => {
@@ -2186,9 +2088,10 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtCase,
       addOrEditCourtAppearance,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
 
-    const offence = this.courtAppearanceService.getOffence(req.session, nomsId, chargeUuid, appearanceReference)
-    const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
+    const offence = this.courtAppearanceService.getOffence(req.session, urlParameters, chargeUuid)
+    const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
     if (warrantType === 'APPEAL') {
       offence.updatedSentenceServeType = true
     }
@@ -2211,15 +2114,13 @@ export default class OffenceRoutes extends BaseRoutes {
     const { submitToEditOffence, invalidatedFrom } = req.query
     const forthwithAlreadySelected = this.courtAppearanceService.isForthwithAlreadySelected(
       req.session,
-      nomsId,
+      urlParameters,
       chargeUuid,
-      appearanceReference,
     )
     const sentenceConsecutiveToAnotherCase = this.courtAppearanceService.anySentenceConsecutiveToAnotherCase(
       req.session,
-      nomsId,
+      urlParameters,
       chargeUuid,
-      appearanceReference,
     )
     const offence = this.offenceService.getSessionOffence(req.session, nomsId, courtCaseReference, chargeUuid)
     const { sentence } = offence
@@ -2229,8 +2130,8 @@ export default class OffenceRoutes extends BaseRoutes {
     const submitQuery = this.queryParametersToString(submitToEditOffence, invalidatedFrom)
     let backLink = `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/offences/${chargeUuid}/sentence-type`
     if (invalidatedFrom) {
-      const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
-      if (this.isEditJourney(addOrEditCourtCase, addOrEditCourtAppearance)) {
+      const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
+      if (this.isEditJourney(urlParameters)) {
         if (warrantType === 'SENTENCING') {
           backLink = JourneyUrls.sentencingHearing(
             nomsId,
@@ -2273,7 +2174,7 @@ export default class OffenceRoutes extends BaseRoutes {
       errors: req.flash('errors') || [],
       showForthwith:
         sentenceServeType === 'FORTHWITH' || (!forthwithAlreadySelected && !sentenceConsecutiveToAnotherCase),
-      isAddOffences: this.isAddJourney(addOrEditCourtCase, addOrEditCourtAppearance),
+      isAddOffences: this.isAddJourney(urlParameters),
       sentenceServeType,
       submitToEditOffence,
       submitQuery,
@@ -2291,6 +2192,7 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtCase,
       addOrEditCourtAppearance,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToEditOffence, invalidatedFrom } = req.query
     const submitQuery = this.queryParametersToString(submitToEditOffence, invalidatedFrom)
     const offenceSentenceServeTypeForm = trimForm<OffenceSentenceServeTypeForm>(req.body)
@@ -2300,12 +2202,7 @@ export default class OffenceRoutes extends BaseRoutes {
       courtCaseReference,
       chargeUuid,
     )
-    const sentenceIsInChain = this.courtAppearanceService.sentenceIsInChain(
-      req.session,
-      nomsId,
-      chargeUuid,
-      appearanceReference,
-    )
+    const sentenceIsInChain = this.courtAppearanceService.sentenceIsInChain(req.session, urlParameters, chargeUuid)
 
     const errors = this.offenceService.setSentenceServeType(
       req.session,
@@ -2355,16 +2252,7 @@ export default class OffenceRoutes extends BaseRoutes {
       return res.redirect(`${redirectBase}/sentence-consecutive-to${submitQuery}`)
     }
 
-    return this.saveSessionOffenceInAppearance(
-      req,
-      res,
-      nomsId,
-      addOrEditCourtCase,
-      courtCaseReference,
-      addOrEditCourtAppearance,
-      appearanceReference,
-      chargeUuid,
-    )
+    return this.saveSessionOffenceInAppearance(req, res, urlParameters, chargeUuid)
   }
 
   public getConvictionDate: RequestHandler = async (req, res): Promise<void> => {
@@ -2376,6 +2264,7 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtCase,
       addOrEditCourtAppearance,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const offenceConvictionDateForm = (req.flash('offenceConvictionDateForm')[0] || {}) as OffenceConvictionDateForm
     const { submitToEditOffence, invalidatedFrom } = req.query
     let convictionDateDay: number | string = offenceConvictionDateForm['convictionDate-day']
@@ -2408,7 +2297,7 @@ export default class OffenceRoutes extends BaseRoutes {
       convictionDateMonth,
       convictionDateYear,
       submitToEditOffence,
-      isAddOffences: this.isAddJourney(addOrEditCourtCase, addOrEditCourtAppearance),
+      isAddOffences: this.isAddJourney(urlParameters),
       offenceHint,
       errors: req.flash('errors') || [],
       submitQuery,
@@ -2425,6 +2314,7 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtCase,
       addOrEditCourtAppearance,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToEditOffence, invalidatedFrom } = req.query
     const submitQuery = this.queryParametersToString(submitToEditOffence, invalidatedFrom)
     const offenceConvictionDateForm = trimForm<OffenceConvictionDateForm>(req.body)
@@ -2435,7 +2325,7 @@ export default class OffenceRoutes extends BaseRoutes {
       courtCaseReference,
       chargeUuid,
       offenceConvictionDateForm,
-      this.courtAppearanceService.getWarrantDate(req.session, nomsId, appearanceReference),
+      this.courtAppearanceService.getWarrantDate(req.session, urlParameters),
     )
     if (errors.length > 0) {
       req.flash('errors', errors)
@@ -2454,12 +2344,11 @@ export default class OffenceRoutes extends BaseRoutes {
       const offence = this.offenceService.getSessionOffence(req.session, nomsId, courtCaseReference, chargeUuid)
       const hasInvalidatedOffence = await this.courtAppearanceService.checkConvictionDateHasInvalidatedOffence(
         req.session,
-        nomsId,
+        urlParameters,
         chargeUuid,
         offence,
         res.locals.prisoner.dateOfBirth,
         req.user.username,
-        appearanceReference,
       )
       if (hasInvalidatedOffence) {
         this.offenceService.invalidateFromConvictionDate(req.session, nomsId, courtCaseReference, chargeUuid)
@@ -2489,12 +2378,9 @@ export default class OffenceRoutes extends BaseRoutes {
 
   public getCheckOffenceAnswers: RequestHandler = async (req, res): Promise<void> => {
     const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
-    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(
-      req.session,
-      nomsId,
-      appearanceReference,
-    )
-    const consecutiveToSentenceDetails = await this.getConsecutiveToFromApi(req, nomsId, appearanceReference)
+    const urlParameters = req.params as unknown as UrlParameters
+    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
+    const consecutiveToSentenceDetails = await this.getConsecutiveToFromApi(req, urlParameters)
     const sentenceTypeIds = Array.from(
       new Set(
         courtAppearance.offences
@@ -2530,7 +2416,7 @@ export default class OffenceRoutes extends BaseRoutes {
 
     let chargeIdsWithMissingData = []
     if (courtAppearance.isCommonPlatformJourney) {
-      const errors = this.courtAppearanceService.validateAllOffences(req.session, nomsId, appearanceReference)
+      const errors = this.courtAppearanceService.validateAllOffences(req.session, urlParameters)
       chargeIdsWithMissingData = errors.map(it => it.chargeId)
     }
 
@@ -2556,8 +2442,7 @@ export default class OffenceRoutes extends BaseRoutes {
     )
     const overallSentenceLength = this.courtAppearanceService.getOverallCustodialSentenceLength(
       req.session,
-      nomsId,
-      appearanceReference,
+      urlParameters,
     )
     return res.render('pages/offence/check-offence-answers', {
       nomsId,
@@ -2574,7 +2459,7 @@ export default class OffenceRoutes extends BaseRoutes {
       nonCustodialOffences,
       offencesToReview,
       consecutiveToSentenceMap,
-      isAddOffences: this.isAddJourney(addOrEditCourtCase, addOrEditCourtAppearance),
+      isAddOffences: this.isAddJourney(urlParameters),
       errors: req.flash('errors') || [],
       showAddMultipleCountsLink:
         courtAppearance.warrantType === 'NON_SENTENCING' && !courtAppearance.isCommonPlatformJourney,
@@ -2588,17 +2473,14 @@ export default class OffenceRoutes extends BaseRoutes {
 
   public submitCheckOffenceAnswers: RequestHandler = async (req, res): Promise<void> => {
     const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const offenceFinishedAddingForm = trimForm<OffenceFinishedAddingForm>(req.body)
     let errors = this.courtAppearanceService.checkFinishingOffences(offenceFinishedAddingForm)
     if (offenceFinishedAddingForm.finishedAddingOffences === 'true') {
-      errors = this.courtAppearanceService.validateAllOffences(req.session, nomsId, appearanceReference)
+      errors = this.courtAppearanceService.validateAllOffences(req.session, urlParameters)
     }
     if (errors.length > 0) {
-      const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(
-        req.session,
-        nomsId,
-        appearanceReference,
-      )
+      const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
       if (courtAppearance.isCommonPlatformJourney && courtAppearance.warrantType === 'SENTENCING') {
         req.flash('errors', [
           {
@@ -2616,9 +2498,8 @@ export default class OffenceRoutes extends BaseRoutes {
     }
     this.courtAppearanceService.setOffenceSentenceAccepted(
       req.session,
-      nomsId,
+      urlParameters,
       offenceFinishedAddingForm.finishedAddingOffences === 'true',
-      appearanceReference,
     )
     return res.redirect(
       JourneyUrls.taskList(
@@ -2633,17 +2514,14 @@ export default class OffenceRoutes extends BaseRoutes {
 
   public getSentenceLengthMismatch: RequestHandler = async (req, res): Promise<void> => {
     const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
-    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(
-      req.session,
-      nomsId,
-      appearanceReference,
-    )
+    const urlParameters = req.params as unknown as UrlParameters
+    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
 
     const overallSentenceLengthComparison = await this.calculateReleaseDatesService.compareOverallSentenceLength(
       courtAppearance,
       req.user.username,
     )
-    const isAddJourney = this.isAddJourney(addOrEditCourtCase, addOrEditCourtAppearance)
+    const isAddJourney = this.isAddJourney(urlParameters)
     let backLink = JourneyUrls.updateOffenceOutcomes(
       nomsId,
       addOrEditCourtCase,
@@ -2662,8 +2540,7 @@ export default class OffenceRoutes extends BaseRoutes {
     }
     const overallSentenceLength = this.courtAppearanceService.getOverallCustodialSentenceLength(
       req.session,
-      nomsId,
-      appearanceReference,
+      urlParameters,
     )
     return res.render('pages/offence/sentence-length-mismatch', {
       nomsId,
@@ -2681,7 +2558,8 @@ export default class OffenceRoutes extends BaseRoutes {
 
   public continueSentenceLengthMismatch: RequestHandler = async (req, res): Promise<void> => {
     const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
-    this.courtAppearanceService.setOffenceSentenceAccepted(req.session, nomsId, true, appearanceReference)
+    const urlParameters = req.params as unknown as UrlParameters
+    this.courtAppearanceService.setOffenceSentenceAccepted(req.session, urlParameters, true)
     return res.redirect(
       JourneyUrls.taskList(
         nomsId,
@@ -2718,11 +2596,7 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtAppearance,
     } = req.params
     const urlParameters = req.params as unknown as UrlParameters
-    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(
-      req.session,
-      nomsId,
-      appearanceReference,
-    )
+    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
     const offence = courtAppearance.offences.find(o => o.chargeUuid === chargeUuid)
     const sentenceUuidsInSession = courtAppearance.offences.filter(o => o.sentence).map(o => o.sentence.sentenceUuid)
     let consecutiveToSentenceDetails = { sentences: [] }
@@ -2785,7 +2659,7 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtAppearance,
       appearanceReference,
     )
-    if (this.isEditJourney(addOrEditCourtCase, addOrEditCourtAppearance)) {
+    if (this.isEditJourney(urlParameters)) {
       if (courtAppearance.warrantType === 'SENTENCING') {
         cancelLink = JourneyUrls.sentencingHearing(
           nomsId,
@@ -2824,8 +2698,8 @@ export default class OffenceRoutes extends BaseRoutes {
       sentenceTypeMap,
       consecutiveToSentenceDetailsMap,
       courtMap,
-      isAddOffences: this.isAddJourney(addOrEditCourtCase, addOrEditCourtAppearance),
-      isEditJourney: this.isEditJourney(addOrEditCourtCase, addOrEditCourtAppearance),
+      isAddOffences: this.isAddJourney(urlParameters),
+      isEditJourney: this.isEditJourney(urlParameters),
       outcomeMap,
       cancelLink,
     })
@@ -2841,26 +2715,16 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtAppearance,
     } = req.params
     const urlParameters = req.params as unknown as UrlParameters
-    const sentenceIsInChain = this.courtAppearanceService.sentenceIsInChain(
-      req.session,
-      nomsId,
-      chargeUuid,
-      appearanceReference,
-    )
+    const sentenceIsInChain = this.courtAppearanceService.sentenceIsInChain(req.session, urlParameters, chargeUuid)
 
     if (sentenceIsInChain) {
       return res.redirect(
         `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/sentencing/offences/${chargeUuid}/delete-sentence-in-chain`,
       )
     }
-    const deletedOffence = this.courtAppearanceService.deleteOffence(
-      req.session,
-      nomsId,
-      chargeUuid,
-      appearanceReference,
-    )
-    const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
-    if (this.isEditJourney(addOrEditCourtCase, addOrEditCourtAppearance)) {
+    const deletedOffence = this.courtAppearanceService.deleteOffence(req.session, urlParameters, chargeUuid)
+    const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
+    if (this.isEditJourney(urlParameters)) {
       const offenceDetails = await this.manageOffencesService.getOffenceByCode(
         deletedOffence.offenceCode,
         req.user.username,
@@ -2932,16 +2796,13 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtCase,
       addOrEditCourtAppearance,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     this.offenceService.clearAllOffences(req.session, nomsId, courtCaseReference)
-    const offence = this.courtAppearanceService.getOffence(req.session, nomsId, chargeUuid, appearanceReference)
+    const offence = this.courtAppearanceService.getOffence(req.session, urlParameters, chargeUuid)
     this.offenceService.setSessionOffence(req.session, nomsId, courtCaseReference, offence)
-    if (this.isEditJourney(addOrEditCourtCase, addOrEditCourtAppearance)) {
-      const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
-      const cantEditErrors = this.courtAppearanceService.checkAppearanceCanEditOffences(
-        req.session,
-        nomsId,
-        appearanceReference,
-      )
+    if (this.isEditJourney(urlParameters)) {
+      const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
+      const cantEditErrors = this.courtAppearanceService.checkAppearanceCanEditOffences(req.session, urlParameters)
       if (cantEditErrors.length) {
         req.flash('errors', cantEditErrors)
         if (warrantType === 'SENTENCING') {
@@ -2993,6 +2854,7 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtCase,
       addOrEditCourtAppearance,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const checkOffenceAnswersUrl = JourneyUrls.checkOffenceAnswers(
       nomsId,
       addOrEditCourtCase,
@@ -3000,7 +2862,7 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtAppearance,
       appearanceReference,
     )
-    const originalOffence = this.courtAppearanceService.getOffence(req.session, nomsId, chargeUuid, appearanceReference)
+    const originalOffence = this.courtAppearanceService.getOffence(req.session, urlParameters, chargeUuid)
     if (!config.featureToggles.multipleOffenceInstances || !originalOffence) {
       return res.redirect(checkOffenceAnswersUrl)
     }
@@ -3045,6 +2907,7 @@ export default class OffenceRoutes extends BaseRoutes {
 
   public submitDuplicateOffence: RequestHandler = async (req, res): Promise<void> => {
     const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const [duplicatedOffence] = this.offenceService.getAllOffences(req.session, nomsId, courtCaseReference)
     if (config.featureToggles.multipleOffenceInstances && duplicatedOffence) {
       const errors = this.offenceService.validateDuplicatedOffenceMandatoryFields(duplicatedOffence)
@@ -3055,7 +2918,7 @@ export default class OffenceRoutes extends BaseRoutes {
         )
       }
       delete duplicatedOffence.duplicatedFromUuid
-      this.saveAllOffencesToAppearance(req.session, nomsId, appearanceReference, courtCaseReference)
+      this.saveAllOffencesToAppearance(req.session, urlParameters)
     }
     return res.redirect(
       JourneyUrls.checkOffenceAnswers(
@@ -3094,6 +2957,7 @@ export default class OffenceRoutes extends BaseRoutes {
     overrides: Record<string, unknown> = {},
   ): Promise<void> {
     const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToEditOffence } = req.query
     const offence = this.offenceService.getSessionOffence(req.session, nomsId, courtCaseReference, chargeUuid)
 
@@ -3101,7 +2965,7 @@ export default class OffenceRoutes extends BaseRoutes {
     const offenceCodes = [offence.offenceCode]
     let sentenceConsecutiveToDetails: SentenceConsecutiveToDetails | undefined
     let consecutiveToOffence
-    const appearance = this.courtAppearanceService.getSessionCourtAppearance(req.session, nomsId, appearanceReference)
+    const appearance = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
     const sentenceUuidsInSession = appearance.offences.filter(o => o.sentence).map(o => o.sentence.sentenceUuid)
     if (offence.sentence?.consecutiveToSentenceUuid) {
       if (!sentenceUuidsInSession.some(uuid => uuid === offence.sentence?.consecutiveToSentenceUuid)) {
@@ -3116,9 +2980,8 @@ export default class OffenceRoutes extends BaseRoutes {
       } else {
         consecutiveToOffence = this.courtAppearanceService.getSessionOffenceBySentenceUuid(
           req.session,
-          nomsId,
+          urlParameters,
           offence.sentence.consecutiveToSentenceUuid,
-          appearanceReference,
         )
         offenceCodes.push(consecutiveToOffence.offenceCode)
       }
@@ -3188,7 +3051,7 @@ export default class OffenceRoutes extends BaseRoutes {
       sentenceType: sentenceTypeValueOrLegacy(sentenceType?.description, offence.sentence?.legacyData),
       outcome,
       periodLengthTypeHeadings,
-      isAddOffences: this.isAddJourney(addOrEditCourtCase, addOrEditCourtAppearance),
+      isAddOffences: this.isAddJourney(urlParameters),
       consecutiveToDetails,
       submitToEditOffence,
       periodLengths: periodLengths.sort(
@@ -3197,8 +3060,8 @@ export default class OffenceRoutes extends BaseRoutes {
           (PERIOD_TYPE_PRIORITY[b.type] ?? PERIOD_TYPE_PRIORITY.UNSUPPORTED),
       ),
       sentenceTypeClassification: sentenceType?.classification,
-      showHearingDetails: this.isEditJourney(addOrEditCourtCase, addOrEditCourtAppearance),
-      showOutcomeCta: this.isRepeatJourney(addOrEditCourtCase, addOrEditCourtAppearance) && !offence.updatedOutcome,
+      showHearingDetails: this.isEditJourney(urlParameters),
+      showOutcomeCta: this.isRepeatJourney(urlParameters) && !offence.updatedOutcome,
       isBreachGeneratedOffence: offence.isGeneratedBreachOffence === 'true',
       showOffenceValuesRow: config.featureToggles.chargeValue && isMonetaryValueOffence(offence.offenceCode),
       ...overrides,
@@ -3214,6 +3077,7 @@ export default class OffenceRoutes extends BaseRoutes {
       addOrEditCourtCase,
       addOrEditCourtAppearance,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const offence = this.offenceService.getSessionOffence(req.session, nomsId, courtCaseReference, chargeUuid)
     if (offence.duplicatedFromUuid) {
       await this.submitDuplicateOffence(req, res, next)
@@ -3227,133 +3091,90 @@ export default class OffenceRoutes extends BaseRoutes {
       )
     }
 
-    this.saveAllOffencesToAppearance(req.session, nomsId, appearanceReference, courtCaseReference)
-    const warrantType = this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference)
+    this.saveAllOffencesToAppearance(req.session, urlParameters)
+    const warrantType = this.courtAppearanceService.getWarrantType(req.session, urlParameters)
 
-    return this.editOffenceCompletionRouting(
-      addOrEditCourtCase,
-      addOrEditCourtAppearance,
-      warrantType,
-      res,
-      nomsId,
-      courtCaseReference,
-      appearanceReference,
-    )
+    return this.editOffenceCompletionRouting(urlParameters, warrantType, res)
   }
 
   public cancelOffenceInputs = async (req, res): Promise<void> => {
-    const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     return this.editOffenceCompletionRouting(
-      addOrEditCourtCase,
-      addOrEditCourtAppearance,
-      this.courtAppearanceService.getWarrantType(req.session, nomsId, appearanceReference),
+      urlParameters,
+      this.courtAppearanceService.getWarrantType(req.session, urlParameters),
       res,
-      nomsId,
-      courtCaseReference,
-      appearanceReference,
     )
   }
 
-  private editOffenceCompletionRouting(
-    addOrEditCourtCase: string,
-    addOrEditCourtAppearance: string,
-    warrantType: string,
-    res,
-    nomsId: string,
-    courtCaseReference: string,
-    appearanceReference: string,
-  ) {
-    if (this.isEditJourney(addOrEditCourtCase, addOrEditCourtAppearance)) {
+  private editOffenceCompletionRouting(urlParameters: UrlParameters, warrantType: string, res) {
+    if (this.isEditJourney(urlParameters)) {
       if (warrantType === 'SENTENCING') {
         return res.redirect(
           JourneyUrls.sentencingHearing(
-            nomsId,
-            addOrEditCourtCase,
-            courtCaseReference,
-            addOrEditCourtAppearance,
-            appearanceReference,
+            urlParameters.nomsId,
+            urlParameters.addOrEditCourtCase,
+            urlParameters.courtCaseReference,
+            urlParameters.addOrEditCourtAppearance,
+            urlParameters.appearanceReference,
           ),
         )
       }
       if (warrantType === 'APPEAL') {
-        return res.redirect(
-          AppealsJourneyUrls.hearingDetails({
-            nomsId,
-            addOrEditCourtCase,
-            courtCaseReference,
-            addOrEditCourtAppearance,
-            appearanceReference,
-          }),
-        )
+        return res.redirect(AppealsJourneyUrls.hearingDetails(urlParameters))
       }
       if (BREACH_WARRANT_TYPES.includes(warrantType)) {
-        return res.redirect(
-          BreachJourneyUrls.hearingDetails({
-            nomsId,
-            addOrEditCourtCase,
-            courtCaseReference,
-            addOrEditCourtAppearance,
-            appearanceReference,
-          }),
-        )
+        return res.redirect(BreachJourneyUrls.hearingDetails(urlParameters))
       }
       return res.redirect(
         JourneyUrls.nonSentencingHearing(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         ),
       )
     }
-    if (this.isAddJourney(addOrEditCourtCase, addOrEditCourtAppearance)) {
+    if (this.isAddJourney(urlParameters)) {
       return res.redirect(
         JourneyUrls.checkOffenceAnswers(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         ),
       )
     }
     if (warrantType === 'SENTENCING') {
       return res.redirect(
         JourneyUrls.updateOffenceOutcomes(
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
+          urlParameters.nomsId,
+          urlParameters.addOrEditCourtCase,
+          urlParameters.courtCaseReference,
+          urlParameters.addOrEditCourtAppearance,
+          urlParameters.appearanceReference,
         ),
       )
     }
     if (warrantType === 'APPEAL') {
-      return res.redirect(
-        AppealsJourneyUrls.recordAppeal({
-          nomsId,
-          addOrEditCourtCase,
-          courtCaseReference,
-          addOrEditCourtAppearance,
-          appearanceReference,
-        }),
-      )
+      return res.redirect(AppealsJourneyUrls.recordAppeal(urlParameters))
     }
     return res.redirect(
       JourneyUrls.reviewOffences(
-        nomsId,
-        addOrEditCourtCase,
-        courtCaseReference,
-        addOrEditCourtAppearance,
-        appearanceReference,
+        urlParameters.nomsId,
+        urlParameters.addOrEditCourtCase,
+        urlParameters.courtCaseReference,
+        urlParameters.addOrEditCourtAppearance,
+        urlParameters.appearanceReference,
       ),
     )
   }
 
   public getReviewOffences: RequestHandler = async (req, res): Promise<void> => {
     const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
-    const { offences } = this.courtAppearanceService.getSessionCourtAppearance(req.session, nomsId, appearanceReference)
+    const urlParameters = req.params as unknown as UrlParameters
+    const { offences } = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
     const courtIds = Array.from(
       new Set(
         offences
@@ -3428,22 +3249,19 @@ export default class OffenceRoutes extends BaseRoutes {
       courtMap,
       bulkOffenceTobeUpdated,
       errors: req.flash('errors') || [],
-      isAddOffences: this.isAddJourney(addOrEditCourtCase, addOrEditCourtAppearance),
+      isAddOffences: this.isAddJourney(urlParameters),
     })
   }
 
   public submitReviewOffences: RequestHandler = async (req, res): Promise<void> => {
     const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const reviewOffenceForm = trimForm<ReviewOffencesForm>(req.body)
 
-    const { isMissedHearing } = this.courtAppearanceService.getSessionCourtAppearance(
-      req.session,
-      nomsId,
-      appearanceReference,
-    )
+    const { isMissedHearing } = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
     let errors = this.offenceService.validateReviewOffencesForm(reviewOffenceForm, isMissedHearing)
     if (reviewOffenceForm.changeOffence === 'true') {
-      errors = this.courtAppearanceService.validateAllOffences(req.session, nomsId, appearanceReference)
+      errors = this.courtAppearanceService.validateAllOffences(req.session, urlParameters)
     }
     if (errors.length > 0) {
       req.flash('errors', errors)
@@ -3453,9 +3271,8 @@ export default class OffenceRoutes extends BaseRoutes {
     }
     this.courtAppearanceService.setOffenceSentenceAccepted(
       req.session,
-      nomsId,
+      urlParameters,
       reviewOffenceForm.changeOffence === 'true',
-      appearanceReference,
     )
     return res.redirect(
       JourneyUrls.taskList(
@@ -3470,11 +3287,8 @@ export default class OffenceRoutes extends BaseRoutes {
 
   public getUpdateOffenceOutcomes: RequestHandler = async (req, res): Promise<void> => {
     const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
-    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(
-      req.session,
-      nomsId,
-      appearanceReference,
-    )
+    const urlParameters = req.params as unknown as UrlParameters
+    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
     const { offences, warrantType } = courtAppearance
 
     const { backTo, chargeUuid } = req.query // Query parameter to determine navigation context
@@ -3489,7 +3303,7 @@ export default class OffenceRoutes extends BaseRoutes {
             appearanceReference,
           )
 
-    const consecutiveToSentenceDetails = await this.getConsecutiveToFromApi(req, nomsId, appearanceReference)
+    const consecutiveToSentenceDetails = await this.getConsecutiveToFromApi(req, urlParameters)
 
     const sentenceTypeIds = Array.from(
       new Set(
@@ -3559,8 +3373,7 @@ export default class OffenceRoutes extends BaseRoutes {
     )
     const overallSentenceLength = this.courtAppearanceService.getOverallCustodialSentenceLength(
       req.session,
-      nomsId,
-      appearanceReference,
+      urlParameters,
     )
     return res.render('pages/offence/update-offence-outcomes', {
       nomsId,
@@ -3581,7 +3394,7 @@ export default class OffenceRoutes extends BaseRoutes {
       mergedFromText,
       courtMap,
       errors: req.flash('errors') || [],
-      isAddOffences: this.isAddJourney(addOrEditCourtCase, addOrEditCourtAppearance),
+      isAddOffences: this.isAddJourney(urlParameters),
       overallSentenceLength,
       applyOutcomeToMultipleOffences: config.featureToggles.applyOutcomeToMultipleOffences,
       showMultipleOutcomeQuestion:
@@ -3593,11 +3406,12 @@ export default class OffenceRoutes extends BaseRoutes {
 
   public submitUpdateOffenceOutcomes: RequestHandler = async (req, res): Promise<void> => {
     const { nomsId, courtCaseReference, appearanceReference, addOrEditCourtCase, addOrEditCourtAppearance } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const updateOffenceOutcomesForm = trimForm<UpdateOffenceOutcomesForm>(req.body)
 
     let errors = this.offenceService.validateUpdateOffenceOutcomesForm(updateOffenceOutcomesForm)
     if (updateOffenceOutcomesForm.finishedReviewOffenceOutcomes === 'true') {
-      errors = this.courtAppearanceService.validateAllOffences(req.session, nomsId, appearanceReference)
+      errors = this.courtAppearanceService.validateAllOffences(req.session, urlParameters)
     }
     if (errors.length > 0) {
       req.flash('errors', errors)
@@ -3608,9 +3422,8 @@ export default class OffenceRoutes extends BaseRoutes {
 
     this.courtAppearanceService.setOffenceSentenceAccepted(
       req.session,
-      nomsId,
+      urlParameters,
       updateOffenceOutcomesForm.finishedReviewOffenceOutcomes === 'true',
-      appearanceReference,
     )
 
     return res.redirect(
@@ -3644,56 +3457,43 @@ export default class OffenceRoutes extends BaseRoutes {
     return `This offence will replace ${offenceDesc.code} - ${offenceDesc.description}`
   }
 
-  private async determineSentenceServeType(
-    req,
-    res,
-    nomsId: string,
-    addOrEditCourtCase: string,
-    courtCaseReference: string,
-    addOrEditCourtAppearance: string,
-    appearanceReference: string,
-    chargeUuid: string,
-  ) {
-    const isFirstSentence = this.courtAppearanceService.hasNoSentences(req.session, nomsId, appearanceReference)
+  private async determineSentenceServeType(req, res, urlParameters: UrlParameters) {
+    const isFirstSentence = this.courtAppearanceService.hasNoSentences(req.session, urlParameters)
 
     if (isFirstSentence) {
-      const warrantDate = this.courtAppearanceService.getWarrantDate(req.session, nomsId, appearanceReference)
-      const { sentence } = this.offenceService.getSessionOffence(req.session, nomsId, courtCaseReference, chargeUuid)
+      const warrantDate = this.courtAppearanceService.getWarrantDate(req.session, urlParameters)
+      const { sentence } = this.offenceService.getSessionOffence(
+        req.session,
+        urlParameters.nomsId,
+        urlParameters.courtCaseReference,
+        urlParameters.chargeUuid,
+      )
       const { hasSentenceToChainTo } = await this.remandAndSentencingService.hasSentenceToChainTo(
-        nomsId,
+        urlParameters.nomsId,
         dayjs(warrantDate),
         sentence?.legacyData?.bookingId ?? res.locals.prisoner.bookingId,
         req.user.username,
       )
       if (hasSentenceToChainTo) {
         return res.redirect(
-          `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/sentencing/offences/${chargeUuid}/is-sentence-consecutive-to`,
+          `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/${urlParameters.addOrEditCourtAppearance}/${urlParameters.appearanceReference}/sentencing/offences/${urlParameters.chargeUuid}/is-sentence-consecutive-to`,
         )
       }
       this.offenceService.setSentenceServeType(
         req.session,
-        nomsId,
-        courtCaseReference,
-        chargeUuid,
+        urlParameters.nomsId,
+        urlParameters.courtCaseReference,
+        urlParameters.chargeUuid,
         {
           sentenceServeType: extractKeyValue(sentenceServeTypes, sentenceServeTypes.FORTHWITH),
         },
         null,
         false,
       )
-      return this.saveSessionOffenceInAppearance(
-        req,
-        res,
-        nomsId,
-        addOrEditCourtCase,
-        courtCaseReference,
-        addOrEditCourtAppearance,
-        appearanceReference,
-        chargeUuid,
-      )
+      return this.saveSessionOffenceInAppearance(req, res, urlParameters, urlParameters.chargeUuid)
     }
     return res.redirect(
-      `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/offences/${chargeUuid}/sentence-serve-type`,
+      `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/${urlParameters.addOrEditCourtAppearance}/${urlParameters.appearanceReference}/offences/${urlParameters.chargeUuid}/sentence-serve-type`,
     )
   }
 }

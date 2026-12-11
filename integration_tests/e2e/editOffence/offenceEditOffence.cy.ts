@@ -695,7 +695,9 @@ context('Add Offence Edit offence Page', () => {
       const receivedCustodialSentencePage = Page.verifyOnPage(ReceivedCustodialSentencePage)
       receivedCustodialSentencePage.radioLabelSelector('true').click()
       receivedCustodialSentencePage.continueButton().click()
-      cy.visit('/person/A1234AB/add-court-case/0/add-court-appearance/0/sentencing/overall-case-outcome')
+      cy.visit(
+        '/person/A1234AB/edit-court-case/3fa85f64-5717-4562-b3fc-2c963f66afa6/add-court-appearance/5286de02-77ed-4ff6-b597-a05c3e2c4e0f/sentencing/overall-case-outcome',
+      )
       const courtCaseOverallCaseOutcomePage = Page.verifyOnPageTitle(
         CourtCaseOverallCaseOutcomePage,
         'Select the overall case outcome',
@@ -703,7 +705,7 @@ context('Add Offence Edit offence Page', () => {
       courtCaseOverallCaseOutcomePage.radioLabelContains('Imprisonment').click()
       courtCaseOverallCaseOutcomePage.continueButton().click()
       cy.visit(
-        '/person/A1234AB/edit-court-case/3fa85f64-5717-4562-b3fc-2c963f66afa6/add-court-appearance/2/warrant-date',
+        '/person/A1234AB/edit-court-case/3fa85f64-5717-4562-b3fc-2c963f66afa6/add-court-appearance/5286de02-77ed-4ff6-b597-a05c3e2c4e0f/warrant-date',
       )
       const courtCaseWarrantDatePage = Page.verifyOnPageTitle(CourtCaseWarrantDatePage, 'warrant')
       courtCaseWarrantDatePage.dayDateInput('warrantDate').type('13')
@@ -712,7 +714,7 @@ context('Add Offence Edit offence Page', () => {
       courtCaseWarrantDatePage.continueButton().click()
 
       cy.visit(
-        '/person/A1234AB/edit-court-case/3fa85f64-5717-4562-b3fc-2c963f66afa6/add-court-appearance/2/sentencing/overall-sentence-length',
+        '/person/A1234AB/edit-court-case/3fa85f64-5717-4562-b3fc-2c963f66afa6/add-court-appearance/5286de02-77ed-4ff6-b597-a05c3e2c4e0f/sentencing/overall-sentence-length',
       )
       const courtCaseOverallSentenceLengthPage = Page.verifyOnPage(CourtCaseOverallSentenceLengthPage)
       courtCaseOverallSentenceLengthPage.radioLabelSelector('true').click()
@@ -722,7 +724,7 @@ context('Add Offence Edit offence Page', () => {
       courtCaseOverallSentenceLengthPage.daysInput().type('2')
       courtCaseOverallSentenceLengthPage.continueButton().click()
       cy.visit(
-        '/person/A1234AB/edit-court-case/3fa85f64-5717-4562-b3fc-2c963f66afa6/add-court-appearance/2/update-offence-outcomes',
+        '/person/A1234AB/edit-court-case/3fa85f64-5717-4562-b3fc-2c963f66afa6/add-court-appearance/5286de02-77ed-4ff6-b597-a05c3e2c4e0f/update-offence-outcomes',
       )
       const offenceUpdateOffenceOutcomesPage = Page.verifyOnPage(OffenceUpdateOffenceOutcomesPage)
       cy.task('stubGetChargeOutcomeById', {})
@@ -734,7 +736,12 @@ context('Add Offence Edit offence Page', () => {
         outcomeType: 'SENTENCING',
       })
       offenceUpdateOffenceOutcomesPage
-        .editOffenceLink('A1234AB', '3fa85f64-5717-4562-b3fc-2c963f66afa6', '2', '71bb9f7e-971c-4c34-9a33-43478baee74f')
+        .editOffenceLink(
+          'A1234AB',
+          '3fa85f64-5717-4562-b3fc-2c963f66afa6',
+          '5286de02-77ed-4ff6-b597-a05c3e2c4e0f',
+          '71bb9f7e-971c-4c34-9a33-43478baee74f',
+        )
         .click()
       offenceEditOffencePage = Page.verifyOnPageTitle(OffenceEditOffencePage, 'offence')
     })

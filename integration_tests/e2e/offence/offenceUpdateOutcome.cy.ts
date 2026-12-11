@@ -28,7 +28,9 @@ context('Update Offence Outcome Page', () => {
       const receivedCustodialSentencePage = Page.verifyOnPage(ReceivedCustodialSentencePage)
       receivedCustodialSentencePage.radioLabelSelector('false').click()
       receivedCustodialSentencePage.continueButton().click()
-      cy.visit('/person/A1234AB/add-court-case/0/add-court-appearance/0/overall-case-outcome')
+      cy.visit(
+        '/person/A1234AB/add-court-case/3fa85f64-5717-4562-b3fc-2c963f66afa6/add-court-appearance/5286de02-77ed-4ff6-b597-a05c3e2c4e0f/overall-case-outcome',
+      )
       const courtCaseOverallCaseOutcomePage = Page.verifyOnPageTitle(
         CourtCaseOverallCaseOutcomePage,
         'Select the overall case outcome',
@@ -36,7 +38,7 @@ context('Update Offence Outcome Page', () => {
       courtCaseOverallCaseOutcomePage.radioLabelContains('Remanded in custody').click()
       courtCaseOverallCaseOutcomePage.continueButton().click()
       cy.visit(
-        '/person/A1234AB/edit-court-case/0/add-court-appearance/2/offences/71bb9f7e-971c-4c34-9a33-43478baee74f/update-offence-outcome',
+        '/person/A1234AB/edit-court-case/3fa85f64-5717-4562-b3fc-2c963f66afa6/add-court-appearance/5286de02-77ed-4ff6-b597-a05c3e2c4e0f/offences/71bb9f7e-971c-4c34-9a33-43478baee74f/update-offence-outcome',
       )
       offenceUpdateOutcomePage = Page.verifyOnPage(OffenceUpdateOutcomePage)
     })
@@ -83,7 +85,9 @@ context('Update Offence Outcome Page', () => {
       const receivedCustodialSentencePage = Page.verifyOnPage(ReceivedCustodialSentencePage)
       receivedCustodialSentencePage.radioLabelSelector('true').click()
       receivedCustodialSentencePage.continueButton().click()
-      cy.visit('/person/A1234AB/edit-court-case/0/add-court-appearance/2/sentencing/overall-case-outcome')
+      cy.visit(
+        '/person/A1234AB/edit-court-case/3fa85f64-5717-4562-b3fc-2c963f66afa6/add-court-appearance/5286de02-77ed-4ff6-b597-a05c3e2c4e0f/sentencing/overall-case-outcome',
+      )
       const courtCaseOverallCaseOutcomePage = Page.verifyOnPageTitle(
         CourtCaseOverallCaseOutcomePage,
         'Select the overall case outcome',
@@ -91,7 +95,7 @@ context('Update Offence Outcome Page', () => {
       courtCaseOverallCaseOutcomePage.radioLabelContains('Imprisonment').click()
       courtCaseOverallCaseOutcomePage.continueButton().click()
       cy.visit(
-        '/person/A1234AB/edit-court-case/0/add-court-appearance/2/offences/71bb9f7e-971c-4c34-9a33-43478baee74f/update-offence-outcome',
+        '/person/A1234AB/edit-court-case/3fa85f64-5717-4562-b3fc-2c963f66afa6/add-court-appearance/5286de02-77ed-4ff6-b597-a05c3e2c4e0f/offences/71bb9f7e-971c-4c34-9a33-43478baee74f/update-offence-outcome',
       )
       offenceUpdateOutcomePage = Page.verifyOnPage(OffenceUpdateOutcomePage)
     })

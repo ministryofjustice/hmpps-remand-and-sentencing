@@ -17,7 +17,7 @@ context('Apply outcome to multiple offences feature flag', () => {
   const chargeUuid = '71bb9f7e-971c-4c34-9a33-43478baee74f'
   const secondChargeUuid = '82cc9f7e-971c-4c34-9a33-43478baee750'
   const thirdChargeUuid = '93dd9f7e-971c-4c34-9a33-43478baee751'
-  const appearanceUrl = `/person/A1234AB/edit-court-case/${courtCaseUuid}/add-court-appearance/2`
+  const appearanceUrl = `/person/A1234AB/edit-court-case/${courtCaseUuid}/add-court-appearance/5286de02-77ed-4ff6-b597-a05c3e2c4e0f`
 
   const openUpdateOffenceOutcomes = () => {
     cy.visit('/person/A1234AB')

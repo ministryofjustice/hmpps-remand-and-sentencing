@@ -7,7 +7,7 @@ import type {
   OffenceSentenceTypeForm,
   SentenceLengthForm,
 } from 'forms'
-import type { Offence } from 'models'
+import type { Offence, UrlParameters } from 'models'
 import dayjs from 'dayjs'
 import { PERIOD_TYPE_PRIORITY } from '@ministryofjustice/hmpps-court-cases-release-dates-design/hmpps/@types'
 import CourtAppearanceService from '../services/courtAppearanceService'
@@ -58,6 +58,7 @@ export default class UnknownRecallSentenceRoutes extends BaseRoutes {
 
   public loadCharge: RequestHandler = async (req, res): Promise<void> => {
     const { nomsId, appearanceReference, chargeUuid } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { username } = res.locals.user
     const storedAppearance = await this.remandAndSentencingService.getCourtAppearanceByAppearanceUuid(
       appearanceReference,
@@ -66,7 +67,7 @@ export default class UnknownRecallSentenceRoutes extends BaseRoutes {
     this.courtAppearanceService.clearSessionCourtAppearance(req.session, nomsId)
     this.offenceService.clearAllOffences(req.session, nomsId, appearanceReference)
     const sessionAppearance = pageCourtCaseAppearanceToCourtAppearance(storedAppearance)
-    this.courtAppearanceService.setSessionCourtAppearance(req.session, nomsId, sessionAppearance)
+    this.courtAppearanceService.setSessionCourtAppearance(req.session, urlParameters, sessionAppearance)
     const sessionOffence = sessionAppearance.offences.find(offence => offence.chargeUuid === chargeUuid)
     this.offenceService.setSessionOffence(req.session, nomsId, appearanceReference, sessionOffence)
     if (!sessionOffence.offenceStartDate) {
@@ -126,6 +127,7 @@ export default class UnknownRecallSentenceRoutes extends BaseRoutes {
 
   public submitOffenceDate: RequestHandler = async (req, res): Promise<void> => {
     const { nomsId, appearanceReference, chargeUuid } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToCheckAnswers } = req.query
     const offenceDateForm = trimForm<OffenceOffenceDateForm>(req.body)
     const errors = this.offenceService.setOffenceDates(
@@ -133,8 +135,8 @@ export default class UnknownRecallSentenceRoutes extends BaseRoutes {
       nomsId,
       appearanceReference,
       offenceDateForm,
-      this.courtAppearanceService.getWarrantDate(req.session, nomsId, appearanceReference),
-      this.courtAppearanceService.getOverallConvictionDate(req.session, nomsId, appearanceReference),
+      this.courtAppearanceService.getWarrantDate(req.session, urlParameters),
+      this.courtAppearanceService.getOverallConvictionDate(req.session, urlParameters),
       chargeUuid,
     )
     if (errors.length > 0) {
@@ -154,6 +156,7 @@ export default class UnknownRecallSentenceRoutes extends BaseRoutes {
 
   public getConvictionDate: RequestHandler = async (req, res): Promise<void> => {
     const { nomsId, appearanceReference, chargeUuid } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToCheckAnswers } = req.query
     const offenceConvictionDateForm = (req.flash('offenceConvictionDateForm')[0] || {}) as OffenceConvictionDateForm
     let convictionDateDay: number | string = offenceConvictionDateForm['convictionDate-day']
@@ -168,7 +171,7 @@ export default class UnknownRecallSentenceRoutes extends BaseRoutes {
       convictionDateYear = convictionDate.getFullYear()
     }
     const offenceHint = await this.getOffenceDescriptionHint(offence, res.locals.user.username)
-    const storedOffence = this.courtAppearanceService.getOffence(req.session, nomsId, chargeUuid, appearanceReference)
+    const storedOffence = this.courtAppearanceService.getOffence(req.session, urlParameters, chargeUuid)
     const sentenceUuids = this.unknownRecallSentenceService.getSentenceUuids(req.session, nomsId)
     let backLink = UnknownRecallSentenceJourneyUrls.landingPage(nomsId, sentenceUuids)
     if (submitToCheckAnswers) {
@@ -192,6 +195,7 @@ export default class UnknownRecallSentenceRoutes extends BaseRoutes {
 
   public submitConvictionDate: RequestHandler = async (req, res): Promise<void> => {
     const { nomsId, appearanceReference, chargeUuid } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const { submitToCheckAnswers } = req.query
     const offenceConvictionDateForm = trimForm<OffenceConvictionDateForm>(req.body)
 
@@ -201,7 +205,7 @@ export default class UnknownRecallSentenceRoutes extends BaseRoutes {
       appearanceReference,
       chargeUuid,
       offenceConvictionDateForm,
-      this.courtAppearanceService.getWarrantDate(req.session, nomsId, appearanceReference),
+      this.courtAppearanceService.getWarrantDate(req.session, urlParameters),
     )
     if (errors.length > 0) {
       req.flash('errors', errors)

@@ -38,11 +38,7 @@ export default class AggravatingFactorsRoutes extends BaseRoutes {
   public selectOffenceWithJudicialFindings: RequestHandler = async (req, res): Promise<void> => {
     const { fromCheckAnswers } = req.query
     const urlParameters = req.params as unknown as UrlParameters
-    const { offences } = this.courtAppearanceService.getSessionCourtAppearance(
-      req.session,
-      urlParameters.nomsId,
-      urlParameters.appearanceReference,
-    )
+    const { offences } = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
 
     const selectableOffences = offences.filter(offence => offence.sentence && !offence.findingOfDomesticAbuse)
     const offenceCodes = selectableOffences.map(offence => offence.offenceCode)
@@ -92,11 +88,7 @@ export default class AggravatingFactorsRoutes extends BaseRoutes {
 
   public getCheckAnswers: RequestHandler = async (req, res): Promise<void> => {
     const urlParameters = req.params as unknown as UrlParameters
-    const { offences } = this.courtAppearanceService.getSessionCourtAppearance(
-      req.session,
-      urlParameters.nomsId,
-      urlParameters.appearanceReference,
-    )
+    const { offences } = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
     const [judicialFindingsOffences, offencesWithNoJudicialFindings] = offences
       .map((offence, index) => ({ ...offence, index })) // Add an index to each offence
       .reduce(
@@ -156,12 +148,7 @@ export default class AggravatingFactorsRoutes extends BaseRoutes {
 
   public getOffenceDeleteJudicialFindings: RequestHandler = async (req, res): Promise<void> => {
     const urlParameters = req.params as unknown as UrlParameters
-    const offence = this.courtAppearanceService.getOffence(
-      req.session,
-      urlParameters.nomsId,
-      urlParameters.chargeUuid,
-      urlParameters.appearanceReference,
-    )
+    const offence = this.courtAppearanceService.getOffence(req.session, urlParameters, urlParameters.chargeUuid)
     const offenceDetails = await this.manageOffencesService.getOffenceByCode(
       offence.offenceCode,
       req.user.username,

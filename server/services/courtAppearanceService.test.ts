@@ -1,4 +1,4 @@
-import type { CourtAppearance, Offence } from 'models'
+import type { CourtAppearance, Offence, UrlParameters } from 'models'
 import { SessionData } from 'express-session'
 import type { CourtCaseWarrantDateForm } from 'forms'
 import dayjs from 'dayjs'
@@ -21,6 +21,20 @@ dayjs.tz.setDefault('Europe/London')
 jest.mock('./remandAndSentencingService')
 jest.mock('./refDataService')
 
+const getUrlParameters = (nomsId: string, addOrEditCourtCase: string = 'add-court-case'): UrlParameters => {
+  return {
+    nomsId,
+    addOrEditCourtCase,
+    courtCaseReference: '123',
+    addOrEditCourtAppearance: 'add-court-appearance',
+    appearanceReference: '456',
+  }
+}
+
+const getAppearanceId = (urlParameters: UrlParameters): string => {
+  return `${urlParameters.nomsId}-${urlParameters.courtCaseReference}-${urlParameters.appearanceReference}`
+}
+
 describe('courtAppearanceService', () => {
   let remandAndSentencingService: jest.Mocked<RemandAndSentencingService>
   let refDataService: jest.Mocked<RefDataService>
@@ -33,8 +47,9 @@ describe('courtAppearanceService', () => {
   })
 
   it('requires sentence details before completing an offence with a newly created sentence', () => {
+    const urlParameters = getUrlParameters('P123')
     const courtAppearance: CourtAppearance = {
-      appearanceUuid: 'appearance',
+      appearanceUuid: urlParameters.appearanceReference,
       offences: [
         {
           chargeUuid: '1',
@@ -45,17 +60,19 @@ describe('courtAppearanceService', () => {
       ],
     }
     const session: Partial<SessionData> = {
-      courtAppearances: Object.assign(new Map<string, CourtAppearance>(), { P123: courtAppearance }),
+      courtAppearances: Object.assign(new Map<string, CourtAppearance>(), {
+        [`${getAppearanceId(urlParameters)}`]: courtAppearance,
+      }),
     }
 
-    const errors = service.validateAllOffences(session, 'P123', 'appearance')
+    const errors = service.validateAllOffences(session, urlParameters)
     expect(errors.map(error => error.text)).toEqual(
       expect.arrayContaining(['Select a sentence type', 'Enter a conviction date', 'Enter a sentence length']),
     )
   })
 
   it('must reset chain when multiple sentences are consecutive to same sentence', () => {
-    const nomsId = 'P123'
+    const urlParameters = getUrlParameters('P123')
     const toBeDeletedOffence = {
       chargeUuid: '123',
       sentence: {
@@ -78,15 +95,15 @@ describe('courtAppearanceService', () => {
       },
     } as Offence
     const courtAppearance = {
-      appearanceUuid: '1234567',
+      appearanceUuid: urlParameters.appearanceReference,
       offences: [firstConsecutiveTo, secondConsecutiveTo, toBeDeletedOffence],
     } as CourtAppearance
     const session = {
       courtAppearances: {
-        [`${nomsId}`]: courtAppearance,
+        [`${getAppearanceId(urlParameters)}`]: courtAppearance,
       },
     } as unknown as Partial<SessionData>
-    service.deleteSentenceInChain(session, nomsId, toBeDeletedOffence.chargeUuid, courtAppearance.appearanceUuid)
+    service.deleteSentenceInChain(session, urlParameters, toBeDeletedOffence.chargeUuid)
     expect(firstConsecutiveTo.sentence.consecutiveToSentenceUuid).toBeUndefined()
     expect(secondConsecutiveTo.sentence.consecutiveToSentenceUuid).toBeUndefined()
   })
@@ -115,19 +132,19 @@ describe('courtAppearanceService', () => {
 
   describe('validate warrant date', () => {
     it('submitting a sentence date before an existing remand appearance returns error', async () => {
-      const nomsId = 'P123'
+      const urlParameters = getUrlParameters('P123', 'edit-court-case')
       remandAndSentencingService.getValidationDatesForCourtCase.mockResolvedValue({
         offenceDate: '2000-01-01',
         latestRemandAppearanceDate: '2025-01-01',
       })
       const courtAppearance = {
-        appearanceUuid: '1234567',
+        appearanceUuid: urlParameters.appearanceReference,
         warrantType: 'SENTENCING',
         offences: [],
       } as CourtAppearance
       const session = {
         courtAppearances: {
-          [`${nomsId}`]: courtAppearance,
+          [`${getAppearanceId(urlParameters)}`]: courtAppearance,
         },
       } as unknown as Partial<SessionData>
       const warrantDateForm = {
@@ -135,16 +152,7 @@ describe('courtAppearanceService', () => {
         'warrantDate-month': '10',
         'warrantDate-year': '2024',
       } as CourtCaseWarrantDateForm
-      const errors = await service.setWarrantDate(
-        session,
-        nomsId,
-        warrantDateForm,
-        '1',
-        '1',
-        'edit-court-case',
-        'user',
-        'warrant',
-      )
+      const errors = await service.setWarrantDate(session, urlParameters, warrantDateForm, 'user', 'warrant')
       expect(errors.length).toBe(1)
       const error = errors[0]
       expect(error).toStrictEqual({
@@ -154,7 +162,7 @@ describe('courtAppearanceService', () => {
     })
 
     it('submitting a remand warrant date after an existing sentencing appearance returns error', async () => {
-      const nomsId = 'P123'
+      const urlParameters = getUrlParameters('P123', 'edit-court-case')
       remandAndSentencingService.getValidationDatesForCourtCase.mockResolvedValue({
         offenceDate: '2000-01-01',
         latestRemandAppearanceDate: null,
@@ -162,14 +170,14 @@ describe('courtAppearanceService', () => {
       })
 
       const courtAppearance = {
-        appearanceUuid: '1234567',
+        appearanceUuid: urlParameters.appearanceReference,
         warrantType: 'NON_SENTENCING',
         offences: [],
       } as CourtAppearance
 
       const session = {
         courtAppearances: {
-          [nomsId]: courtAppearance,
+          [`${getAppearanceId(urlParameters)}`]: courtAppearance,
         },
       } as unknown as Partial<SessionData>
 
@@ -180,16 +188,7 @@ describe('courtAppearanceService', () => {
         'warrantDate-year': '2025',
       } as CourtCaseWarrantDateForm
 
-      const errors = await service.setWarrantDate(
-        session,
-        nomsId,
-        warrantDateForm,
-        '1',
-        '1',
-        'edit-court-case',
-        'user',
-        'warrant',
-      )
+      const errors = await service.setWarrantDate(session, urlParameters, warrantDateForm, 'user', 'warrant')
 
       expect(errors.length).toBe(1)
       expect(errors[0]).toStrictEqual({
@@ -199,19 +198,19 @@ describe('courtAppearanceService', () => {
     })
 
     it('cannot edit an offence when court appearance has no outcome', () => {
-      const nomsId = 'P123'
+      const urlParameters = getUrlParameters('P123', 'edit-court-case')
       const courtAppearance = {
-        appearanceUuid: '1234567',
+        appearanceUuid: urlParameters.appearanceReference,
         warrantType: 'NON_SENTENCING',
         offences: [],
       } as CourtAppearance
 
       const session = {
         courtAppearances: {
-          [nomsId]: courtAppearance,
+          [`${getAppearanceId(urlParameters)}`]: courtAppearance,
         },
       } as unknown as Partial<SessionData>
-      const errors = service.checkAppearanceCanEditOffences(session, nomsId, '1')
+      const errors = service.checkAppearanceCanEditOffences(session, urlParameters)
       expect(errors.length).toBe(1)
       expect(errors[0]).toStrictEqual({
         text: 'You must enter an overall case outcome before editing an offence',
@@ -222,24 +221,19 @@ describe('courtAppearanceService', () => {
 
   describe('validate case reference', () => {
     it('can submit case reference without number when 10 characters long', () => {
-      const nomsId = 'P123'
+      const urlParameters = getUrlParameters('P123', 'edit-court-case')
       const courtAppearance = {
-        appearanceUuid: '1234567',
+        appearanceUuid: urlParameters.appearanceReference,
         warrantType: 'NON_SENTENCING',
         offences: [],
       } as CourtAppearance
 
       const session = {
         courtAppearances: {
-          [nomsId]: courtAppearance,
+          [`${getAppearanceId(urlParameters)}`]: courtAppearance,
         },
       } as unknown as Partial<SessionData>
-      const errors = service.setCaseReferenceNumber(
-        session,
-        nomsId,
-        { referenceNumber: 'COURTREFEN' },
-        courtAppearance.appearanceUuid,
-      )
+      const errors = service.setCaseReferenceNumber(session, urlParameters, { referenceNumber: 'COURTREFEN' })
       expect(errors.length).toBe(0)
     })
   })
@@ -289,13 +283,13 @@ describe('courtAppearanceService', () => {
   })
 
   describe('missed hearing warrant date', () => {
-    const nomsId = 'P123'
     const missedHearingError = {
       text: 'The missed hearing must not be the most recent hearing on the case',
       href: '#warrantDate',
     }
 
     const checkForErrorMessages = (isMissedHearing: boolean, day: string, month: string, year: string) => {
+      const urlParameters = getUrlParameters('P123', 'edit-court-case')
       const warrantDateForm = {
         'warrantDate-day': day,
         'warrantDate-month': month,
@@ -303,7 +297,7 @@ describe('courtAppearanceService', () => {
       } as CourtCaseWarrantDateForm
 
       const courtAppearance = {
-        appearanceUuid: '1234567',
+        appearanceUuid: urlParameters.appearanceReference,
         warrantType: 'NON_SENTENCING',
         isMissedHearing,
         offences: [],
@@ -311,11 +305,11 @@ describe('courtAppearanceService', () => {
 
       const session = {
         courtAppearances: {
-          [nomsId]: courtAppearance,
+          [`${getAppearanceId(urlParameters)}`]: courtAppearance,
         },
       } as unknown as Partial<SessionData>
 
-      return service.setWarrantDate(session, nomsId, warrantDateForm, '1', '1', 'edit-court-case', 'user', 'hearing')
+      return service.setWarrantDate(session, urlParameters, warrantDateForm, 'user', 'hearing')
     }
 
     beforeEach(() => {
@@ -373,12 +367,11 @@ describe('courtAppearanceService', () => {
   })
 
   describe('check offences have mandatory fields', () => {
-    const nomsId = 'P123'
-    const appearanceUuid = '1234567'
+    const urlParameters = getUrlParameters('P123')
 
     it('returns error when sentence is present without sentence serve type', () => {
       const courtAppearance = {
-        appearanceUuid,
+        appearanceUuid: urlParameters.appearanceReference,
         warrantType: 'SENTENCING',
         offences: [
           {
@@ -390,11 +383,11 @@ describe('courtAppearanceService', () => {
 
       const session = {
         courtAppearances: {
-          [nomsId]: courtAppearance,
+          [`${getAppearanceId(urlParameters)}`]: courtAppearance,
         },
       } as unknown as Partial<SessionData>
 
-      const errors = service.checkOffencesHaveMandatoryFields(session, nomsId, appearanceUuid)
+      const errors = service.checkOffencesHaveMandatoryFields(session, urlParameters)
 
       expect(errors).toEqual([
         {
@@ -406,18 +399,18 @@ describe('courtAppearanceService', () => {
 
     it('returns error when offence start date is missing', () => {
       const courtAppearance = {
-        appearanceUuid,
+        appearanceUuid: urlParameters.appearanceReference,
         warrantType: 'NON_SENTENCING',
         offences: [{}],
       } as unknown as CourtAppearance
 
       const session = {
         courtAppearances: {
-          [nomsId]: courtAppearance,
+          [`${getAppearanceId(urlParameters)}`]: courtAppearance,
         },
       } as unknown as Partial<SessionData>
 
-      const errors = service.checkOffencesHaveMandatoryFields(session, nomsId, appearanceUuid)
+      const errors = service.checkOffencesHaveMandatoryFields(session, urlParameters)
 
       expect(errors).toEqual([
         {
@@ -429,7 +422,7 @@ describe('courtAppearanceService', () => {
 
     it('returns no errors when offences have offence start dates', () => {
       const courtAppearance = {
-        appearanceUuid,
+        appearanceUuid: urlParameters.appearanceReference,
         warrantType: 'NON_SENTENCING',
         offences: [
           {
@@ -440,29 +433,29 @@ describe('courtAppearanceService', () => {
 
       const session = {
         courtAppearances: {
-          [nomsId]: courtAppearance,
+          [`${getAppearanceId(urlParameters)}`]: courtAppearance,
         },
       } as unknown as Partial<SessionData>
 
-      const errors = service.checkOffencesHaveMandatoryFields(session, nomsId, appearanceUuid)
+      const errors = service.checkOffencesHaveMandatoryFields(session, urlParameters)
 
       expect(errors).toEqual([])
     })
 
     it('returns no errors when offences field is empty', () => {
       const courtAppearance = {
-        appearanceUuid,
+        appearanceUuid: urlParameters.appearanceReference,
         warrantType: 'NON_SENTENCING',
         offences: [],
       } as unknown as CourtAppearance
 
       const session = {
         courtAppearances: {
-          [nomsId]: courtAppearance,
+          [`${getAppearanceId(urlParameters)}`]: courtAppearance,
         },
       } as unknown as Partial<SessionData>
 
-      const errors = service.checkOffencesHaveMandatoryFields(session, nomsId, appearanceUuid)
+      const errors = service.checkOffencesHaveMandatoryFields(session, urlParameters)
 
       expect(errors).toEqual([])
     })

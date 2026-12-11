@@ -83,16 +83,14 @@ export default class CourtAppearanceService {
       },
     )
     if (errors.length === 0) {
-      const appearanceId = this.getAppearanceId(urlParameters)
-      const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+      const courtAppearance = this.getCourtAppearance(session, urlParameters)
       if (courtCaseReferenceForm.referenceNumber) {
         courtAppearance.caseReferenceNumber = courtCaseReferenceForm.referenceNumber
       } else {
         delete courtAppearance.caseReferenceNumber
       }
       courtAppearance.noCaseReference = courtCaseReferenceForm.noCaseReference
-      // eslint-disable-next-line no-param-reassign
-      session.courtAppearances[appearanceId] = courtAppearance
+      this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
     }
     return errors
   }
@@ -113,8 +111,7 @@ export default class CourtAppearanceService {
       },
     )
     if (errors.length === 0) {
-      const appearanceId = this.getAppearanceId(urlParameters)
-      const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+      const courtAppearance = this.getCourtAppearance(session, urlParameters)
       if (referenceForm.referenceNumberSelect === 'true') {
         const latestCourtAppearance = await this.remandAndSentencingService.getLatestCourtAppearanceByCourtCaseUuid(
           username,
@@ -125,8 +122,7 @@ export default class CourtAppearanceService {
         delete courtAppearance.caseReferenceNumber
       }
       courtAppearance.referenceNumberSelect = referenceForm.referenceNumberSelect
-      // eslint-disable-next-line no-param-reassign
-      session.courtAppearances[appearanceId] = courtAppearance
+      this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
     }
     return errors
   }
@@ -143,8 +139,7 @@ export default class CourtAppearanceService {
       { 'required.receivedCustodialSentence': `You must select whether ${prisonerName} received a custodial sentence` },
     )
     if (errors.length === 0) {
-      const appearanceId = this.getAppearanceId(urlParameters)
-      const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+      const courtAppearance = this.getCourtAppearance(session, urlParameters)
       let warrantType = 'NON_SENTENCING'
       if (receivedCustodialSentenceForm.receivedCustodialSentence === 'true') {
         warrantType = 'SENTENCING'
@@ -152,8 +147,7 @@ export default class CourtAppearanceService {
       courtAppearance.warrantType = warrantType
       // eslint-disable-next-line no-param-reassign
       courtAppearance.offences.forEach(offence => delete offence.outcomeUuid)
-      // eslint-disable-next-line no-param-reassign
-      session.courtAppearances[appearanceId] = courtAppearance
+      this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
     }
     return errors
   }
@@ -183,8 +177,7 @@ export default class CourtAppearanceService {
       href: string
     }[]
   > {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     let isValidWarrantDateRule = ''
     if (
       courtCaseWarrantDateForm['warrantDate-day'] &&
@@ -249,8 +242,7 @@ export default class CourtAppearanceService {
       }
 
       courtAppearance.warrantDate = warrantDate.toDate()
-      // eslint-disable-next-line no-param-reassign
-      session.courtAppearances[appearanceId] = courtAppearance
+      this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
     }
     return errors
   }
@@ -355,8 +347,7 @@ export default class CourtAppearanceService {
   }
 
   getWarrantDate(session: Partial<SessionData>, urlParameters: UrlParameters): Date {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const { warrantDate } = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const { warrantDate } = this.getCourtAppearance(session, urlParameters)
     return warrantDate ? new Date(warrantDate) : undefined
   }
 
@@ -367,11 +358,9 @@ export default class CourtAppearanceService {
       { 'required.courtCode': 'You must enter the court name' },
     )
     if (errors.length === 0) {
-      const appearanceId = this.getAppearanceId(urlParameters)
-      const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+      const courtAppearance = this.getCourtAppearance(session, urlParameters)
       courtAppearance.courtCode = courtNameForm.courtCode
-      // eslint-disable-next-line no-param-reassign
-      session.courtAppearances[appearanceId] = courtAppearance
+      this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
     }
     return errors
   }
@@ -387,28 +376,23 @@ export default class CourtAppearanceService {
       { 'required.courtNameSelect': "Select 'Yes' if the hearing was at this court." },
     )
     if (errors.length === 0 && selectCourtNameForm.courtNameSelect === 'true') {
-      const appearanceId = this.getAppearanceId(urlParameters)
-      const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+      const courtAppearance = this.getCourtAppearance(session, urlParameters)
       courtAppearance.courtCode = selectCourtNameForm.previousCourtCode
-      // eslint-disable-next-line no-param-reassign
-      session.courtAppearances[appearanceId] = courtAppearance
+      this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
     }
     return errors
   }
 
   getCourtCode(session: Partial<SessionData>, urlParameters: UrlParameters): string {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    return this.getCourtAppearance(session, appearanceId, urlParameters).courtCode
+    return this.getCourtAppearance(session, urlParameters).courtCode
   }
 
   getWarrantType(session: Partial<SessionData>, urlParameters: UrlParameters): string {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    return this.getCourtAppearance(session, appearanceId, urlParameters).warrantType
+    return this.getCourtAppearance(session, urlParameters).warrantType
   }
 
   getNextAppearanceCourtSelect(session: Partial<SessionData>, urlParameters: UrlParameters): string {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    return this.getCourtAppearance(session, appearanceId, urlParameters).nextAppearanceCourtSelect
+    return this.getCourtAppearance(session, urlParameters).nextAppearanceCourtSelect
   }
 
   setNextAppearanceCourtSelect(
@@ -422,21 +406,18 @@ export default class CourtAppearanceService {
       { 'required.nextAppearanceCourtSelect': "Select 'Yes' if the next appearance will be at this same court." },
     )
     if (errors.length === 0) {
-      const appearanceId = this.getAppearanceId(urlParameters)
-      const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+      const courtAppearance = this.getCourtAppearance(session, urlParameters)
       courtAppearance.nextAppearanceCourtSelect = nextAppearanceCourtSelectForm.nextAppearanceCourtSelect
       if (nextAppearanceCourtSelectForm.nextAppearanceCourtSelect === 'true') {
         courtAppearance.nextAppearanceCourtCode = courtAppearance.courtCode
       }
-      // eslint-disable-next-line no-param-reassign
-      session.courtAppearances[appearanceId] = courtAppearance
+      this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
     }
     return errors
   }
 
   getNextAppearanceCourtCode(session: Partial<SessionData>, urlParameters: UrlParameters): string {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    return this.getCourtAppearance(session, appearanceId, urlParameters).nextAppearanceCourtCode
+    return this.getCourtAppearance(session, urlParameters).nextAppearanceCourtCode
   }
 
   setNextAppearanceCourtName(
@@ -450,11 +431,9 @@ export default class CourtAppearanceService {
       { 'required.courtCode': 'You must enter the court name' },
     )
     if (errors.length === 0) {
-      const appearanceId = this.getAppearanceId(urlParameters)
-      const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+      const courtAppearance = this.getCourtAppearance(session, urlParameters)
       courtAppearance.nextAppearanceCourtCode = nextAppearanceCourtNameForm.courtCode
-      // eslint-disable-next-line no-param-reassign
-      session.courtAppearances[appearanceId] = courtAppearance
+      this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
     }
 
     return errors
@@ -466,8 +445,7 @@ export default class CourtAppearanceService {
     overallCaseOutcomeForm: CourtCaseOverallCaseOutcomeForm,
     username: string,
   ) {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     const errors = validate(
       { ...overallCaseOutcomeForm, appearanceInformationAccepted: courtAppearance.appearanceInformationAccepted },
       { overallCaseOutcome: 'required', appearanceInformationAccepted: 'isNotTrue' },
@@ -502,8 +480,7 @@ export default class CourtAppearanceService {
 
       courtAppearance.appearanceOutcomeUuid = appearanceOutcomeUuid
       courtAppearance.relatedOffenceOutcomeUuid = relatedOffenceOutcomeUuid
-      // eslint-disable-next-line no-param-reassign
-      session.courtAppearances[appearanceId] = courtAppearance
+      this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
     }
     return errors
   }
@@ -513,8 +490,7 @@ export default class CourtAppearanceService {
     urlParameters: UrlParameters,
     overallCaseOutcomeForm: CourtCaseOverallCaseOutcomeForm,
   ) {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     const errors = validate(
       { ...overallCaseOutcomeForm },
       { overallCaseOutcome: 'required' },
@@ -527,20 +503,17 @@ export default class CourtAppearanceService {
 
       courtAppearance.appearanceOutcomeUuid = appearanceOutcomeUuid
       courtAppearance.relatedOffenceOutcomeUuid = relatedOffenceOutcomeUuid
-      // eslint-disable-next-line no-param-reassign
-      session.courtAppearances[appearanceId] = courtAppearance
+      this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
     }
     return errors
   }
 
   getAppearanceOutcomeUuid(session: Partial<SessionData>, urlParameters: UrlParameters): string {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    return this.getCourtAppearance(session, appearanceId, urlParameters).appearanceOutcomeUuid
+    return this.getCourtAppearance(session, urlParameters).appearanceOutcomeUuid
   }
 
   getRelatedOffenceOutcomeUuid(session: Partial<SessionData>, urlParameters: UrlParameters): string {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    return this.getCourtAppearance(session, appearanceId, urlParameters).relatedOffenceOutcomeUuid
+    return this.getCourtAppearance(session, urlParameters).relatedOffenceOutcomeUuid
   }
 
   setCaseOutcomeAppliedAll(
@@ -548,8 +521,7 @@ export default class CourtAppearanceService {
     urlParameters: UrlParameters,
     caseOutcomeAppliedAllForm: CourtCaseCaseOutcomeAppliedAllForm,
   ) {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     const errors = validate(
       caseOutcomeAppliedAllForm,
       {
@@ -570,35 +542,29 @@ export default class CourtAppearanceService {
           return offence
         })
       }
-      // eslint-disable-next-line no-param-reassign
-      session.courtAppearances[appearanceId] = courtAppearance
+      this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
     }
     return errors
   }
 
   getCaseOutcomeAppliedAll(session: Partial<SessionData>, urlParameters: UrlParameters): string {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    return this.getCourtAppearance(session, appearanceId, urlParameters).caseOutcomeAppliedAll
+    return this.getCourtAppearance(session, urlParameters).caseOutcomeAppliedAll
   }
 
   getOverallCustodialSentenceLength(session: Partial<SessionData>, urlParameters: UrlParameters): SentenceLength {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     const periodLengths = courtAppearance.periodLengths ?? []
     return periodLengths.find(periodLength => periodLength.periodLengthType === 'OVERALL_SENTENCE_LENGTH')
   }
 
   getHasOverallSentenceLength(session: Partial<SessionData>, urlParameters: UrlParameters): string {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    return this.getCourtAppearance(session, appearanceId, urlParameters).hasOverallSentenceLength
+    return this.getCourtAppearance(session, urlParameters).hasOverallSentenceLength
   }
 
   setHasOverallSentenceLengthTrue(session: Partial<SessionData>, urlParameters: UrlParameters) {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     courtAppearance.hasOverallSentenceLength = 'true'
-    // eslint-disable-next-line no-param-reassign
-    session.courtAppearances[appearanceId] = courtAppearance
+    this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
   }
 
   setOverallSentenceLength(
@@ -628,8 +594,7 @@ export default class CourtAppearanceService {
     )
 
     if (errors.length === 0) {
-      const appearanceId = this.getAppearanceId(urlParameters)
-      const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+      const courtAppearance = this.getCourtAppearance(session, urlParameters)
       const periodLengths = courtAppearance.periodLengths ?? []
       const overallSentenceLengthIndex = periodLengths.findIndex(
         periodLength => periodLength.periodLengthType === 'OVERALL_SENTENCE_LENGTH',
@@ -654,8 +619,7 @@ export default class CourtAppearanceService {
         periodLengths.splice(overallSentenceLengthIndex, 1)
       }
       courtAppearance.periodLengths = periodLengths
-      // eslint-disable-next-line no-param-reassign
-      session.courtAppearances[appearanceId] = courtAppearance
+      this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
     }
     return errors
   }
@@ -693,8 +657,8 @@ export default class CourtAppearanceService {
         'OVERALL_SENTENCE_LENGTH',
         periodLengthTypeHeadings.OVERALL_SENTENCE_LENGTH,
       )
-      const appearanceId = this.getAppearanceId(urlParameters)
-      const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+
+      const courtAppearance = this.getCourtAppearance(session, urlParameters)
       const periodLengths = courtAppearance.periodLengths ?? []
       const overallSentenceLengthIndex = periodLengths.findIndex(
         periodLength => periodLength.periodLengthType === 'OVERALL_SENTENCE_LENGTH',
@@ -710,62 +674,49 @@ export default class CourtAppearanceService {
       }
       courtAppearance.hasOverallSentenceLength = 'true'
       courtAppearance.periodLengths = periodLengths
-      // eslint-disable-next-line no-param-reassign
-      session.courtAppearances[appearanceId] = courtAppearance
+      this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
     }
     return errors
   }
 
   setAppearanceInformationAcceptedTrue(session: Partial<SessionData>, urlParameters: UrlParameters) {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     courtAppearance.appearanceInformationAccepted = true
-    // eslint-disable-next-line no-param-reassign
-    session.courtAppearances[appearanceId] = courtAppearance
+    this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
   }
 
   setWarrantInformationAccepted(session: Partial<SessionData>, urlParameters: UrlParameters) {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     courtAppearance.warrantInformationAccepted = true
-    // eslint-disable-next-line no-param-reassign
-    session.courtAppearances[appearanceId] = courtAppearance
+    this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
   }
 
   setOffenceSentenceAccepted(session: Partial<SessionData>, urlParameters: UrlParameters, completed: boolean) {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
 
     courtAppearance.offenceSentenceAccepted = completed
-    // eslint-disable-next-line no-param-reassign
-    session.courtAppearances[appearanceId] = courtAppearance
+    this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
   }
 
   setAggravatingFactors(session: Partial<SessionData>, urlParameters: UrlParameters, completed: boolean) {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     courtAppearance.aggravatingFactorsAccepted = completed
-    // eslint-disable-next-line no-param-reassign
-    session.courtAppearances[appearanceId] = courtAppearance
+    this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
   }
 
   setNextCourtAppearanceAcceptedTrue(session: Partial<SessionData>, urlParameters: UrlParameters) {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     courtAppearance.nextCourtAppearanceAccepted = true
-    // eslint-disable-next-line no-param-reassign
-    session.courtAppearances[appearanceId] = courtAppearance
+    this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
   }
 
   isNextCourtAppearanceAccepted(session: Partial<SessionData>, urlParameters: UrlParameters): boolean {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     return courtAppearance.nextCourtAppearanceAccepted
   }
 
   getNextAppearanceSelect(session: Partial<SessionData>, urlParameters: UrlParameters): boolean {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    return this.getCourtAppearance(session, appearanceId, urlParameters).nextAppearanceSelect
+    return this.getCourtAppearance(session, urlParameters).nextAppearanceSelect
   }
 
   setNextAppearanceSelect(
@@ -783,8 +734,7 @@ export default class CourtAppearanceService {
       },
     )
     if (errors.length === 0) {
-      const appearanceId = this.getAppearanceId(urlParameters)
-      const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+      const courtAppearance = this.getCourtAppearance(session, urlParameters)
       const previousNextHearingSelect = courtAppearance.nextAppearanceSelect
       courtAppearance.nextAppearanceSelect = nextAppearanceSelectForm.nextAppearanceSelect === 'true'
       if (!courtAppearance.nextAppearanceSelect) {
@@ -796,15 +746,13 @@ export default class CourtAppearanceService {
       if (previousNextHearingSelect !== courtAppearance.nextAppearanceSelect || !courtAppearance.nextAppearanceSelect) {
         courtAppearance.nextCourtAppearanceAccepted = !courtAppearance.nextAppearanceSelect
       }
-      // eslint-disable-next-line no-param-reassign
-      session.courtAppearances[appearanceId] = courtAppearance
+      this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
     }
     return errors
   }
 
   getNextAppearanceTypeUuid(session: Partial<SessionData>, urlParameters: UrlParameters): string {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    return this.getCourtAppearance(session, appearanceId, urlParameters).nextAppearanceTypeUuid
+    return this.getCourtAppearance(session, urlParameters).nextAppearanceTypeUuid
   }
 
   setNextAppearanceType(
@@ -822,14 +770,12 @@ export default class CourtAppearanceService {
       },
     )
     if (errors.length === 0) {
-      const appearanceId = this.getAppearanceId(urlParameters)
-      const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+      const courtAppearance = this.getCourtAppearance(session, urlParameters)
       if (courtAppearance.nextAppearanceTypeUuid !== nextAppearanceTypeForm.nextAppearanceType) {
         delete courtAppearance.nextAppearanceSubTypeUuid
       }
       courtAppearance.nextAppearanceTypeUuid = nextAppearanceTypeForm.nextAppearanceType
-      // eslint-disable-next-line no-param-reassign
-      session.courtAppearances[appearanceId] = courtAppearance
+      this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
     }
     return errors
   }
@@ -849,28 +795,24 @@ export default class CourtAppearanceService {
       },
     )
     if (errors.length === 0) {
-      const appearanceId = this.getAppearanceId(urlParameters)
-      const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+      const courtAppearance = this.getCourtAppearance(session, urlParameters)
       if (nextAppearanceSubtypeForm.nextAppearanceSubtype) {
         courtAppearance.nextAppearanceSubTypeUuid = nextAppearanceSubtypeForm.nextAppearanceSubtype
       } else {
         delete courtAppearance.nextAppearanceSubTypeUuid
       }
 
-      // eslint-disable-next-line no-param-reassign
-      session.courtAppearances[appearanceId] = courtAppearance
+      this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
     }
     return errors
   }
 
   getNextAppearanceDate(session: Partial<SessionData>, urlParameters: UrlParameters): Date {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    return this.getCourtAppearance(session, appearanceId, urlParameters).nextAppearanceDate
+    return this.getCourtAppearance(session, urlParameters).nextAppearanceDate
   }
 
   hasNextHearingTimeSet(session: Partial<SessionData>, urlParameters: UrlParameters): boolean {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    return this.getCourtAppearance(session, appearanceId, urlParameters).nextAppearanceTimeSet
+    return this.getCourtAppearance(session, urlParameters).nextAppearanceTimeSet
   }
 
   setNextAppearanceDate(
@@ -921,12 +863,10 @@ export default class CourtAppearanceService {
         nextAppearanceDate = nextAppearanceDate.set('hour', parseInt(nextAppearanceHour, 10))
         nextAppearanceDate = nextAppearanceDate.set('minute', parseInt(nextAppearanceMinute, 10))
       }
-      const appearanceId = this.getAppearanceId(urlParameters)
-      const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+      const courtAppearance = this.getCourtAppearance(session, urlParameters)
       courtAppearance.nextAppearanceDate = nextAppearanceDate.toDate()
       courtAppearance.nextAppearanceTimeSet = Boolean(nextAppearanceDateForm.nextAppearanceTime)
-      // eslint-disable-next-line no-param-reassign
-      session.courtAppearances[appearanceId] = courtAppearance
+      this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
     }
     return errors
   }
@@ -956,8 +896,7 @@ export default class CourtAppearanceService {
       )
       isValidOverallConvictionDateRule = `|isValidDate:${overallConvictionDateString}|isPastOrCurrentDate:${overallConvictionDateString}|isWithinLast100Years:${overallConvictionDateString}`
     }
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     const errors = validate(
       { ...overallConvictionDateForm, warrantInformationAccepted: courtAppearance.warrantInformationAccepted },
       {
@@ -1003,7 +942,7 @@ export default class CourtAppearanceService {
         if (
           urlParameters.addOrEditCourtCase === 'edit-court-case' &&
           urlParameters.addOrEditCourtAppearance === 'add-court-appearance' &&
-          this.getCourtAppearance(session, appearanceId, urlParameters).warrantType === 'SENTENCING'
+          this.getCourtAppearance(session, urlParameters).warrantType === 'SENTENCING'
         ) {
           const latestCourtAppearance = await this.remandAndSentencingService.getLatestCourtAppearanceByCourtCaseUuid(
             username,
@@ -1024,15 +963,13 @@ export default class CourtAppearanceService {
       } else {
         delete courtAppearance.overallConvictionDate
       }
-      // eslint-disable-next-line no-param-reassign
-      session.courtAppearances[appearanceId] = courtAppearance
+      this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
     }
     return errors
   }
 
   getOverallConvictionDate(session: Partial<SessionData>, urlParameters: UrlParameters): Date {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const { overallConvictionDate } = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const { overallConvictionDate } = this.getCourtAppearance(session, urlParameters)
     return overallConvictionDate ? new Date(overallConvictionDate) : undefined
   }
 
@@ -1057,13 +994,11 @@ export default class CourtAppearanceService {
   }
 
   getSessionCourtAppearance(session: Partial<SessionData>, urlParameters: UrlParameters): CourtAppearance {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    return this.getCourtAppearance(session, appearanceId, urlParameters)
+    return this.getCourtAppearance(session, urlParameters)
   }
 
   getSentenceUuidsInChain(session: Partial<SessionData>, urlParameters: UrlParameters, chargeUuid: string): string[] {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     const { offences } = courtAppearance
     const offence = offences.find(sessionOffence => sessionOffence.chargeUuid === chargeUuid)
     const sentenceUuids: string[] = []
@@ -1092,8 +1027,7 @@ export default class CourtAppearanceService {
   }
 
   isForthwithAlreadySelected(session: Partial<SessionData>, urlParameters: UrlParameters, chargeUuid: string): boolean {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     const offences = Object.assign([], courtAppearance.offences)
     const index = courtAppearance.offences.findIndex(o => o.chargeUuid === chargeUuid)
     if (index !== -1) {
@@ -1108,8 +1042,7 @@ export default class CourtAppearanceService {
     urlParameters: UrlParameters,
     chargeUuid: string,
   ): boolean {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     const offences = Object.assign([], courtAppearance.offences)
     const index = courtAppearance.offences.findIndex(o => o.chargeUuid === chargeUuid)
     if (index !== -1) {
@@ -1125,14 +1058,12 @@ export default class CourtAppearanceService {
   }
 
   hasNoSentences(session: Partial<SessionData>, urlParameters: UrlParameters): boolean {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     return !courtAppearance.offences.some(offence => offence.sentence)
   }
 
   addOffence(session: Partial<SessionData>, urlParameters: UrlParameters, chargeUuid: string, offence: Offence) {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     const offenceReference = courtAppearance.offences.findIndex(o => o.chargeUuid === chargeUuid)
     if (offenceReference === -1 || offenceReference > courtAppearance.offences.length) {
       // eslint-disable-next-line no-param-reassign
@@ -1155,8 +1086,7 @@ export default class CourtAppearanceService {
       })
     }
 
-    // eslint-disable-next-line no-param-reassign
-    session.courtAppearances[appearanceId] = courtAppearance
+    this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
   }
 
   getNextCreateChargeOrder(courtAppearance: CourtAppearance): number {
@@ -1170,8 +1100,7 @@ export default class CourtAppearanceService {
   }
 
   deleteOffence(session: Partial<SessionData>, urlParameters: UrlParameters, chargeUuid: string): Offence {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     const index = courtAppearance.offences.findIndex(o => o.chargeUuid === chargeUuid)
     let offence: Offence
     if (index !== -1) {
@@ -1188,14 +1117,12 @@ export default class CourtAppearanceService {
         })
       }
     }
-    // eslint-disable-next-line no-param-reassign
-    session.courtAppearances[appearanceId] = courtAppearance
+    this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
     return offence
   }
 
   getOffence(session: Partial<SessionData>, urlParameters: UrlParameters, chargeUuid: string): Offence {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     return courtAppearance.offences.find(offence => offence.chargeUuid === chargeUuid)
   }
 
@@ -1204,14 +1131,12 @@ export default class CourtAppearanceService {
     urlParameters: UrlParameters,
     sentenceUuid: string,
   ): Offence {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     return courtAppearance.offences.find(offence => offence.sentence?.sentenceUuid === sentenceUuid)
   }
 
   getCountNumbers(session: Partial<SessionData>, urlParameters: UrlParameters, excludeChargeUuid: string): string[] {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     const { offences } = courtAppearance
     return offences
       .filter(
@@ -1224,25 +1149,21 @@ export default class CourtAppearanceService {
   }
 
   addUploadedDocument(session: Partial<SessionData>, urlParameters: UrlParameters, document: UploadedDocument) {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     // Ensure courtAppearance.uploadedDocuments is an array, then push
     if (!courtAppearance.uploadedDocuments) {
       courtAppearance.uploadedDocuments = [] // Initialize if null/undefined
     }
     courtAppearance.uploadedDocuments.push(document)
-    // eslint-disable-next-line no-param-reassign
-    session.courtAppearances[appearanceId] = courtAppearance
+    this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
   }
 
   getUploadedDocuments(session: Partial<SessionData>, urlParameters: UrlParameters): UploadedDocument[] {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    return this.getCourtAppearance(session, appearanceId, urlParameters).uploadedDocuments ?? []
+    return this.getCourtAppearance(session, urlParameters).uploadedDocuments ?? []
   }
 
   getUploadedDocument(session: Partial<SessionData>, urlParameters: UrlParameters): UploadedDocument | undefined {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     return courtAppearance.uploadedDocuments?.find(doc => doc.documentUUID === urlParameters.documentUuid)
   }
 
@@ -1266,14 +1187,12 @@ export default class CourtAppearanceService {
     )
     if (deleteDocumentForm.deleteDocument === 'true') {
       try {
-        const appearanceId = this.getAppearanceId(urlParameters)
-        const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+        const courtAppearance = this.getCourtAppearance(session, urlParameters)
         if (courtAppearance.uploadedDocuments) {
           courtAppearance.uploadedDocuments = courtAppearance.uploadedDocuments.filter(
             doc => doc.documentUUID !== urlParameters.documentUuid,
           )
-          // eslint-disable-next-line no-param-reassign
-          session.courtAppearances[appearanceId] = courtAppearance
+          this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
         }
       } catch (error) {
         logger.error(`Error deleting document: ${error.message}`)
@@ -1284,11 +1203,9 @@ export default class CourtAppearanceService {
   }
 
   setDocumentUploadedTrue(session: Partial<SessionData>, urlParameters: UrlParameters) {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     if (courtAppearance.uploadedDocuments?.length > 0) courtAppearance.documentUploadAccepted = true
-    // eslint-disable-next-line no-param-reassign
-    session.courtAppearances[appearanceId] = courtAppearance
+    this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
   }
 
   async checkOffenceDatesHaveInvalidatedOffence(
@@ -1300,8 +1217,7 @@ export default class CourtAppearanceService {
     username: string,
   ): Promise<boolean> {
     let hasInvalidated: boolean = false
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     const offenceReference = courtAppearance.offences.findIndex(o => o.chargeUuid === chargeUuid)
     if (offenceReference !== -1 && courtAppearance.offences.length > offenceReference) {
       if (offence.sentence && offence.sentence.convictionDate) {
@@ -1334,8 +1250,7 @@ export default class CourtAppearanceService {
     username: string,
   ): Promise<boolean> {
     let hasInvalidated: boolean = false
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     const offenceReference = courtAppearance.offences.findIndex(o => o.chargeUuid === chargeUuid)
     if (offenceReference !== -1 && courtAppearance.offences.length > offenceReference) {
       const { sentence } = offence
@@ -1359,8 +1274,7 @@ export default class CourtAppearanceService {
 
   sentenceIsInChain(session: Partial<SessionData>, urlParameters: UrlParameters, chargeUuid: string): boolean {
     let sentenceInChain: boolean = false
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     const offenceReference = courtAppearance.offences.findIndex(o => o.chargeUuid === chargeUuid)
     if (offenceReference !== -1 && courtAppearance.offences.length > offenceReference) {
       const offence = courtAppearance.offences[offenceReference]
@@ -1375,8 +1289,7 @@ export default class CourtAppearanceService {
   }
 
   deleteSentenceInChain(session: Partial<SessionData>, urlParameters: UrlParameters, chargeUuid: string) {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     const { offences } = courtAppearance
     const offenceReference = courtAppearance.offences.findIndex(o => o.chargeUuid === chargeUuid)
     if (offenceReference !== -1 && courtAppearance.offences.length > offenceReference) {
@@ -1384,8 +1297,7 @@ export default class CourtAppearanceService {
       offences.splice(offenceReference, 1)
       this.resetChain(sentenceUuid, courtAppearance)
       courtAppearance.offences = offences
-      // eslint-disable-next-line no-param-reassign
-      session.courtAppearances[appearanceId] = courtAppearance
+      this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
     }
   }
 
@@ -1443,8 +1355,7 @@ export default class CourtAppearanceService {
     href: string
     chargeId: string
   }[] {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     const validatorErrors = validate(
       courtAppearance,
       {
@@ -1497,8 +1408,7 @@ export default class CourtAppearanceService {
     html?: string
     href: string
   }[] {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     const errors = validate(
       courtAppearance,
       {
@@ -1525,8 +1435,7 @@ export default class CourtAppearanceService {
     html?: string
     href: string
   }[] {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     const errors = validate(
       courtAppearance,
       {
@@ -1547,8 +1456,7 @@ export default class CourtAppearanceService {
     html?: string
     href: string
   }[] {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     const errors = validate(
       courtAppearance,
       {
@@ -1565,26 +1473,22 @@ export default class CourtAppearanceService {
   }
 
   startMissedHearing(session: Partial<SessionData>, urlParameters: UrlParameters) {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const { courtAppearances } = session
-    courtAppearances[appearanceId] = {
+    this.setSessionCourtAppearance(session, urlParameters, {
       offences: [],
       appearanceUuid: urlParameters.appearanceReference,
       warrantType: 'NON_SENTENCING',
       isMissedHearing: true,
-    }
+    })
   }
 
   setMissedHearingOffences(session: Partial<SessionData>, urlParameters: UrlParameters, selectedOffences: Offence[]) {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance: CourtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance: CourtAppearance = this.getCourtAppearance(session, urlParameters)
     const existingOffences = new Map(courtAppearance.offences.map(offence => [offence.chargeUuid, offence]))
     courtAppearance.offences = selectedOffences.map((offence, index) => ({
       ...(existingOffences.get(offence.chargeUuid) ?? offence),
       createChargeOrder: index,
     }))
-    // eslint-disable-next-line no-param-reassign
-    session.courtAppearances[appearanceId] = courtAppearance
+    this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
   }
 
   clearSessionCourtAppearance(session: Partial<SessionData>, nomsId: string) {
@@ -1600,7 +1504,8 @@ export default class CourtAppearanceService {
     return `${urlParameters.nomsId}-${urlParameters.courtCaseReference}-${urlParameters.appearanceReference}`
   }
 
-  private getCourtAppearance(session: Partial<SessionData>, id: string, urlParameters: UrlParameters): CourtAppearance {
+  private getCourtAppearance(session: Partial<SessionData>, urlParameters: UrlParameters): CourtAppearance {
+    const id = this.getAppearanceId(urlParameters)
     return (
       session.courtAppearances[id] ??
       session.courtAppearances[urlParameters.nomsId] ?? {
@@ -1611,8 +1516,7 @@ export default class CourtAppearanceService {
   }
 
   private getLatestOffenceDateInSession(session: Partial<SessionData>, urlParameters: UrlParameters): Date | null {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     if (!courtAppearance?.offences?.length) return null
 
     const offenceDates: Date[] = courtAppearance.offences.map(
@@ -1623,12 +1527,10 @@ export default class CourtAppearanceService {
   }
 
   initialiseAppeals(session: Partial<SessionData>, urlParameters: UrlParameters, offences: Offence[]) {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     courtAppearance.warrantType = 'APPEAL'
     courtAppearance.offences = offences
-    // eslint-disable-next-line no-param-reassign
-    session.courtAppearances[appearanceId] = courtAppearance
+    this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
   }
 
   setCriminalOfficeReference(
@@ -1651,11 +1553,9 @@ export default class CourtAppearanceService {
       },
     )
     if (errors.length === 0) {
-      const appearanceId = this.getAppearanceId(urlParameters)
-      const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+      const courtAppearance = this.getCourtAppearance(session, urlParameters)
       courtAppearance.criminalAppealOfficeReference = criminalOfficeReferenceForm.referenceNumber
-      // eslint-disable-next-line no-param-reassign
-      session.courtAppearances[appearanceId] = courtAppearance
+      this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
     }
     return errors
   }
@@ -1721,11 +1621,9 @@ export default class CourtAppearanceService {
       }
 
       if (errors.length === 0) {
-        const appearanceId = this.getAppearanceId(urlParameters)
-        const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+        const courtAppearance = this.getCourtAppearance(session, urlParameters)
         courtAppearance.warrantDate = appealDate.toDate()
-        // eslint-disable-next-line no-param-reassign
-        session.courtAppearances[appearanceId] = courtAppearance
+        this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
       }
     }
     return errors
@@ -1746,11 +1644,9 @@ export default class CourtAppearanceService {
       { 'required.courtCode': 'You must enter the court that heard the appeal' },
     )
     if (errors.length === 0) {
-      const appearanceId = this.getAppearanceId(urlParameters)
-      const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+      const courtAppearance = this.getCourtAppearance(session, urlParameters)
       courtAppearance.courtCode = appealCourtNameForm.courtCode
-      // eslint-disable-next-line no-param-reassign
-      session.courtAppearances[appearanceId] = courtAppearance
+      this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
     }
     return errors
   }
@@ -1774,11 +1670,9 @@ export default class CourtAppearanceService {
       },
     )
     if (errors.length === 0) {
-      const appearanceId = this.getAppearanceId(urlParameters)
-      const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+      const courtAppearance = this.getCourtAppearance(session, urlParameters)
       courtAppearance.appearanceOutcomeUuid = overallCaseOutcomeForm.overallCaseOutcome
-      // eslint-disable-next-line no-param-reassign
-      session.courtAppearances[appearanceId] = courtAppearance
+      this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
     }
     return errors
   }
@@ -1792,8 +1686,7 @@ export default class CourtAppearanceService {
     html?: string
     href: string
   }[] {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     const errors = validate(
       finishedRecordingAppealsForm,
       {
@@ -1816,8 +1709,7 @@ export default class CourtAppearanceService {
     errors.push(...this.checkOffencesHaveMandatoryFields(session, urlParameters))
     if (errors.length === 0) {
       courtAppearance.offenceSentenceAccepted = finishedRecordingAppealsForm.finishedRecordAppeal === 'true'
-      // eslint-disable-next-line no-param-reassign
-      session.courtAppearances[appearanceId] = courtAppearance
+      this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
     }
     return errors
   }
@@ -1841,16 +1733,14 @@ export default class CourtAppearanceService {
       },
     )
     if (errors.length === 0) {
-      const appearanceId = this.getAppearanceId(urlParameters)
-      const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+      const courtAppearance = this.getCourtAppearance(session, urlParameters)
       courtAppearance.warrantType = breachTypeForm.breachType
       if (breachTypeForm.breachType === 'BREACH_OF_IMPRISONABLE_OFFENCE') {
         const existingBreachOffence = this.getGeneratedBreachOffence(session, urlParameters)
         const breachOffence = this.generateBreachOfImprisonableOffenceOffence(existingBreachOffence?.chargeUuid)
         this.addOffence(session, urlParameters, breachOffence.chargeUuid, breachOffence)
       }
-      // eslint-disable-next-line no-param-reassign
-      session.courtAppearances[appearanceId] = courtAppearance
+      this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
     }
     return errors
   }
@@ -1916,11 +1806,9 @@ export default class CourtAppearanceService {
       }
 
       if (errors.length === 0) {
-        const appearanceId = this.getAppearanceId(urlParameters)
-        const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+        const courtAppearance = this.getCourtAppearance(session, urlParameters)
         courtAppearance.warrantDate = breachDate.toDate()
-        // eslint-disable-next-line no-param-reassign
-        session.courtAppearances[appearanceId] = courtAppearance
+        this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
       }
     }
     return errors
@@ -1941,27 +1829,22 @@ export default class CourtAppearanceService {
       { 'required.courtCode': 'You must enter the court that heard the breach' },
     )
     if (errors.length === 0) {
-      const appearanceId = this.getAppearanceId(urlParameters)
-      const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+      const courtAppearance = this.getCourtAppearance(session, urlParameters)
       courtAppearance.courtCode = breachCourtNameForm.courtCode
-      // eslint-disable-next-line no-param-reassign
-      session.courtAppearances[appearanceId] = courtAppearance
+      this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
     }
     return errors
   }
 
   initialiseBreach(session: Partial<SessionData>, urlParameters: UrlParameters, offences: Offence[]) {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     courtAppearance.appearanceOutcomeUuid = DETENTION_TRAINING_ORDER_OUTCOME_UUID
     courtAppearance.offences = offences
-    // eslint-disable-next-line no-param-reassign
-    session.courtAppearances[appearanceId] = courtAppearance
+    this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
   }
 
   getBreachTerm(session: Partial<SessionData>, urlParameters: UrlParameters) {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     const { warrantType } = courtAppearance
     const periodLengths = courtAppearance.periodLengths ?? []
     return periodLengths.find(periodLength => periodLength.periodLengthType === warrantType)
@@ -1994,8 +1877,7 @@ export default class CourtAppearanceService {
       },
     )
     if (errors.length === 0) {
-      const appearanceId = this.getAppearanceId(urlParameters)
-      const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+      const courtAppearance = this.getCourtAppearance(session, urlParameters)
       const { warrantType } = courtAppearance
       const periodLengths = courtAppearance.periodLengths ?? []
       const breachTerm = sentenceLengthFormToSentenceLength(
@@ -2014,8 +1896,7 @@ export default class CourtAppearanceService {
           offence.sentence.periodLengths = sentencePeriodLengths
         })
       courtAppearance.periodLengths = periodLengths
-      // eslint-disable-next-line no-param-reassign
-      session.courtAppearances[appearanceId] = courtAppearance
+      this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
     }
     return errors
   }
@@ -2067,8 +1948,7 @@ export default class CourtAppearanceService {
       },
     )
     if (errors.length === 0) {
-      const appearanceId = this.getAppearanceId(urlParameters)
-      const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+      const courtAppearance = this.getCourtAppearance(session, urlParameters)
       const { warrantType } = courtAppearance
       const periodLengths = courtAppearance.periodLengths ?? []
       const breachTerm = alternativeSentenceLengthFormToSentenceLength<CourtCaseAlternativeSentenceLengthForm>(
@@ -2087,15 +1967,13 @@ export default class CourtAppearanceService {
           offence.sentence.periodLengths = sentencePeriodLengths
         })
       courtAppearance.periodLengths = periodLengths
-      // eslint-disable-next-line no-param-reassign
-      session.courtAppearances[appearanceId] = courtAppearance
+      this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
     }
     return errors
   }
 
   getGeneratedBreachOffence(session: Partial<SessionData>, urlParameters: UrlParameters): Offence {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     return courtAppearance.offences.find(offence => offence.isGeneratedBreachOffence === 'true') ?? ({} as Offence)
   }
 
@@ -2108,8 +1986,7 @@ export default class CourtAppearanceService {
     html?: string
     href: string
   }[] {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     const warrantDate = this.getWarrantDate(session, urlParameters)
     let isValidOffenceStartDateRule = ''
     let startDateString = ''
@@ -2211,8 +2088,7 @@ export default class CourtAppearanceService {
             delete offence.offenceEndDate
           })
       }
-      // eslint-disable-next-line no-param-reassign
-      session.courtAppearances[appearanceId] = courtAppearance
+      this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
     }
     return errors
   }
@@ -2253,16 +2129,14 @@ export default class CourtAppearanceService {
       },
     )
     if (errors.length === 0) {
-      const appearanceId = this.getAppearanceId(urlParameters)
-      const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+      const courtAppearance = this.getCourtAppearance(session, urlParameters)
       courtAppearance.offences
         .filter(offence => judicialFindingOffenceForm.chargeUuids.includes(offence.chargeUuid))
         .forEach(offence => {
           // eslint-disable-next-line no-param-reassign
           offence.findingOfDomesticAbuse = true
         })
-      // eslint-disable-next-line no-param-reassign
-      session.courtAppearances[appearanceId] = courtAppearance
+      this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
     }
     return errors
   }
@@ -2287,27 +2161,23 @@ export default class CourtAppearanceService {
     )
 
     if (errors.length === 0) {
-      const appearanceId = this.getAppearanceId(urlParameters)
-      const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+      const courtAppearance = this.getCourtAppearance(session, urlParameters)
       courtAppearance.judicialFindingsAccepted =
         judicialFindingCheckAnswersForm.finishedAddingJudicialFindings === 'true'
-      // eslint-disable-next-line no-param-reassign
-      session.courtAppearances[appearanceId] = courtAppearance
+      this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
     }
     return errors
   }
 
   deleteOffenceJudicialFindings(session: Partial<SessionData>, urlParameters: UrlParameters) {
-    const appearanceId = this.getAppearanceId(urlParameters)
-    const courtAppearance = this.getCourtAppearance(session, appearanceId, urlParameters)
+    const courtAppearance = this.getCourtAppearance(session, urlParameters)
     const offenceIndex = courtAppearance.offences.findIndex(offence => offence.chargeUuid === urlParameters.chargeUuid)
     if (offenceIndex !== -1) {
       const offence = courtAppearance.offences[offenceIndex]
       delete offence.findingOfDomesticAbuse
       courtAppearance.offences[offenceIndex] = offence
       delete courtAppearance.judicialFindingsAccepted
-      // eslint-disable-next-line no-param-reassign
-      session.courtAppearances[appearanceId] = courtAppearance
+      this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
     }
   }
 

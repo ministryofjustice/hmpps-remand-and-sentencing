@@ -40,10 +40,10 @@
     "npm": "^11"
   },
   "dependencies": {
-    "@aws-sdk/client-sqs": "^3.1183.0",
+    "@aws-sdk/client-sqs": "^3.1185.0",
     "@microsoft/applicationinsights-clickanalytics-js": "^3.4.6",
     "@microsoft/applicationinsights-web": "^3.4.6",
-    "@ministryofjustice/frontend": "^12.0.1",
+    "@ministryofjustice/frontend": "^12.0.2",
     "@ministryofjustice/hmpps-auth-clients": "^3.1.0",
     "@ministryofjustice/hmpps-azure-telemetry": "^1.3.0",
     "@ministryofjustice/hmpps-court-cases-release-dates-design": "5.5.0",
@@ -98,7 +98,7 @@
     "@types/passport-oauth2": "^1.8.0",
     "@types/superagent": "^8.1.11",
     "@types/supertest": "^7.2.1",
-    "audit-ci": "^7.1.0",
+    "audit-ci": "^7.1.1",
     "aws-sdk-client-mock": "^4.1.0",
     "axe-core": "^4.14.1",
     "cheerio": "^1.2.0",

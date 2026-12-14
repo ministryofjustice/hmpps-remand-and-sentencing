@@ -152,6 +152,7 @@ declare module 'models' {
     appearanceReference: string
     chargeUuid?: string
     documentUuid?: string
+    documentType?: string
     hmctsHearingId?: string
   }
 }

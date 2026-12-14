@@ -158,7 +158,9 @@ describe('GET review new documents start', () => {
       .expect(() => {
         expect(defaultServices.courtAppearanceService.setSessionCourtAppearance).toHaveBeenCalledWith(
           expect.anything(),
-          'A1234AB',
+          expect.objectContaining({
+            nomsId: 'A1234AB',
+          }),
           expect.objectContaining({
             courtCode: null,
           }),
@@ -178,7 +180,9 @@ describe('GET review new documents start', () => {
       .expect(() => {
         expect(defaultServices.courtAppearanceService.setSessionCourtAppearance).toHaveBeenCalledWith(
           expect.anything(),
-          'A1234AB',
+          expect.objectContaining({
+            nomsId: 'A1234AB',
+          }),
           expect.objectContaining({
             courtCode: '9b583616-049b-30f9-a14f-028a53b7cfe8',
           }),

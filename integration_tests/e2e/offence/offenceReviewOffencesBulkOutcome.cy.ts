@@ -42,7 +42,7 @@ context('Review Offences Page bulk outcome update', () => {
     receivedCustodialSentencePage.radioLabelSelector('false').click()
     receivedCustodialSentencePage.continueButton().click()
     cy.visit(
-      '/person/A1234AB/edit-court-case/3fa85f64-5717-4562-b3fc-2c963f66afa6/add-court-appearance/2/overall-case-outcome',
+      '/person/A1234AB/edit-court-case/3fa85f64-5717-4562-b3fc-2c963f66afa6/add-court-appearance/5286de02-77ed-4ff6-b597-a05c3e2c4e0f/overall-case-outcome',
     )
     const courtCaseOverallCaseOutcomePage = Page.verifyOnPageTitle(
       CourtCaseOverallCaseOutcomePage,
@@ -51,7 +51,7 @@ context('Review Offences Page bulk outcome update', () => {
     courtCaseOverallCaseOutcomePage.radioLabelContains('Remanded in custody').click()
     courtCaseOverallCaseOutcomePage.continueButton().click()
     cy.visit(
-      '/person/A1234AB/edit-court-case/3fa85f64-5717-4562-b3fc-2c963f66afa6/add-court-appearance/2/review-offences',
+      '/person/A1234AB/edit-court-case/3fa85f64-5717-4562-b3fc-2c963f66afa6/add-court-appearance/5286de02-77ed-4ff6-b597-a05c3e2c4e0f/review-offences',
     )
   })
 
@@ -69,7 +69,7 @@ context('Review Offences Page bulk outcome update', () => {
 
     cy.location('pathname').should(
       'eq',
-      '/person/A1234AB/edit-court-case/3fa85f64-5717-4562-b3fc-2c963f66afa6/add-court-appearance/2/offences/71bb9f7e-971c-4c34-9a33-43478baee74f/more-than-one-offence-to-be-updated',
+      '/person/A1234AB/edit-court-case/3fa85f64-5717-4562-b3fc-2c963f66afa6/add-court-appearance/5286de02-77ed-4ff6-b597-a05c3e2c4e0f/offences/71bb9f7e-971c-4c34-9a33-43478baee74f/more-than-one-offence-to-be-updated',
     )
     cy.location('search').should('eq', '?backTo=reviewOffences')
     Page.verifyOnPage(OffenceBulkOffenceToBeUpdatedPage)
@@ -103,7 +103,7 @@ context('Review Offences Page bulk outcome update', () => {
       .should('have.attr', 'href')
       .and(
         'eq',
-        '/person/A1234AB/edit-court-case/3fa85f64-5717-4562-b3fc-2c963f66afa6/add-court-appearance/2/offences/71bb9f7e-971c-4c34-9a33-43478baee74f/more-than-one-offence-to-be-updated?backTo=reviewOffences',
+        '/person/A1234AB/edit-court-case/3fa85f64-5717-4562-b3fc-2c963f66afa6/add-court-appearance/5286de02-77ed-4ff6-b597-a05c3e2c4e0f/offences/71bb9f7e-971c-4c34-9a33-43478baee74f/more-than-one-offence-to-be-updated?backTo=reviewOffences',
       )
   })
 
@@ -138,7 +138,7 @@ context('Review Offences Page bulk outcome update', () => {
         .should('have.attr', 'href')
         .and(
           'eq',
-          '/person/A1234AB/edit-court-case/3fa85f64-5717-4562-b3fc-2c963f66afa6/add-court-appearance/2/offences/71bb9f7e-971c-4c34-9a33-43478baee74f/which-offences-outcome-applies-to?backTo=reviewOffences',
+          '/person/A1234AB/edit-court-case/3fa85f64-5717-4562-b3fc-2c963f66afa6/add-court-appearance/5286de02-77ed-4ff6-b597-a05c3e2c4e0f/offences/71bb9f7e-971c-4c34-9a33-43478baee74f/which-offences-outcome-applies-to?backTo=reviewOffences',
         )
     })
 
@@ -215,7 +215,7 @@ context('Review Offences Page bulk outcome update', () => {
           .should('have.attr', 'href')
           .and(
             'eq',
-            '/person/A1234AB/edit-court-case/3fa85f64-5717-4562-b3fc-2c963f66afa6/add-court-appearance/2/review-offences',
+            '/person/A1234AB/edit-court-case/3fa85f64-5717-4562-b3fc-2c963f66afa6/add-court-appearance/5286de02-77ed-4ff6-b597-a05c3e2c4e0f/review-offences',
           )
       })
     })

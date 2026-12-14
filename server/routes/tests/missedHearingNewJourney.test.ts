@@ -25,8 +25,10 @@ describe('missed hearing new-journey', () => {
       .expect('Location', '/person/A1234AB/edit-court-case/0/add-court-appearance/0/task-list')
     expect(defaultServices.courtAppearanceService.startMissedHearing).toHaveBeenCalledWith(
       expect.anything(),
-      'A1234AB',
-      '0',
+      expect.objectContaining({
+        nomsId: 'A1234AB',
+        appearanceReference: '0',
+      }),
     )
     expect(defaultServices.remandAndSentencingService.getLatestCourtAppearanceByCourtCaseUuid).not.toHaveBeenCalled()
     expect(defaultServices.courtAppearanceService.addChargesFromPreviousAppearance).not.toHaveBeenCalled()

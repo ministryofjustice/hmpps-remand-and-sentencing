@@ -1,20 +1,22 @@
-import type { CourtAppearance, TaskListItem, TaskListItemStatus } from 'models'
+import type { CourtAppearance, TaskListItem, TaskListItemStatus, UrlParameters } from 'models'
 import TaskListModel from './TaskListModel'
 import { CourtAppearanceOutcome } from '../../@types/remandAndSentencingApi'
 import JourneyUrls from './JourneyUrls'
 
 export default class NonSentencingTaskListModel extends TaskListModel {
   constructor(
-    nomsId: string,
-    addOrEditCourtCase: string,
-    addOrEditCourtAppearance: string,
-    courtCaseReference: string,
-    appearanceReference: string,
+    urlParameters: UrlParameters,
     courtAppearance: CourtAppearance,
     caseReferenceSet: boolean,
     appearanceOutcome: CourtAppearanceOutcome,
   ) {
-    super(nomsId, addOrEditCourtCase, addOrEditCourtAppearance, courtCaseReference, appearanceReference)
+    super(
+      urlParameters.nomsId,
+      urlParameters.addOrEditCourtCase,
+      urlParameters.addOrEditCourtAppearance,
+      urlParameters.courtCaseReference,
+      urlParameters.appearanceReference,
+    )
     this.items = [
       this.getAppearanceInformationItem(courtAppearance, caseReferenceSet),
       this.getOffenceSentencesItem(courtAppearance),

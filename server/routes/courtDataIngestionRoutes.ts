@@ -148,12 +148,12 @@ export default class CourtDataIngestionRoutes extends BaseRoutes {
   }
 
   public start: RequestHandler = async (req, res): Promise<void> => {
-    const urlParameters = req.params as unknown as UrlParameters
-    const { hmctsHearingId, nomsId } = urlParameters
+    const { hmctsHearingId, nomsId } = req.params
     const { username } = res.locals.user
     let appearance = await this.remandAndSentencingService.getHmctsCourtData(hmctsHearingId, nomsId, req.user.username)
     const caseId = (req.params.caseId as string) || crypto.randomUUID()
     let courtAppearanceUuid: string = crypto.randomUUID()
+
     let latestCourtAppearance
     if (req.params.caseId) {
       latestCourtAppearance = await this.remandAndSentencingService.getLatestCourtAppearanceByCourtCaseUuid(
@@ -173,6 +173,15 @@ export default class CourtDataIngestionRoutes extends BaseRoutes {
 
     this.courtAppearanceService.clearSessionCourtAppearance(req.session, nomsId)
     this.offenceService.clearAllOffences(req.session, nomsId, caseId)
+    const addOrEditCourtCase = req.params.caseId ? 'edit-court-case' : 'add-court-case'
+    const addOrEditCourtAppearance = 'add-court-appearance'
+    const urlParameters: UrlParameters = {
+      nomsId,
+      addOrEditCourtCase,
+      courtCaseReference: caseId,
+      addOrEditCourtAppearance,
+      appearanceReference: courtAppearanceUuid,
+    }
     const sessionAppearance = {
       ...pageCourtCaseAppearanceToCourtAppearance(appearance),
       nextCourtAppearanceAccepted: undefined,
@@ -180,40 +189,25 @@ export default class CourtDataIngestionRoutes extends BaseRoutes {
       overallConvictionDateAppliedAll: 'false',
       courtCode: appearance.courtCode === NIL_UUID ? null : appearance.courtCode,
     } as CourtAppearance
-    this.courtAppearanceService.setSessionCourtAppearance(req.session, nomsId, sessionAppearance)
+    this.courtAppearanceService.setSessionCourtAppearance(req.session, urlParameters, sessionAppearance)
     if (req.params.caseId) {
-      this.courtAppearanceService.addChargesFromPreviousAppearance(
-        req.session,
-        nomsId,
-        courtAppearanceUuid,
-        latestCourtAppearance,
-      )
+      this.courtAppearanceService.addChargesFromPreviousAppearance(req.session, urlParameters, latestCourtAppearance)
     }
-    const addOrEditCourtCase = req.params.caseId ? 'edit-court-case' : 'add-court-case'
-    const addOrEditCourtAppearance = 'add-court-appearance'
 
-    this.courtAppearanceService.setSessionCourtAppearance(req.session, nomsId, {
+    this.courtAppearanceService.setSessionCourtAppearance(req.session, urlParameters, {
       ...sessionAppearance,
       initialPrepopulatedHmctsAppearanceInformationDataValid: !(await this.validationApperanceInformationSection(
         res,
         req.session,
         username,
-        nomsId,
-        caseId,
-        courtAppearanceUuid,
-        addOrEditCourtCase,
+        urlParameters,
         sessionAppearance,
       )),
-      initialPrepopulatedHmctsOverallWarrantInformationDatavalid: !(await this.validationOverallWarrantSection(
-        res,
+      initialPrepopulatedHmctsOverallWarrantInformationDatavalid: !this.validationOverallWarrantSection(
         req.session,
-        username,
-        nomsId,
-        caseId,
-        courtAppearanceUuid,
-        addOrEditCourtCase,
+        urlParameters,
         sessionAppearance,
-      )),
+      ),
     })
     if (appearance.warrantType === 'SENTENCING') {
       return res.redirect(
@@ -229,10 +223,7 @@ export default class CourtDataIngestionRoutes extends BaseRoutes {
     res,
     session: Partial<SessionData>,
     username: string,
-    nomsId: string,
-    caseId: string,
-    courtAppearanceUuid: string,
-    addOrEditCourtCase: string,
+    urlParameters: UrlParameters,
     sessionAppearance: CourtAppearance,
   ): Promise<boolean> {
     const courtCaseReferenceForm = {
@@ -240,9 +231,8 @@ export default class CourtDataIngestionRoutes extends BaseRoutes {
     } as CourtCaseReferenceForm
     const caseReferenceErors = this.courtAppearanceService.setCaseReferenceNumber(
       session,
-      nomsId,
+      urlParameters,
       courtCaseReferenceForm,
-      courtAppearanceUuid,
     )
 
     const selectCourtNameForm = {
@@ -250,9 +240,8 @@ export default class CourtDataIngestionRoutes extends BaseRoutes {
     } as CourtCaseSelectCourtNameForm
     const courtNameErrors = this.courtAppearanceService.setCourtNameFromSelect(
       session,
-      nomsId,
+      urlParameters,
       selectCourtNameForm,
-      courtAppearanceUuid,
     )
 
     const warrantOrHearing = await this.courtAppearanceService.getWarrantOrHearing(
@@ -269,37 +258,28 @@ export default class CourtDataIngestionRoutes extends BaseRoutes {
     } as CourtCaseWarrantDateForm
     const warrantDateErrors = await this.courtAppearanceService.setWarrantDate(
       session,
-      nomsId,
+      urlParameters,
       warrantDateForm,
-      caseId,
-      courtAppearanceUuid,
-      addOrEditCourtCase,
       username,
       warrantOrHearing,
     )
     return !!warrantDateErrors.length || !!caseReferenceErors.length || !!courtNameErrors.length
   }
 
-  private async validationOverallWarrantSection(
-    res,
+  private validationOverallWarrantSection(
     session: Partial<SessionData>,
-    username: string,
-    nomsId: string,
-    caseId: string,
-    courtAppearanceUuid: string,
-    addOrEditCourtCase: string,
+    urlParameters: UrlParameters,
     sessionAppearance: CourtAppearance,
-  ): Promise<boolean> {
+  ): boolean {
     const overallSentenceLengthForm = sentenceLengthToSentenceLengthForm(
-      this.courtAppearanceService.getOverallCustodialSentenceLength(session, nomsId, courtAppearanceUuid),
-      this.courtAppearanceService.getHasOverallSentenceLength(session, nomsId, courtAppearanceUuid),
+      this.courtAppearanceService.getOverallCustodialSentenceLength(session, urlParameters),
+      this.courtAppearanceService.getHasOverallSentenceLength(session, urlParameters),
     )
 
     const overallSentenceLengthErrors = this.courtAppearanceService.setOverallSentenceLength(
       session,
-      nomsId,
+      urlParameters,
       overallSentenceLengthForm,
-      courtAppearanceUuid,
     )
 
     const overallCaseOutcomeForm = {
@@ -310,9 +290,8 @@ export default class CourtDataIngestionRoutes extends BaseRoutes {
     }
     const overallCaseOutcomeErrors = this.courtAppearanceService.setSentencingAppearanceOutcomeUuid(
       session,
-      nomsId,
+      urlParameters,
       overallCaseOutcomeForm,
-      courtAppearanceUuid,
     )
 
     return !!overallSentenceLengthErrors.length || !!overallCaseOutcomeErrors.length

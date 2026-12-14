@@ -1,4 +1,5 @@
 import type { IsOffenceDateSameForm, OffenceOffenceOutcomeForm } from 'forms'
+import type { UrlParameters } from 'models'
 import AuditService from '../services/auditService'
 import CourtAppearanceService from '../services/courtAppearanceService'
 import ManageOffencesService from '../services/manageOffencesService'
@@ -43,8 +44,9 @@ export default class ReplicateChargeRoutes extends BaseRoutes {
       addOrEditCourtAppearance,
       chargeUuid,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     this.offenceService.clearAllOffences(req.session, nomsId, courtCaseReference)
-    const offence = this.courtAppearanceService.getOffence(req.session, nomsId, chargeUuid, appearanceReference)
+    const offence = this.courtAppearanceService.getOffence(req.session, urlParameters, chargeUuid)
     const replicatedOffence = this.offenceService.setSessionReplicatedOffence(
       req.session,
       nomsId,
@@ -72,6 +74,7 @@ export default class ReplicateChargeRoutes extends BaseRoutes {
       addOrEditCourtAppearance,
       chargeUuid,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const isOffenceDateSameForm = (req.flash('isOffenceDateSameForm')[0] || {}) as IsOffenceDateSameForm
     let offenceStartDateDay: number | string = isOffenceDateSameForm['offenceStartDate-day']
     let offenceStartDateMonth: number | string = isOffenceDateSameForm['offenceStartDate-month']
@@ -83,9 +86,8 @@ export default class ReplicateChargeRoutes extends BaseRoutes {
     const replicatedOffence = this.offenceService.getSessionOffence(req.session, nomsId, courtCaseReference, chargeUuid)
     const originalOffence = this.courtAppearanceService.getOffence(
       req.session,
-      nomsId,
+      urlParameters,
       replicatedOffence.replicatedFromUuid,
-      appearanceReference,
     )
     const offenceDetails = await this.manageOffencesService.getOffenceByCode(
       replicatedOffence.offenceCode,
@@ -118,7 +120,7 @@ export default class ReplicateChargeRoutes extends BaseRoutes {
       addOrEditCourtAppearance,
       appearanceReference,
     )
-    if (this.isRepeatJourney(addOrEditCourtCase, addOrEditCourtAppearance)) {
+    if (this.isRepeatJourney(urlParameters)) {
       backLink = JourneyUrls.reviewOffences(
         nomsId,
         addOrEditCourtCase,
@@ -159,13 +161,13 @@ export default class ReplicateChargeRoutes extends BaseRoutes {
       addOrEditCourtAppearance,
       chargeUuid,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const isOffenceDateSameForm = trimForm<IsOffenceDateSameForm>(req.body)
     const replicatedOffence = this.offenceService.getSessionOffence(req.session, nomsId, courtCaseReference, chargeUuid)
     const originalOffence = this.courtAppearanceService.getOffence(
       req.session,
-      nomsId,
+      urlParameters,
       replicatedOffence.replicatedFromUuid,
-      appearanceReference,
     )
     const errors = this.offenceService.setIsOffenceDateSame(
       req.session,
@@ -174,8 +176,8 @@ export default class ReplicateChargeRoutes extends BaseRoutes {
       chargeUuid,
       isOffenceDateSameForm,
       originalOffence,
-      this.courtAppearanceService.getWarrantDate(req.session, nomsId, appearanceReference),
-      this.courtAppearanceService.getOverallConvictionDate(req.session, nomsId, appearanceReference),
+      this.courtAppearanceService.getWarrantDate(req.session, urlParameters),
+      this.courtAppearanceService.getOverallConvictionDate(req.session, urlParameters),
     )
     if (errors.length > 0) {
       req.flash('errors', errors)
@@ -192,24 +194,9 @@ export default class ReplicateChargeRoutes extends BaseRoutes {
         ),
       )
     }
-    const { outcomeAutoApplied } = await this.autoSetOutcome(
-      req,
-      nomsId,
-      courtCaseReference,
-      appearanceReference,
-      chargeUuid,
-    )
+    const { outcomeAutoApplied } = await this.autoSetOutcome(req, urlParameters)
     if (outcomeAutoApplied) {
-      return this.saveSessionOffenceInAppearance(
-        req,
-        res,
-        nomsId,
-        addOrEditCourtCase,
-        courtCaseReference,
-        addOrEditCourtAppearance,
-        appearanceReference,
-        chargeUuid,
-      )
+      return this.saveSessionOffenceInAppearance(req, res, urlParameters, chargeUuid)
     }
 
     return res.redirect(
@@ -233,6 +220,7 @@ export default class ReplicateChargeRoutes extends BaseRoutes {
       addOrEditCourtAppearance,
       chargeUuid,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     let offenceOutcomeForm = (req.flash('offenceOutcomeForm')[0] || {}) as OffenceOffenceOutcomeForm
     const offence = this.offenceService.getSessionOffence(req.session, nomsId, courtCaseReference, chargeUuid)
     if (Object.keys(offenceOutcomeForm).length === 0) {
@@ -242,8 +230,7 @@ export default class ReplicateChargeRoutes extends BaseRoutes {
     }
     const { appearanceOutcomeUuid, warrantType } = this.courtAppearanceService.getSessionCourtAppearance(
       req.session,
-      nomsId,
-      appearanceReference,
+      urlParameters,
     )
     const [primaryNonCustodialOutcomes, offenceHint] = await Promise.all([
       this.refDataService.getPrimaryNonCustodialChargeOutcomes(
@@ -287,6 +274,7 @@ export default class ReplicateChargeRoutes extends BaseRoutes {
       addOrEditCourtAppearance,
       chargeUuid,
     } = req.params
+    const urlParameters = req.params as unknown as UrlParameters
     const offenceOutcomeForm = trimForm<OffenceOffenceOutcomeForm>(req.body)
     const { errors } = await this.offenceService.setOffenceOutcome(
       req.session,
@@ -313,15 +301,6 @@ export default class ReplicateChargeRoutes extends BaseRoutes {
         ),
       )
     }
-    return this.saveSessionOffenceInAppearance(
-      req,
-      res,
-      nomsId,
-      addOrEditCourtCase,
-      courtCaseReference,
-      addOrEditCourtAppearance,
-      appearanceReference,
-      chargeUuid,
-    )
+    return this.saveSessionOffenceInAppearance(req, res, urlParameters, chargeUuid)
   }
 }

@@ -661,11 +661,7 @@ export default class AppealsRoutes extends BaseRoutes {
   public submitDeleteDocument: RequestHandler = async (req, res) => {
     const urlParameters = req.params as unknown as UrlParameters
     const deleteDocumentForm = trimForm<DeleteDocumentForm>(req.body)
-    const errors = await this.courtAppearanceService.removeUploadedDocument(
-      req.session,
-      urlParameters,
-      deleteDocumentForm,
-    )
+    const errors = this.courtAppearanceService.removeUploadedDocument(req.session, urlParameters, deleteDocumentForm)
     if (errors.length > 0) {
       req.flash('errors', errors)
       req.flash('deleteDocumentForm', { ...deleteDocumentForm })

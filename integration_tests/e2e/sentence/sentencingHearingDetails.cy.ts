@@ -106,6 +106,7 @@ context('Sentencing appearance details Page', () => {
           {
             offenceCardHeader: 'PS90037 An offence description',
             'Committed on': '15/12/2023',
+            'Conviction date': 'Not entered',
             Outcome: 'Imprisonment',
             'Sentence length': '4 years 0 months 0 weeks 0 days',
             'Sentence type': 'SDS (Standard Determinate Sentence)',
@@ -114,6 +115,7 @@ context('Sentencing appearance details Page', () => {
           {
             offenceCardHeader: 'PS90037 An offence description',
             'Committed on': '14/12/2023',
+            'Conviction date': 'Not entered',
             Outcome: 'Imprisonment',
             'Sentence type': 'A Nomis sentence type',
             'Sentence length': '1 years 2 months 0 weeks 0 days',
@@ -122,6 +124,7 @@ context('Sentencing appearance details Page', () => {
           {
             offenceCardHeader: 'PS90037 An offence description',
             'Committed on': '15/12/2023',
+            'Conviction date': 'Not entered',
             Outcome: 'Imprisonment',
             'Custodial term': '1 years 0 months 0 weeks 0 days',
             'Licence period': '2 years 0 months 0 weeks 0 days',
@@ -303,6 +306,7 @@ context('Sentencing appearance details Page', () => {
           {
             offenceCardHeader: 'PS90037 An offence description',
             'Committed on': '15/12/2023',
+            'Conviction date': 'Not entered',
             Outcome: 'Imprisonment',
             'Sentence length': '4 years 0 months 0 weeks 0 days',
             'Sentence type': 'SDS (Standard Determinate Sentence)',
@@ -311,6 +315,7 @@ context('Sentencing appearance details Page', () => {
           {
             offenceCardHeader: 'PS90037 An offence description',
             'Committed on': '14/12/2023',
+            'Conviction date': 'Not entered',
             Outcome: 'Imprisonment',
             'Sentence type': 'A Nomis sentence type',
             'Sentence length': '1 years 2 months 0 weeks 0 days',
@@ -351,6 +356,7 @@ context('Sentencing appearance details Page', () => {
           {
             offenceCardHeader: 'PS90037 An offence description',
             'Committed on': '15/12/2023',
+            'Conviction date': 'Not entered',
             Outcome: 'Imprisonment',
             'Sentence length': '4 years 0 months 0 weeks 0 days',
             'Sentence type': 'SDS (Standard Determinate Sentence)',
@@ -359,6 +365,7 @@ context('Sentencing appearance details Page', () => {
           {
             offenceCardHeader: 'PS90037 An offence description',
             'Committed on': '14/12/2023',
+            'Conviction date': 'Not entered',
             Outcome: 'Imprisonment',
             'Sentence type': 'A Nomis sentence type',
             'Sentence length': '1 years 2 months 0 weeks 0 days',
@@ -508,6 +515,7 @@ context('Sentencing appearance details Page', () => {
           {
             offenceCardHeader: 'PS90037 An offence description',
             'Committed on': '15/12/2023',
+            'Conviction date': 'Not entered',
             Outcome: 'Imprisonment',
             'Sentence type': 'SDS (Standard Determinate Sentence)',
             'Sentence length': '4 years 0 months 0 weeks 0 days',
@@ -516,6 +524,7 @@ context('Sentencing appearance details Page', () => {
           {
             offenceCardHeader: 'PS90037 An offence description',
             'Committed on': '14/12/2023',
+            'Conviction date': 'Not entered',
             Outcome: 'Imprisonment',
             'Sentence type': 'A Nomis sentence type',
             'Sentence length': '1 years 2 months 0 weeks 0 days',
@@ -524,6 +533,7 @@ context('Sentencing appearance details Page', () => {
           {
             offenceCardHeader: 'PS90037 An offence description',
             'Committed on': '15/12/2023',
+            'Conviction date': 'Not entered',
             Outcome: 'Imprisonment',
             'Sentence type': 'EDS (Extended Determinate Sentence)',
             'Custodial term': '1 years 0 months 0 weeks 0 days',

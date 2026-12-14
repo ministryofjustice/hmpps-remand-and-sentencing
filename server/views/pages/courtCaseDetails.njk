@@ -56,6 +56,10 @@
             </div>
           </div>
 
+          {% if courtCaseSummary %}
+              {% include "../partials/court-case-details/courtCaseSummary.njk" %}
+          {% endif %}
+
           {% if courtCaseDetails.markCourtCaseStatusAction %}
               {% set markCourtCaseStatusHref = "/person/" + nomsId + "/" + addOrEditCourtCase + "/" + courtCaseReference + "/cannot-mark-court-case-as-inactive-active-sentences" if (courtCaseDetails.markCourtCaseStatusAction == "inactive" and courtCaseDetails.hasActiveSentence) else "/person/" + nomsId + "/" + addOrEditCourtCase + "/" + courtCaseReference + "/confirm-mark-court-case-as-" + courtCaseDetails.markCourtCaseStatusAction %}
               {{ govukButton({

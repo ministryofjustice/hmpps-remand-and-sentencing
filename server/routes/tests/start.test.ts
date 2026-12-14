@@ -916,4 +916,50 @@ describe('GET Start', () => {
     const unconfirmedCourtCaseList = $('[data-qa=unconfirmedCourtCaseList]').text()
     expect(unconfirmedCourtCaseList).toContain('Case CASE1 at A court description on 06/06/2025')
   })
+
+  it('should display the AI summary of court cases with accuracy disclaimer when available', async () => {
+    setupCourtCase()
+    defaultServices.courtCaseSummariserService.getPrisonerCourtCasesSummary.mockResolvedValue({
+      status: 'READY',
+      text: 'This person has 2 active court cases.\n\nNext hearing is on 11/02/2027.',
+      html: 'This person has <strong>2 active court cases</strong>.\n\nNext hearing is on <strong>11/02/2027</strong>.',
+      paragraphsHtml: [
+        'This person has <strong>2 active court cases</strong>.',
+        'Next hearing is on <strong>11/02/2027</strong>.',
+      ],
+    })
+
+    const res = await request(app).get('/person/A1234AB').expect(200)
+    const $ = cheerio.load(res.text)
+
+    expect(defaultServices.courtCaseSummariserService.getPrisonerCourtCasesSummary).toHaveBeenCalledWith(
+      'A1234AB',
+      'user1',
+      1,
+      { '123': ['C123'] },
+    )
+    expect($('[data-qa="prisoner-court-cases-summary"]')).toHaveLength(1)
+    expect($('#prisoner-court-cases-summary-heading').text().trim()).toBe('AI summary of court cases')
+    expect($('[data-qa="prisoner-court-cases-summary-text"] p')).toHaveLength(2)
+    expect($('[data-qa="prisoner-court-cases-summary-text"] p').first().text().trim()).toBe(
+      'This person has 2 active court cases.',
+    )
+    expect($('[data-qa="prisoner-court-cases-summary-text"] p').last().text().trim()).toBe(
+      'Next hearing is on 11/02/2027.',
+    )
+    expect($('[data-qa="prisoner-court-cases-summary-disclaimer"]').text().trim()).toBe(
+      'All AI generated content should be reviewed for accuracy.',
+    )
+  })
+
+  it('should render start page normally without AI summary when none exists yet', async () => {
+    setupCourtCase()
+    defaultServices.courtCaseSummariserService.getPrisonerCourtCasesSummary.mockResolvedValue(undefined)
+
+    const res = await request(app).get('/person/A1234AB').expect(200)
+    const $ = cheerio.load(res.text)
+
+    expect($('[data-qa="prisoner-court-cases-summary"]')).toHaveLength(0)
+    expect($('h1').text()).toContain('Court cases')
+  })
 })

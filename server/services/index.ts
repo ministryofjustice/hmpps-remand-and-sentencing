@@ -17,6 +17,7 @@ import UnknownRecallSentenceService from './unknownRecallSentenceService'
 import AggravatingFactorsService from './aggravatingFactorsService'
 import CourtDataIngestionService from './courtDataIngestionService'
 import DocumentGeneratorService from './documentGeneratorService'
+import CourtCaseSummariserService from './courtCaseSummariserService'
 
 export const services = () => {
   const data = dataAccess()
@@ -46,6 +47,7 @@ export const services = () => {
   const unknownRecallSentenceService = new UnknownRecallSentenceService()
   const aggravatingFactorsService = new AggravatingFactorsService(offenceService, refDataService)
   const courtDataIngestionService = new CourtDataIngestionService(data.courtDataIngestionApiClient)
+  const courtCaseSummariserService = new CourtCaseSummariserService(data.remandAndSentencingSummariserApiClient)
 
   return {
     applicationInfo: data.applicationInfo,
@@ -67,6 +69,7 @@ export const services = () => {
     unknownRecallSentenceService,
     aggravatingFactorsService,
     courtDataIngestionService,
+    courtCaseSummariserService,
   }
 }
 

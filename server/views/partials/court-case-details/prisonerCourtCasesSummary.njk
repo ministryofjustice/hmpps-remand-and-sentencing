@@ -1,0 +1,25 @@
+<section
+  class="ai-summary-box"
+  aria-labelledby="prisoner-court-cases-summary-heading"
+  data-qa="prisoner-court-cases-summary"
+>
+  <h2 id="prisoner-court-cases-summary-heading" class="govuk-heading-s govuk-!-margin-bottom-2">
+    AI-generated summary of court cases
+  </h2>
+  <div data-qa="prisoner-court-cases-summary-text">
+    {% if prisonerCourtCasesSummary.paragraphsHtml and prisonerCourtCasesSummary.paragraphsHtml | length %}
+      {% for paragraphHtml in prisonerCourtCasesSummary.paragraphsHtml %}
+        <p class="govuk-body {{ 'govuk-!-margin-bottom-0' if loop.last else 'govuk-!-margin-bottom-3' }}">
+          {{ paragraphHtml | safe }}
+        </p>
+      {% endfor %}
+    {% elif prisonerCourtCasesSummary.html %}
+      <p class="govuk-body govuk-!-margin-bottom-0">{{ prisonerCourtCasesSummary.html | safe }}</p>
+    {% else %}
+      <p class="govuk-body govuk-!-margin-bottom-0">{{ prisonerCourtCasesSummary.text }}</p>
+    {% endif %}
+  </div>
+  <p class="govuk-body ai-summary-box__disclaimer" data-qa="prisoner-court-cases-summary-disclaimer">
+    All AI generated content should be reviewed for accuracy.
+  </p>
+</section>

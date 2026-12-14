@@ -49,6 +49,7 @@ export default function routes(services: Services): Router {
     services.refDataService,
     services.prisonerService,
     services.courtDataIngestionService,
+    services.courtCaseSummariserService,
   )
   const apiRoutes = new ApiRoutes(
     services.prisonerService,

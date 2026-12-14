@@ -70,6 +70,7 @@ import AppealsJourneyUrls from './data/AppealsJourneyUrls'
 import BreachJourneyUrls from './data/BreachJourneyUrls'
 import { BREACH_WARRANT_TYPES, NIL_UUID } from '../utils/constants'
 import CourtDataIngestionService from '../services/courtDataIngestionService'
+import CourtCaseSummariserService from '../services/courtCaseSummariserService'
 
 export default class CourtCaseRoutes extends BaseRoutes {
   constructor(
@@ -84,6 +85,7 @@ export default class CourtCaseRoutes extends BaseRoutes {
     private readonly refDataService: RefDataService,
     private readonly prisonerService: PrisonerService,
     private readonly courtDataIngestionService: CourtDataIngestionService,
+    private readonly courtCaseSummariserService?: CourtCaseSummariserService,
   ) {
     super(
       courtAppearanceService,
@@ -277,7 +279,27 @@ export default class CourtCaseRoutes extends BaseRoutes {
     }
     const pagination = govukPaginationFromPagePagedCourtCase(courtCases, paginationUrl)
     const paginationResults = getPaginationResults(courtCases)
-    const isF986Eligible = await this.remandAndSentencingService.hasF986EligibleAppearances(nomsId, req.user.username)
+    const caseReferencesByCourtCaseUuid = Object.fromEntries(
+      courtCases.content
+        .filter(courtCase => courtCase.caseReferences?.length)
+        .map(courtCase => [courtCase.courtCaseUuid, courtCase.caseReferences]),
+    )
+    const prisonerSummaryPromise =
+      courtCases.prisonerCourtCaseTotal > 0 && this.courtCaseSummariserService
+        ? Promise.resolve(
+            this.courtCaseSummariserService.getPrisonerCourtCasesSummary(
+              nomsId,
+              req.user.username,
+              courtCases.prisonerCourtCaseTotal,
+              caseReferencesByCourtCaseUuid,
+            ),
+          ).catch(() => undefined)
+        : Promise.resolve(undefined)
+
+    const [isF986Eligible, prisonerCourtCasesSummary] = await Promise.all([
+      this.remandAndSentencingService.hasF986EligibleAppearances(nomsId, req.user.username),
+      prisonerSummaryPromise,
+    ])
 
     if (!courtCases.empty) {
       const auditDetails = this.getCourtCasesAuditUuids(courtCases, consecutiveToSentenceDetails)
@@ -326,6 +348,7 @@ export default class CourtCaseRoutes extends BaseRoutes {
       unconfirmedCourtCases: unconfirmedCourtCases.courtCases,
       unconfirmedCourtCaseSentences: unconfirmedCourtCases.courtCases.flatMap(courtCase => courtCase.sentences),
       confirmConsecutiveToSentenceFixesUrl,
+      prisonerCourtCasesSummary,
     })
   }
 
@@ -575,18 +598,28 @@ export default class CourtCaseRoutes extends BaseRoutes {
     const successMessage = req.flash('success')[0]
     const courtCaseStatusChangeSuccessMessage = req.flash('courtCaseStatusChangeSuccess')[0]
     const auditDetails = this.getCourtCaseAuditUuids(courtCaseDetails, consecutiveToSentenceDetails)
-    await this.auditService.logPageView(Page.COURT_CASE, {
-      who: res.locals.user.username,
-      correlationId: req.id,
-      subjectType: 'PRISONER_ID',
-      subjectId: nomsId,
-      details: auditDetails,
-    })
+    const [courtCaseSummary] = await Promise.all([
+      this.courtCaseSummariserService
+        ? Promise.resolve()
+            .then(() =>
+              this.courtCaseSummariserService.getCourtCaseSummary(courtCaseDetails, username, courtMap, offenceMap),
+            )
+            .catch(() => undefined)
+        : Promise.resolve(undefined),
+      this.auditService.logPageView(Page.COURT_CASE, {
+        who: res.locals.user.username,
+        correlationId: req.id,
+        subjectType: 'PRISONER_ID',
+        subjectId: nomsId,
+        details: auditDetails,
+      }),
+    ])
     return res.render('pages/courtCaseDetails', {
       nomsId,
       courtCaseReference,
       addOrEditCourtCase,
       courtCaseDetails: new CourtCaseDetailsModel(courtCaseDetails, courtMap),
+      courtCaseSummary,
       offenceMap,
       courtMap,
       consecutiveToSentenceDetailsMap,

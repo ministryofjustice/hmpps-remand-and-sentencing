@@ -634,3 +634,82 @@ describe.each([
     expect(actions.find('a:contains("Delete")')).toHaveLength(0)
   })
 })
+
+describe('AI-generated court case summary', () => {
+  const path = '/person/A1234AB/edit-court-case/1/details'
+
+  it('shows the accessible AI-generated summary at the top of the page when summariser succeeds', async () => {
+    const courtCase = createCourtCase('DPS')
+    defaultServices.remandAndSentencingService.getCourtCaseDetails.mockResolvedValue(courtCase)
+    setupDefaultMocks()
+    defaultServices.courtCaseSummariserService.getCourtCaseSummary.mockResolvedValue({
+      status: 'READY',
+      text: '1 hearing, 1 offence and 0 active sentences starting 25 July 2025.',
+      html: '<strong>1 hearing</strong>, <strong>1 offence</strong> and <strong>0 active sentences</strong> starting <strong>25 July 2025</strong>.',
+    })
+
+    const res = await request(app).get(path).expect(200)
+    const $ = cheerio.load(res.text)
+
+    expect(defaultServices.courtCaseSummariserService.getCourtCaseSummary).toHaveBeenCalledWith(
+      courtCase,
+      'user1',
+      { ACCRYC: 'Court description' },
+      { OFF123: 'Offence code description' },
+    )
+    const section = $('[data-qa="court-case-summary"]')
+    expect(section).toHaveLength(1)
+    expect(section.attr('aria-labelledby')).toBe('court-case-summary-heading')
+    expect($('#court-case-summary-heading').text().trim()).toBe('AI-generated summary - check the details below')
+    expect($('[data-qa="court-case-summary-text"]').text().trim()).toBe(
+      '1 hearing, 1 offence and 0 active sentences starting 25 July 2025.',
+    )
+    expect(
+      $('[data-qa="court-case-summary-text"] strong')
+        .map((_, el) => $(el).text())
+        .get(),
+    ).toEqual(['1 hearing', '1 offence', '0 active sentences', '25 July 2025'])
+    expect($('[data-qa="court-case-summary-disclaimer"]').text().trim()).toBe(
+      'All AI generated content should be reviewed for accuracy.',
+    )
+  })
+
+  it('shows preparing message when summariser returns 202 GENERATING', async () => {
+    defaultServices.remandAndSentencingService.getCourtCaseDetails.mockResolvedValue(createCourtCase('DPS'))
+    setupDefaultMocks()
+    defaultServices.courtCaseSummariserService.getCourtCaseSummary.mockResolvedValue({
+      status: 'GENERATING',
+      text: 'Summary being prepared - refresh to see it',
+    })
+
+    const res = await request(app).get(path).expect(200)
+    const $ = cheerio.load(res.text)
+
+    expect($('#court-case-summary-heading').text().trim()).toBe('AI-generated summary - check the details below')
+    expect($('[data-qa="court-case-summary-text"]').text().trim()).toBe('Summary being prepared - refresh to see it')
+  })
+
+  it('renders the court case page normally without a summary when summariser fails', async () => {
+    defaultServices.remandAndSentencingService.getCourtCaseDetails.mockResolvedValue(createCourtCase('DPS'))
+    setupDefaultMocks()
+    defaultServices.courtCaseSummariserService.getCourtCaseSummary.mockRejectedValue(new Error('Summariser down'))
+
+    const res = await request(app).get(path).expect(200)
+    const $ = cheerio.load(res.text)
+
+    expect($('[data-qa="court-case-summary"]')).toHaveLength(0)
+    expect($('h1').text()).toContain('Hearings')
+  })
+
+  it('renders the court case page normally without a summary when summariser times out', async () => {
+    defaultServices.remandAndSentencingService.getCourtCaseDetails.mockResolvedValue(createCourtCase('DPS'))
+    setupDefaultMocks()
+    defaultServices.courtCaseSummariserService.getCourtCaseSummary.mockResolvedValue(undefined)
+
+    const res = await request(app).get(path).expect(200)
+    const $ = cheerio.load(res.text)
+
+    expect($('[data-qa="court-case-summary"]')).toHaveLength(0)
+    expect($('h1').text()).toContain('Hearings')
+  })
+})

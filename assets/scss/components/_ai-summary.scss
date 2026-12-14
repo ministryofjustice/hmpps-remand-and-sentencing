@@ -1,0 +1,11 @@
+.ai-summary-box {
+  background-color: govuk-colour('light-grey');
+  padding: govuk-spacing(4);
+  margin-bottom: govuk-spacing(5);
+}
+
+.ai-summary-box__disclaimer {
+  margin-top: govuk-spacing(3);
+  margin-bottom: 0;
+  color: $govuk-secondary-text-colour;
+}

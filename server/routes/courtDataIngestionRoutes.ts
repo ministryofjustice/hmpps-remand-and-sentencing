@@ -271,16 +271,26 @@ export default class CourtDataIngestionRoutes extends BaseRoutes {
     urlParameters: UrlParameters,
     sessionAppearance: CourtAppearance,
   ): boolean {
-    const overallSentenceLengthForm = sentenceLengthToSentenceLengthForm(
-      this.courtAppearanceService.getOverallCustodialSentenceLength(session, urlParameters),
-      this.courtAppearanceService.getHasOverallSentenceLength(session, urlParameters),
+    let overallSentenceLengthErrors: unknown[]
+    const overallSentenceLengthNotRequired = sessionAppearance.offences.some(
+      it =>
+        it.sentence?.sentenceTypeClassification === 'INDETERMINATE' ||
+        it.sentence?.sentenceTypeClassification === 'DTO',
     )
+    if (overallSentenceLengthNotRequired) {
+      overallSentenceLengthErrors = []
+    } else {
+      const overallSentenceLengthForm = sentenceLengthToSentenceLengthForm(
+        this.courtAppearanceService.getOverallCustodialSentenceLength(session, urlParameters),
+        this.courtAppearanceService.getHasOverallSentenceLength(session, urlParameters),
+      )
 
-    const overallSentenceLengthErrors = this.courtAppearanceService.setOverallSentenceLength(
-      session,
-      urlParameters,
-      overallSentenceLengthForm,
-    )
+      overallSentenceLengthErrors = this.courtAppearanceService.setOverallSentenceLength(
+        session,
+        urlParameters,
+        overallSentenceLengthForm,
+      )
+    }
 
     const overallCaseOutcomeForm = {
       overallCaseOutcome:

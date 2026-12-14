@@ -6429,6 +6429,103 @@ export default {
     })
   },
 
+  stubHmctsSentencingDTOCourtData: (): SuperAgentRequest => {
+    return stubFor({
+      request: {
+        method: 'GET',
+        urlPath:
+          '/remand-and-sentencing-api/hmcts-court-data/abf395c2-8e3c-419c-bd9c-71d544e5d811/prisoner/A1234AB/appearance',
+      },
+      response: {
+        status: 200,
+        headers: { 'Content-Type': 'application/json;charset=UTF-8' },
+        jsonBody: {
+          appearanceUuid: '7f026c9c-db6f-40f1-a317-b199dfff0d29',
+          hmctsCourtHearingId: '2f29211a-3938-46ad-8a22-53d1b5819bbf',
+          outcome: {
+            outcomeUuid: '62412083-9892-48c9-bf01-7864af4a8b3c',
+            outcomeName: 'Imprisonment',
+            nomisCode: '1002',
+            outcomeType: 'SENTENCING',
+            displayOrder: 10,
+            relatedChargeOutcomeUuid: 'f17328cf-ceaa-43c2-930a-26cf74480e18',
+            isSubList: false,
+            dispositionCode: 'FINAL',
+            status: 'ACTIVE',
+            warrantType: 'SENTENCING',
+          },
+          courtCode: 'ACCRYC',
+          courtCaseReference: 'C894623',
+          criminalAppealOfficeReference: null,
+          appearanceDate: '2023-12-15',
+          warrantType: 'SENTENCING',
+          nextCourtAppearance: null,
+          documents: [
+            {
+              documentUUID: 'doc-uuid-1',
+              fileName: 'court-document.pdf',
+              documentType: 'HMCTS_WARRANT',
+              uploadedAt: '2024-06-01T10:00:00Z',
+              uploadedBy: 'user1',
+              courtDataIngested: false,
+            },
+          ],
+          charges: [
+            {
+              chargeUuid: '1dd5a6cf-0594-44b8-bc99-7e45ccf1d1c0',
+              offenceCode: 'PS90037',
+              offenceStartDate: '2022-07-04',
+              offenceEndDate: null,
+              outcome: {
+                outcomeUuid: '63920fee-e43a-45ff-a92d-4679f1af2527',
+                outcomeName: 'Imprisonment',
+                nomisCode: '1002',
+                outcomeType: 'SENTENCING',
+                displayOrder: 10,
+                dispositionCode: 'FINAL',
+                hmctsCode: 'IMP',
+                status: 'ACTIVE',
+              },
+              aggravatingFactors: [],
+              sentence: {
+                sentenceUuid: 'f092b4ee-80dc-4acf-9813-43f45665119e',
+                chargeNumber: '-1',
+                periodLengths: [
+                  {
+                    periodLengthUuid: 'd3747803-8f12-4a02-af2a-3f7de462a808',
+                    years: null,
+                    months: 6,
+                    weeks: null,
+                    days: null,
+                    periodOrder: 'years,months,weeks,days',
+                    periodLengthType: 'TERM_LENGTH',
+                    legacyData: null,
+                  },
+                ],
+                sentenceServeType: 'FORTHWITH',
+                sentenceType: {
+                  sentenceTypeUuid: '42d31e0d-35f8-4e6d-ac3d-9f2ccf72e449',
+                  description: 'DTO',
+                  classification: 'DTO',
+                },
+                convictionDate: '2023-12-15',
+                fineAmount: null,
+                legacyData: null,
+                consecutiveToSentenceUuid: null,
+                hasRecall: false,
+                status: 'ACTIVE',
+              },
+            },
+          ],
+          overallConvictionDate: '2023-12-15',
+          legacyData: null,
+          periodLengths: [],
+          source: 'DPS',
+          deleteStatus: 'SUPPORTED',
+        },
+      },
+    })
+  },
   stubHmctsSentencingMinimalCourtData: (): SuperAgentRequest => {
     return stubFor({
       request: {

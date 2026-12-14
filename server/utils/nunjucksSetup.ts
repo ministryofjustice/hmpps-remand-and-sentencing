@@ -303,7 +303,7 @@ export default function nunjucksSetup(app: express.Express, applicationInfo: App
         outcome: outcomeValueOrLegacy(outcomeMap[offence.outcomeUuid]?.outcomeName, offence.legacyData),
         countNumber: offence.sentence?.countNumber ?? notEnteredIfSentenced(offence),
         lineNumber: offence.sentence?.legacyData?.nomisLineReference,
-        convictionDate: formatDate(offence.sentence?.convictionDate),
+        convictionDate: formatDate(offence.sentence?.convictionDate) ?? notEnteredIfSentenced(offence),
         aggravatingFactors: getAggravatingFactors(offence),
         findingOfDomesticAbuse: offence.findingOfDomesticAbuse,
         isSentenced: offence.sentence,

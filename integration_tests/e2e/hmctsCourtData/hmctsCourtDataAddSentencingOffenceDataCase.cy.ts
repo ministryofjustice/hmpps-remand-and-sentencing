@@ -204,6 +204,7 @@ context('New Sentencing Court Case from hmcts data journey', () => {
 
     const expectedOffencesToReviewSummary: Record<string, string> = {
       'Committed on': '04/07/2022',
+      'Conviction date': 'Not entered',
       'Consecutive or concurrent': 'Consecutive information not entered',
       Outcome: 'Imprisonment',
       'Sentence type': 'Not entered',

@@ -77,6 +77,7 @@ context('Appeal appearance details Page', () => {
           {
             'Committed on': '15/12/2025',
             'Consecutive or concurrent': 'Concurrent',
+            'Conviction date': 'Not entered',
             Outcome: 'Imprisonment',
             'Sentence length': '4 years 0 months 0 weeks 0 days',
             'Sentence type': 'SDS (Standard Determinate Sentence)',
@@ -126,6 +127,7 @@ context('Appeal appearance details Page', () => {
           {
             'Committed on': '15/12/2025',
             'Consecutive or concurrent': 'Concurrent',
+            'Conviction date': 'Not entered',
             Outcome: 'Imprisonment',
             'Sentence length': '4 years 0 months 0 weeks 0 days',
             'Sentence type': 'SDS (Standard Determinate Sentence)',
@@ -170,6 +172,7 @@ context('Appeal appearance details Page', () => {
           {
             'Committed on': '15/12/2025',
             'Consecutive or concurrent': 'Concurrent',
+            'Conviction date': 'Not entered',
             Outcome: 'Imprisonment',
             'Sentence length': '4 years 0 months 0 weeks 0 days',
             'Sentence type': 'SDS (Standard Determinate Sentence)',
@@ -283,6 +286,7 @@ context('Appeal appearance details Page', () => {
           {
             offenceCardHeader: 'PS90037 An offence description',
             'Committed on': '15/06/2023',
+            'Conviction date': 'Not entered',
             Outcome: 'Sentence varied',
             'Sentence type': 'SDS (Standard Determinate Sentence)',
             'Sentence length': '4 years 0 months 0 weeks 0 days',
@@ -291,6 +295,7 @@ context('Appeal appearance details Page', () => {
           {
             offenceCardHeader: 'PS90037 An offence description',
             'Committed on': '20/06/2023',
+            'Conviction date': 'Not entered',
             Outcome: 'Sentence varied',
             'Sentence type': 'SDS (Standard Determinate Sentence)',
             'Sentence length': '1 years 0 months 0 weeks 0 days',
@@ -337,6 +342,7 @@ context('Appeal appearance details Page', () => {
           {
             offenceCardHeader: 'PS90037 An offence description',
             'Committed on': '20/06/2023',
+            'Conviction date': 'Not entered',
             Outcome: 'Sentence varied',
             'Sentence type': 'SDS (Standard Determinate Sentence)',
             'Sentence length': '1 years 0 months 0 weeks 0 days',
@@ -397,6 +403,7 @@ context('Appeal appearance details Page', () => {
           {
             offenceCardHeader: 'PS90037 An offence description',
             'Committed on': '20/06/2023',
+            'Conviction date': 'Not entered',
             Outcome: 'Sentence varied',
             'Sentence type': 'SDS (Standard Determinate Sentence)',
             'Sentence length': '1 years 0 months 0 weeks 0 days',

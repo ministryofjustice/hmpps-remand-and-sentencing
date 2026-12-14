@@ -205,13 +205,9 @@ export default class CourtDataIngestionRoutes extends BaseRoutes {
         sessionAppearance,
       )),
       initialPrepopulatedHmctsOverallWarrantInformationDatavalid: !(await this.validationOverallWarrantSection(
-        res,
         req.session,
-        username,
         nomsId,
-        caseId,
         courtAppearanceUuid,
-        addOrEditCourtCase,
         sessionAppearance,
       )),
     })
@@ -281,26 +277,28 @@ export default class CourtDataIngestionRoutes extends BaseRoutes {
   }
 
   private async validationOverallWarrantSection(
-    res,
     session: Partial<SessionData>,
-    username: string,
     nomsId: string,
-    caseId: string,
     courtAppearanceUuid: string,
-    addOrEditCourtCase: string,
     sessionAppearance: CourtAppearance,
   ): Promise<boolean> {
-    const overallSentenceLengthForm = sentenceLengthToSentenceLengthForm(
-      this.courtAppearanceService.getOverallCustodialSentenceLength(session, nomsId, courtAppearanceUuid),
-      this.courtAppearanceService.getHasOverallSentenceLength(session, nomsId, courtAppearanceUuid),
-    )
+    let overallSentenceLengthErrors: unknown[]
+    const overallSentenceLengthNotRequired = sessionAppearance.offences.some(it => it.sentence?.sentenceTypeClassification === 'INDETERMINATE' || it.sentence?.sentenceTypeClassification === 'DTO')
+    if (overallSentenceLengthNotRequired) {
+      overallSentenceLengthErrors = []
+    } else {
+      const overallSentenceLengthForm = sentenceLengthToSentenceLengthForm(
+        this.courtAppearanceService.getOverallCustodialSentenceLength(session, nomsId, courtAppearanceUuid),
+        this.courtAppearanceService.getHasOverallSentenceLength(session, nomsId, courtAppearanceUuid),
+      )
 
-    const overallSentenceLengthErrors = this.courtAppearanceService.setOverallSentenceLength(
-      session,
-      nomsId,
-      overallSentenceLengthForm,
-      courtAppearanceUuid,
-    )
+      overallSentenceLengthErrors = this.courtAppearanceService.setOverallSentenceLength(
+        session,
+        nomsId,
+        overallSentenceLengthForm,
+        courtAppearanceUuid,
+      )
+    }
 
     const overallCaseOutcomeForm = {
       overallCaseOutcome:

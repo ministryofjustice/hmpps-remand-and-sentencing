@@ -5,7 +5,6 @@
 {% from "govuk/components/details/macro.njk" import govukDetails %}
 {% from "govuk/components/radios/macro.njk" import govukRadios %}
 {% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
-{% from "govuk/components/hint/macro.njk" import govukHint %}
 {% from "components/cancelHearingButton/macro.njk" import cancelToConfirm %}
 
 
@@ -25,9 +24,6 @@
                                               isPageHeading: true,
                                               classes: "govuk-fieldset__legend--l"
                                           }
-                                      },
-                                      hint: {
-                                         text: "Make sure that all offences outcomes are reviewed before saving to minimise any risk of release in error."
                                       },
                   errorMessage: errors | findError('moreThanOneOffence'),
                   items: [

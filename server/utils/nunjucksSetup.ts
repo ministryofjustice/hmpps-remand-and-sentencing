@@ -317,7 +317,7 @@ export default function nunjucksSetup(app: express.Express, applicationInfo: App
           sentenceTypeValueOrLegacy(sentenceTypeMap[offence.sentence?.sentenceTypeId], offence.sentence?.legacyData) ??
           notEnteredIfSentenced(offence),
         fineAmount: formatDecimal(offence.sentence?.fineAmount),
-        value: config.featureToggles.chargeValue ? formatDecimal(offence.offenceValue) : undefined,
+        value: formatDecimal(offence.offenceValue),
         mergedFromCase: offence.mergedFromCase,
         courtDetails: courtMap,
         id: offenceId,

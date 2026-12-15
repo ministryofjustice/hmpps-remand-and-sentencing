@@ -5,14 +5,12 @@ import { appWithAllRoutes, defaultServices } from '../testutils/appSetup'
 import config from '../../config'
 
 let app: Express
-const originalChargeValue = config.featureToggles.chargeValue
 
 beforeEach(() => {
   app = appWithAllRoutes({})
 })
 
 afterEach(() => {
-  config.featureToggles.chargeValue = originalChargeValue
   jest.resetAllMocks()
 })
 
@@ -260,7 +258,6 @@ describe('GET Edit offence', () => {
   })
 
   it('should render offence value row with Edit link for non-custodial monetary value offence when value is present', async () => {
-    config.featureToggles.chargeValue = true
     defaultServices.offenceService.getSessionOffence.mockReturnValue({
       chargeUuid: '1',
       offenceCode: 'TH68010',
@@ -286,7 +283,6 @@ describe('GET Edit offence', () => {
   })
 
   it('should render Add value link for non-custodial monetary value offence when offenceValue is -1 or not set', async () => {
-    config.featureToggles.chargeValue = true
     defaultServices.offenceService.getSessionOffence.mockReturnValue({
       chargeUuid: '1',
       offenceCode: 'TH68010',

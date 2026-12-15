@@ -6,7 +6,6 @@ import config from '../../config'
 
 let app: Express
 const originalMultipleOffenceInstances = config.featureToggles.multipleOffenceInstances
-const originalChargeValue = config.featureToggles.chargeValue
 
 const setup = (sentencing = false) => {
   defaultServices.courtAppearanceService.getSessionCourtAppearance.mockReturnValue({
@@ -48,7 +47,6 @@ beforeEach(() => {
 
 afterEach(() => {
   config.featureToggles.multipleOffenceInstances = originalMultipleOffenceInstances
-  config.featureToggles.chargeValue = originalChargeValue
   jest.resetAllMocks()
 })
 
@@ -169,8 +167,7 @@ describe('GET Check offence answers page', () => {
     expect(fineAmountValue).toEqual(expectedText)
   })
 
-  it('should display offence value on offence card for monetary value offence charges when chargeValue is enabled', async () => {
-    config.featureToggles.chargeValue = true
+  it('should display offence value on offence card for monetary value offence charges', async () => {
     setup(false)
     defaultServices.courtAppearanceService.getSessionCourtAppearance.mockReturnValue({
       appearanceUuid: '1',
@@ -199,7 +196,6 @@ describe('GET Check offence answers page', () => {
   })
 
   it('should not display offence value on offence card when offenceValue is -1', async () => {
-    config.featureToggles.chargeValue = true
     setup(false)
     defaultServices.courtAppearanceService.getSessionCourtAppearance.mockReturnValue({
       appearanceUuid: '1',

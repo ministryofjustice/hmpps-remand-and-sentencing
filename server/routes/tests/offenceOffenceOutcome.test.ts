@@ -7,14 +7,12 @@ import { appWithAllRoutes, defaultServices } from '../testutils/appSetup'
 import config from '../../config'
 
 let app: Express
-const originalChargeValue = config.featureToggles.chargeValue
 
 beforeEach(() => {
   app = appWithAllRoutes({})
 })
 
 afterEach(() => {
-  config.featureToggles.chargeValue = originalChargeValue
   jest.resetAllMocks()
 })
 
@@ -92,8 +90,7 @@ describe('GET Offence outcome', () => {
 })
 
 describe('POST Offence outcome & Offence value routing', () => {
-  it('redirects to offence-value when adding a non-custodial monetary value offence and chargeValue is enabled', async () => {
-    config.featureToggles.chargeValue = true
+  it('redirects to offence-value when adding a non-custodial monetary value offence', async () => {
     defaultServices.courtAppearanceService.getOffence.mockReturnValue(undefined)
     defaultServices.courtAppearanceService.getSentenceUuidsInChain.mockReturnValue([])
     defaultServices.offenceService.setOffenceOutcome.mockResolvedValue({
@@ -123,7 +120,6 @@ describe('POST Offence outcome & Offence value routing', () => {
   })
 
   it('does not force revisiting offence-value when switching a non-custodial offence with existing offenceValue to sentencing', async () => {
-    config.featureToggles.chargeValue = true
     defaultServices.courtAppearanceService.getOffence.mockReturnValue({
       chargeUuid: '0',
       offenceCode: 'CC12345',
@@ -163,7 +159,6 @@ describe('POST Offence outcome & Offence value routing', () => {
   })
 
   it('does not redirect to offence-value when switching a non-custodial offence without offenceValue (null/undefined) to sentencing', async () => {
-    config.featureToggles.chargeValue = true
     defaultServices.courtAppearanceService.getOffence.mockReturnValue({
       chargeUuid: '0',
       offenceCode: 'CC12345',
@@ -199,7 +194,6 @@ describe('POST Offence outcome & Offence value routing', () => {
   })
 
   it('does not redirect to offence-value when updating outcome via update-offence-outcome to sentencing', async () => {
-    config.featureToggles.chargeValue = true
     defaultServices.offenceService.getOutcomeUpdateChargeUuids.mockReturnValue([])
     defaultServices.offenceService.updateOffenceOutcome.mockResolvedValue({
       errors: [],
@@ -228,7 +222,6 @@ describe('POST Offence outcome & Offence value routing', () => {
   })
 
   it('treats offenceValue === -1 as hasOffenceValue = false and empty value when loading offence-value page', async () => {
-    config.featureToggles.chargeValue = true
     defaultServices.offenceService.getSessionOffence.mockReturnValue({
       chargeUuid: '0',
       offenceCode: 'CC12345',
@@ -259,7 +252,6 @@ describe('POST Offence outcome & Offence value routing', () => {
   })
 
   it('saves non-custodial offence to appearance after submitting offence-value', async () => {
-    config.featureToggles.chargeValue = true
     defaultServices.offenceService.setOffenceValue.mockReturnValue([])
     defaultServices.offenceService.getSessionOffence.mockReturnValue({
       chargeUuid: '0',
@@ -295,7 +287,6 @@ describe('POST Offence outcome & Offence value routing', () => {
   })
 
   it('redirects to offence-value when adding a custodial offence in add-court-case journey and chargeValue is enabled', async () => {
-    config.featureToggles.chargeValue = true
     defaultServices.courtAppearanceService.getOffence.mockReturnValue(undefined)
     defaultServices.courtAppearanceService.getSentenceUuidsInChain.mockReturnValue([])
     defaultServices.offenceService.setOffenceOutcome.mockResolvedValue({
@@ -325,7 +316,6 @@ describe('POST Offence outcome & Offence value routing', () => {
   })
 
   it('redirects to offence-value when adding a custodial offence in edit-court-case journey and chargeValue is enabled', async () => {
-    config.featureToggles.chargeValue = true
     defaultServices.courtAppearanceService.getOffence.mockReturnValue(undefined)
     defaultServices.courtAppearanceService.getSentenceUuidsInChain.mockReturnValue([])
     defaultServices.offenceService.setOffenceOutcome.mockResolvedValue({

@@ -1,12 +1,12 @@
 export type PageElement = Cypress.Chainable<JQuery>
 
 export default abstract class Page {
-  static verifyOnPage<T>(constructor: new () => T): T {
-    return new constructor()
+  static verifyOnPage<T>(PageConstructor: new () => T): T {
+    return new PageConstructor()
   }
 
-  static verifyOnPageTitle<T>(constructor: new (parameter: string) => T, parameter: string): T {
-    return new constructor(parameter)
+  static verifyOnPageTitle<T>(PageConstructor: new (parameter: string) => T, parameter: string): T {
+    return new PageConstructor(parameter)
   }
 
   public skipAxe(): boolean {

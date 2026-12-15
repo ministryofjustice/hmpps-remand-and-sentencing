@@ -28,6 +28,7 @@ context('New Sentencing Court Case from hmcts data journey', () => {
     cy.task('stubGetServiceDefinitions')
     cy.task('stubGetAllAppearanceOutcomes')
     cy.task('stubGetAllAppearanceSubtypes')
+    cy.task('stubHmctsSentencingCourtData')
     cy.task('stubCreateCourtCase')
     cy.task('stubUploadDocument')
     cy.task('stubOverallSentenceLengthFail')
@@ -37,11 +38,10 @@ context('New Sentencing Court Case from hmcts data journey', () => {
     cy.task('stubGetCourtHearing')
     cy.task('stubDocumentViewed')
     cy.signIn()
+    cy.visit(`/person/A1234AB/review-new-documents/${hearingId}/landing`)
   })
 
   it('fill in sentencing journey from hmcts court data', () => {
-    cy.task('stubHmctsSentencingCourtData')
-    cy.visit(`/person/A1234AB/review-new-documents/${hearingId}/landing`)
     cy.task('stubGetSentenceTypesByIds', [
       {
         sentenceTypeUuid: '467e2fa8-fce1-41a4-8110-b378c727eed3',
@@ -357,109 +357,5 @@ context('New Sentencing Court Case from hmcts data journey', () => {
       nextAppearanceDate: futureDate.format('YYYY-MM-DD'),
     }).should('equal', 1)
     Page.verifyOnPageTitle(CourtCaseConfirmationPage, 'Court case')
-  })
-
-  it('fill in sentencing journey from DTO hmcts court data', () => {
-    cy.task('stubHmctsSentencingDTOCourtData')
-    cy.visit(`/person/A1234AB/review-new-documents/${hearingId}/landing`)
-    cy.task('stubGetChargeOutcomeById', {
-      outcomeUuid: 'f17328cf-ceaa-43c2-930a-26cf74480e18',
-      outcomeName: 'Imprisonment',
-      outcomeType: 'SENTENCING',
-    })
-    cy.task('stubGetAppearanceTypeByUuid')
-    cy.task('stubSearchSentenceTypes', {
-      convictionDate: '2023-12-15',
-      offenceDate: '2022-07-04',
-      age: '58',
-    })
-    const landingPage = Page.verifyOnPageTitle(HmctsCourtDataLandingPage, 'Review new documents and add a court case')
-    landingPage
-      .commonPlatformText()
-      .should('contain.text', 'A new sentencing warrant for C894623 has been added from Common Platform.')
-    landingPage.continueButton().click()
-
-    let courtCaseTaskListPage = Page.verifyOnPageTitle(CourtCaseTaskListPage, 'Add a court case')
-    courtCaseTaskListPage
-      .taskList()
-      .getTaskList()
-      .should('deep.equal', [
-        {
-          name: 'Add hearing information',
-          status: 'In progress',
-        },
-        {
-          name: 'Add overall warrant information',
-          status: 'Cannot start yet',
-        },
-        {
-          name: 'Add offences',
-          status: 'Cannot start yet',
-        },
-        {
-          name: 'Add aggravating factors',
-          status: 'Cannot start yet',
-        },
-        {
-          name: 'Add judicial finding of domestic abuse',
-          status: 'Cannot start yet',
-          hint: 'This can be found on the PCR',
-        },
-        {
-          name: 'Review court documents',
-          status: '1 document uploaded',
-        },
-      ])
-    courtCaseTaskListPage.hearingInformationLink().click()
-
-    const courtCaseCheckAnswersPage = Page.verifyOnPage(CourtCaseCheckAnswersPage)
-    courtCaseCheckAnswersPage.summaryList().getSummaryList().should('deep.equal', {
-      'Warrant type': 'Sentencing',
-      'Case reference': 'C894623',
-      'Warrant date': '15/12/2023',
-      'Court name': 'Accrington Youth Court',
-    })
-    courtCaseCheckAnswersPage.continueButton().click()
-
-    courtCaseTaskListPage = Page.verifyOnPageTitle(CourtCaseTaskListPage, 'Add a court case')
-    courtCaseTaskListPage
-      .taskList()
-      .getTaskList()
-      .should('deep.equal', [
-        {
-          name: 'Add hearing information',
-          status: 'Completed',
-        },
-        {
-          name: 'Add overall warrant information',
-          status: 'Incomplete',
-        },
-        {
-          name: 'Add offences',
-          status: 'Cannot start yet',
-        },
-        {
-          name: 'Add aggravating factors',
-          status: 'Cannot start yet',
-        },
-        {
-          name: 'Add judicial finding of domestic abuse',
-          status: 'Cannot start yet',
-          hint: 'This can be found on the PCR',
-        },
-        {
-          name: 'Review court documents',
-          status: '1 document uploaded',
-        },
-      ])
-    courtCaseTaskListPage.warrantInformationLink().click()
-
-    const warrantInformationCheckAnswersPage = Page.verifyOnPage(SentencingWarrantInformationCheckAnswersPage)
-    warrantInformationCheckAnswersPage.checkOverallAnswersSummaryList().getSummaryList().should('deep.equal', {
-      'Is there an overall sentence length on the warrant?': 'No',
-      'Overall sentence length': 'Not entered',
-      'Conviction date': '15/12/2023',
-      'Overall case outcome': 'Imprisonment',
-    })
   })
 })

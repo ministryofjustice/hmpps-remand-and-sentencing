@@ -190,5 +190,6 @@ export default {
     applyOutcomeToMultipleOffences:
       get('FEATURES_APPLY_OUTCOME_TO_MULTIPLE_OFFENCES', false, requiredInProduction) === 'true',
     missedHearing: get('FEATURES_MISSED_HEARING', false, requiredInProduction) === 'true',
+    appealRetrial: get('FEATURES_APPEAL_RETRIAL', false, requiredInProduction) === 'true',
   },
 }

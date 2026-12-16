@@ -4,7 +4,6 @@ import request from 'supertest'
 import dayjs from 'dayjs'
 import type { CourtAppearance } from 'models'
 import { appWithAllRoutes, defaultServices } from '../testutils/appSetup'
-import config from '../../config'
 
 let app: Express
 

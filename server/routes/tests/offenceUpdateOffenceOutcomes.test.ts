@@ -7,7 +7,6 @@ import { appWithAllRoutes, defaultServices } from '../testutils/appSetup'
 
 let app: Express
 const originalApplyOutcomeToMultipleOffences = config.featureToggles.applyOutcomeToMultipleOffences
-const originalChargeValue = config.featureToggles.chargeValue
 
 beforeEach(() => {
   app = appWithAllRoutes({})
@@ -15,7 +14,6 @@ beforeEach(() => {
 
 afterEach(() => {
   config.featureToggles.applyOutcomeToMultipleOffences = originalApplyOutcomeToMultipleOffences
-  config.featureToggles.chargeValue = originalChargeValue
   jest.resetAllMocks()
 })
 
@@ -39,7 +37,6 @@ describe('GET Which offences does the new outcome apply to', () => {
 
   it('displays available values and locks the originally selected offence', async () => {
     config.featureToggles.applyOutcomeToMultipleOffences = true
-    config.featureToggles.chargeValue = true
     const res = await request(app).get(`${url}?backTo=updateOffenceOutcomes`).expect(200)
     const $ = cheerio.load(res.text)
     const firstOffence = $('input[type="checkbox"][value="1"]')
@@ -55,12 +52,10 @@ describe('GET Which offences does the new outcome apply to', () => {
   })
 
   it.each([
-    { bulkFlag: false, valueFlag: true, backTo: 'updateOffenceOutcomes' },
-    { bulkFlag: true, valueFlag: false, backTo: 'updateOffenceOutcomes' },
-    { bulkFlag: true, valueFlag: true, backTo: 'reviewOffences' },
-  ])('does not display values outside the enabled sentencing journey', async ({ bulkFlag, valueFlag, backTo }) => {
+    { bulkFlag: false, backTo: 'updateOffenceOutcomes' },
+    { bulkFlag: true, backTo: 'reviewOffences' },
+  ])('does not display values outside the enabled sentencing journey', async ({ bulkFlag, backTo }) => {
     config.featureToggles.applyOutcomeToMultipleOffences = bulkFlag
-    config.featureToggles.chargeValue = valueFlag
     const res = await request(app).get(`${url}?backTo=${backTo}`).expect(200)
     const $ = cheerio.load(res.text)
 

@@ -502,10 +502,7 @@ export default class OffenceRoutes extends BaseRoutes {
       backTo,
       offencesToUpdate,
       selectedChargeUuids,
-      showOffenceValues:
-        backTo === 'updateOffenceOutcomes' &&
-        config.featureToggles.applyOutcomeToMultipleOffences &&
-        config.featureToggles.chargeValue,
+      showOffenceValues: backTo === 'updateOffenceOutcomes' && config.featureToggles.applyOutcomeToMultipleOffences,
       errors: req.flash('errors') || [],
     })
   }
@@ -969,7 +966,7 @@ export default class OffenceRoutes extends BaseRoutes {
         `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/offences/${chargeUuid}/edit-offence?submitToEditOffence=true`,
       )
     }
-    if (config.featureToggles.chargeValue && isMonetaryValueOffence(potentialOffence.offenceCode)) {
+    if (isMonetaryValueOffence(potentialOffence.offenceCode)) {
       return res.redirect(
         OffenceJourneyUrls.offenceValue(
           nomsId,
@@ -1026,7 +1023,7 @@ export default class OffenceRoutes extends BaseRoutes {
       )
     } else if (offence.onFinishGoToEdit) {
       backLink = `/person/${nomsId}/${addOrEditCourtCase}/${courtCaseReference}/${addOrEditCourtAppearance}/${appearanceReference}/offences/${chargeUuid}/offence-outcome`
-    } else if (config.featureToggles.chargeValue && isMonetaryValueOffence(offence.offenceCode)) {
+    } else if (isMonetaryValueOffence(offence.offenceCode)) {
       backLink = OffenceJourneyUrls.offenceValue(
         nomsId,
         addOrEditCourtCase,
@@ -1412,7 +1409,7 @@ export default class OffenceRoutes extends BaseRoutes {
       )
     }
     if (outcomeAutoApplied) {
-      if (config.featureToggles.chargeValue && isMonetaryValueOffence(offence.offenceCode)) {
+      if (isMonetaryValueOffence(offence.offenceCode)) {
         return res.redirect(
           OffenceJourneyUrls.offenceValue(
             nomsId,
@@ -3063,7 +3060,7 @@ export default class OffenceRoutes extends BaseRoutes {
       showHearingDetails: this.isEditJourney(urlParameters),
       showOutcomeCta: this.isRepeatJourney(urlParameters) && !offence.updatedOutcome,
       isBreachGeneratedOffence: offence.isGeneratedBreachOffence === 'true',
-      showOffenceValuesRow: config.featureToggles.chargeValue && isMonetaryValueOffence(offence.offenceCode),
+      showOffenceValuesRow: isMonetaryValueOffence(offence.offenceCode),
       ...overrides,
     })
   }

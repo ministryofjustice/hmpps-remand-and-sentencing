@@ -469,7 +469,6 @@ export default class SentencingRoutes extends BaseRoutes {
       isAddOffences: this.isAddJourney(urlParameters),
       submitToEditOffence,
       backLink,
-      showOffenceValuesRow: config.featureToggles.chargeValue,
     })
   }
 
@@ -627,7 +626,6 @@ export default class SentencingRoutes extends BaseRoutes {
       isAddOffences: this.isAddJourney(urlParameters),
       submitQuery,
       backLink,
-      showOffenceValuesRow: config.featureToggles.chargeValue,
     })
   }
 

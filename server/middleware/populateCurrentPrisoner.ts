@@ -25,7 +25,7 @@ export default function populateCurrentPrisoner(prisonerSearchService: PrisonerS
         if (error.responseStatus === 404) {
           throw FullPageError.notInCaseLoadError()
         }
-        next(error)
+        return next(error)
       }
     }
 

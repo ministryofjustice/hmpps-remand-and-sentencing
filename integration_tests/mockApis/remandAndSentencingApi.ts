@@ -3737,7 +3737,7 @@ export default {
             isSubList: false,
           },
           {
-            outcomeUuid: 'cd8c02aa-0599-4eb3-9e73-c88836258be2',
+            outcomeUuid: '019daf9e-0d4d-7282-8293-d929687afe5b',
             outcomeName: 'Sentence varied',
             nomisCode: '6677',
             outcomeType: 'APPEAL',
@@ -5534,7 +5534,7 @@ export default {
         courtCaseUuid: '261911e2-6346-42e0-b025-a806048f4d04',
         // eslint-disable-next-line no-template-curly-in-string
         appearanceUuid: '${json-unit.any-string}',
-        outcomeUuid: 'cd8c02aa-0599-4eb3-9e73-c88836258be2',
+        outcomeUuid: '019daf9e-0d4d-7282-8293-d929687afe5b',
         courtCode: 'ACCRYC',
         courtCaseReference: 'C894623',
         criminalAppealOfficeReference: 'A12345',
@@ -5584,7 +5584,7 @@ export default {
           latestAppearance: {
             appearanceUuid: '94608b2e-c532-4cea-bae7-57bfff4566cb',
             outcome: {
-              outcomeUuid: 'cd8c02aa-0599-4eb3-9e73-c88836258be2',
+              outcomeUuid: '019daf9e-0d4d-7282-8293-d929687afe5b',
               outcomeName: 'Sentence varied',
               nomisCode: '6677',
               outcomeType: 'APPEAL',
@@ -5642,7 +5642,7 @@ export default {
             {
               appearanceUuid: '94608b2e-c532-4cea-bae7-57bfff4566cb',
               outcome: {
-                outcomeUuid: 'cd8c02aa-0599-4eb3-9e73-c88836258be2',
+                outcomeUuid: '019daf9e-0d4d-7282-8293-d929687afe5b',
                 outcomeName: 'Sentence varied',
                 nomisCode: '6677',
                 outcomeType: 'APPEAL',
@@ -5717,7 +5717,7 @@ export default {
         jsonBody: {
           appearanceUuid: '94608b2e-c532-4cea-bae7-57bfff4566cb',
           outcome: {
-            outcomeUuid: 'cd8c02aa-0599-4eb3-9e73-c88836258be2',
+            outcomeUuid: '019daf9e-0d4d-7282-8293-d929687afe5b',
             outcomeName: 'Sentence varied',
             nomisCode: '6677',
             outcomeType: 'APPEAL',
@@ -5825,7 +5825,7 @@ export default {
       body: {
         courtCaseUuid: 'fa078b3d-7c29-4f61-8120-b40b16ed9633',
         appearanceUuid: '94608b2e-c532-4cea-bae7-57bfff4566cb',
-        outcomeUuid: 'cd8c02aa-0599-4eb3-9e73-c88836258be2',
+        outcomeUuid: '019daf9e-0d4d-7282-8293-d929687afe5b',
         courtCode: 'ACCRYC',
         courtCaseReference: 'C894623',
         appearanceDate: '2023-12-15',
@@ -5905,7 +5905,7 @@ export default {
         jsonBody: {
           appearanceUuid: '94608b2e-c532-4cea-bae7-57bfff4566cb',
           outcome: {
-            outcomeUuid: 'cd8c02aa-0599-4eb3-9e73-c88836258be2',
+            outcomeUuid: '019daf9e-0d4d-7282-8293-d929687afe5b',
             outcomeName: 'Sentence varied',
             nomisCode: '6677',
             outcomeType: 'APPEAL',
@@ -5964,7 +5964,7 @@ export default {
         jsonBody: {
           appearanceUuid: '94608b2e-c532-4cea-bae7-57bfff4566cb',
           outcome: {
-            outcomeUuid: 'cd8c02aa-0599-4eb3-9e73-c88836258be2',
+            outcomeUuid: '019daf9e-0d4d-7282-8293-d929687afe5b',
             outcomeName: 'Sentence varied',
             nomisCode: '6677',
             outcomeType: 'APPEAL',

@@ -16,7 +16,6 @@ import appearanceOutcomeDataAdminRoutes from './appearanceOutcomeDataAdminRoutes
 import sentenceTypeDataAdminRoutes from './sentenceTypeDataAdminRoutes'
 import ReplicateChargeRoutes from './replicateChargeRoutes'
 import AggravatingFactorsRoutes from './aggravatingFactorsRoutes'
-import AppealsRoutes from './appealsRoutes'
 import CourtDataIngestionRoutes from './courtDataIngestionRoutes'
 import BreachRoutes from './breachRoutes'
 import datafixAdminRoutes from './datafixAdminRoutes'
@@ -25,6 +24,11 @@ import DocumentGeneratorRoutes from './documentGeneratorRoutes'
 import AutomaticSentenceFixRoutes from './automaticSentenceFixRoutes'
 import hmctsResultCodeDataAdminRoutes from './hmctsResultCodeDataAdminRoutes'
 import MissedHearingRoutes from './missedHearingRoutes'
+import AppealHearingInformationRoutesHandler from './handlers/appeals/AppealHearingInformationRoutesHandler'
+import AppealRecordAppealRoutesHandler from './handlers/appeals/AppealRecordAppealRoutesHandler'
+import AppealDocumentRoutesHandler from './handlers/appeals/AppealDocumentRoutesHandler'
+import AppealEditRoutesHandler from './handlers/appeals/AppealEditRoutesHandler'
+import AppealTaskRoutesHandler from './handlers/appeals/AppealTaskRoutesHandler'
 
 export default function routes(services: Services): Router {
   const router = Router()
@@ -139,7 +143,7 @@ export default function routes(services: Services): Router {
     services.refDataService,
   )
 
-  const appealsRoutes = new AppealsRoutes(
+  const appealsHearingInformationRoutesHandler = new AppealHearingInformationRoutesHandler(
     services.courtAppearanceService,
     services.offenceService,
     services.remandAndSentencingService,
@@ -148,6 +152,48 @@ export default function routes(services: Services): Router {
     services.documentManagementService,
     services.courtRegisterService,
     services.refDataService,
+  )
+
+  const appealRecordAppealRoutesHandler = new AppealRecordAppealRoutesHandler(
+    services.courtAppearanceService,
+    services.offenceService,
+    services.remandAndSentencingService,
+    services.manageOffencesService,
+    services.auditService,
+    services.documentManagementService,
+    services.courtRegisterService,
+    services.refDataService,
+  )
+
+  const appealDocumentRoutesHandler = new AppealDocumentRoutesHandler(
+    services.courtAppearanceService,
+    services.offenceService,
+    services.remandAndSentencingService,
+    services.manageOffencesService,
+    services.auditService,
+    services.documentManagementService,
+    services.courtRegisterService,
+  )
+
+  const appealEditRoutesHandler = new AppealEditRoutesHandler(
+    services.courtAppearanceService,
+    services.offenceService,
+    services.remandAndSentencingService,
+    services.manageOffencesService,
+    services.auditService,
+    services.documentManagementService,
+    services.courtRegisterService,
+    services.refDataService,
+  )
+
+  const appealTaskRoutesHandler = new AppealTaskRoutesHandler(
+    services.courtAppearanceService,
+    services.offenceService,
+    services.remandAndSentencingService,
+    services.manageOffencesService,
+    services.auditService,
+    services.documentManagementService,
+    services.courtRegisterService,
   )
 
   const courtDataIngestionRoutes = new CourtDataIngestionRoutes(
@@ -1239,152 +1285,152 @@ export default function routes(services: Services): Router {
 
   router.get(
     '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/appeals/new-journey',
-    appealsRoutes.newJourney,
+    appealTaskRoutesHandler.newJourney,
   )
 
   router.get(
     '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/appeals/task-list',
-    appealsRoutes.taskList,
+    appealTaskRoutesHandler.taskList,
   )
 
   router.post(
     '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/appeals/task-list',
-    appealsRoutes.submitTaskList,
+    appealTaskRoutesHandler.submitTaskList,
   )
 
   router.get(
     '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/appeals/criminal-office-reference',
-    appealsRoutes.getCriminalOfficeReference,
+    appealsHearingInformationRoutesHandler.getCriminalOfficeReference,
   )
 
   router.post(
     '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/appeals/criminal-office-reference',
-    appealsRoutes.submitCriminalOfficeReference,
+    appealsHearingInformationRoutesHandler.submitCriminalOfficeReference,
   )
 
   router.get(
     '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/appeals/appeal-date',
-    appealsRoutes.getAppealDate,
+    appealsHearingInformationRoutesHandler.getAppealDate,
   )
 
   router.post(
     '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/appeals/appeal-date',
-    appealsRoutes.submitAppealDate,
+    appealsHearingInformationRoutesHandler.submitAppealDate,
   )
 
   router.get(
     '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/appeals/appeal-court',
-    appealsRoutes.getAppealCourt,
+    appealsHearingInformationRoutesHandler.getAppealCourt,
   )
 
   router.post(
     '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/appeals/appeal-court',
-    appealsRoutes.submitAppealCourt,
+    appealsHearingInformationRoutesHandler.submitAppealCourt,
   )
 
   router.get(
     '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/appeals/overall-case-outcome',
-    appealsRoutes.getOverallCaseOutcome,
+    appealsHearingInformationRoutesHandler.getOverallCaseOutcome,
   )
 
   router.post(
     '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/appeals/overall-case-outcome',
-    appealsRoutes.submitOverallCaseOutcome,
+    appealsHearingInformationRoutesHandler.submitOverallCaseOutcome,
   )
 
   router.get(
     '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/appeals/check-hearing-answers',
-    appealsRoutes.getCheckHearingAnswers,
+    appealsHearingInformationRoutesHandler.getCheckHearingAnswers,
   )
 
   router.post(
     '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/appeals/check-hearing-answers',
-    appealsRoutes.submitCheckHearingAnswers,
+    appealsHearingInformationRoutesHandler.submitCheckHearingAnswers,
   )
 
   router.get(
     '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/appeals/record-appeal',
-    appealsRoutes.getRecordAppeals,
+    appealRecordAppealRoutesHandler.getRecordAppeals,
   )
 
   router.post(
     '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/appeals/record-appeal',
-    appealsRoutes.submitRecordAppeals,
+    appealRecordAppealRoutesHandler.submitRecordAppeals,
   )
 
   router.get(
     '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/appeals/offences/:chargeUuid/select-appeal-outcome',
-    appealsRoutes.getSelectOffenceAppealOutcome,
+    appealRecordAppealRoutesHandler.getSelectOffenceAppealOutcome,
   )
 
   router.post(
     '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/appeals/offences/:chargeUuid/select-appeal-outcome',
-    appealsRoutes.submitSelectOffenceAppealOutcome,
+    appealRecordAppealRoutesHandler.submitSelectOffenceAppealOutcome,
   )
 
   router.get(
     '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/appeals/offences/:chargeUuid/cannot-replace-offence',
-    appealsRoutes.getCannotReplaceOffence,
+    appealRecordAppealRoutesHandler.getCannotReplaceOffence,
   )
 
   router.get(
     '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/appeals/upload-appeal-order',
-    appealsRoutes.getUploadAppealOrder,
+    appealDocumentRoutesHandler.getUploadAppealOrder,
   )
 
   router.post(
     '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/appeals/upload-appeal-order',
-    appealsRoutes.submitUploadAppealOrder,
+    appealDocumentRoutesHandler.submitUploadAppealOrder,
   )
 
   router.get(
     '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/appeals/view-appeal-order',
-    appealsRoutes.getViewAppealOrder,
+    appealDocumentRoutesHandler.getViewAppealOrder,
   )
 
   router.get(
     '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/appeals/confirm-view-appeal-order',
-    appealsRoutes.confirmViewAppealOrder,
+    appealDocumentRoutesHandler.confirmViewAppealOrder,
   )
 
   router.get(
     '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/appeals/:documentUuid/delete-document',
-    appealsRoutes.getDeleteDocument,
+    appealDocumentRoutesHandler.getDeleteDocument,
   )
 
   router.post(
     '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/appeals/:documentUuid/delete-document',
-    appealsRoutes.submitDeleteDocument,
+    appealDocumentRoutesHandler.submitDeleteDocument,
   )
 
   router.get(
     '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/appeals/confirmation',
-    appealsRoutes.getConfirmation,
+    appealTaskRoutesHandler.getConfirmation,
   )
 
   router.get(
     '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/appeals/load-hearing-details',
-    appealsRoutes.loadHearingDetails,
+    appealEditRoutesHandler.loadHearingDetails,
   )
 
   router.get(
     '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/appeals/hearing-details',
-    appealsRoutes.getHearingDetails,
+    appealEditRoutesHandler.getHearingDetails,
   )
 
   router.post(
     '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/appeals/hearing-details',
-    appealsRoutes.submitHearingDetails,
+    appealEditRoutesHandler.submitHearingDetails,
   )
 
   router.get(
     '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/appeals/offences/:chargeUuid/check-delete-offence',
-    appealsRoutes.checkDeleteOffence,
+    appealEditRoutesHandler.checkDeleteOffence,
   )
 
   router.get(
     '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/appeals/offences/:chargeUuid/cannot-delete-consecutive-offence',
-    appealsRoutes.getCannotDeleteConsecutiveOffence,
+    appealEditRoutesHandler.getCannotDeleteConsecutiveOffence,
   )
 
   const landingUrl = '/person/:nomsId/review-new-documents/:hmctsHearingId/landing'
@@ -1548,7 +1594,7 @@ export default function routes(services: Services): Router {
 
   router.get(
     '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/appeals/offences/:chargeUuid/cannot-delete-period-length-offence',
-    appealsRoutes.getCannotDeletePeriodLengthOffence,
+    appealEditRoutesHandler.getCannotDeletePeriodLengthOffence,
   )
 
   router.get(

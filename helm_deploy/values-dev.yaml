@@ -30,6 +30,7 @@ generic-service:
     FEATURES_MULTIPLE_OFFENCE_INSTANCES: 'true'
     FEATURES_APPLY_OUTCOME_TO_MULTIPLE_OFFENCES: 'true'
     FEATURES_MISSED_HEARING: 'true'
+    FEATURES_APPEAL_RETRIAL: 'true'
 
   scheduledDowntime:
     enabled: true

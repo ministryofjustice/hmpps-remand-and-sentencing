@@ -13,8 +13,9 @@ import AppealsJourneyUrls from '../../data/AppealsJourneyUrls'
 import AppealsTaskListModel from '../../data/AppealsTaskListModel'
 import { sortByDateDesc } from '../../../utils/utils'
 import { chargeToOffence } from '../../../utils/mappingUtils'
+import TaskRoutesHandler from '../TaskRoutesHandler'
 
-export default class AppealTaskRoutesHandler extends BaseRoutes {
+export default class AppealTaskRoutesHandler extends BaseRoutes implements TaskRoutesHandler {
   constructor(
     courtAppearanceService: CourtAppearanceService,
     offenceService: OffenceService,

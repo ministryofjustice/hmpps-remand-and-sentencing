@@ -1,6 +1,7 @@
 import { RequestHandler } from 'express'
 import type { UrlParameters } from 'models'
 import type {
+  AppealAnyChargesRetrialedForm,
   AppealCourtNameForm,
   AppealDateForm,
   AppealOverallCaseOutcomeForm,
@@ -20,8 +21,15 @@ import trimForm from '../../../utils/trim'
 import { outcomeValueOrLegacy } from '../../../utils/utils'
 import logger from '../../../../logger'
 import JourneyUrls from '../../data/JourneyUrls'
+import AppealsService from '../../../services/appealsService'
+import config from '../../../config'
 
 export default class AppealHearingInformationRoutesHandler extends BaseRoutes {
+  private static readonly anyChargesRetrialedOutcomeUuids = [
+    '019daf9e-0d4d-7282-8293-d929687afe5b',
+    '019daf9f-942d-72fe-bc0a-2d504d86a942',
+  ]
+
   constructor(
     courtAppearanceService: CourtAppearanceService,
     offenceService: OffenceService,
@@ -31,6 +39,7 @@ export default class AppealHearingInformationRoutesHandler extends BaseRoutes {
     documentManagementService: DocumentManagementService,
     courtRegisterService: CourtRegisterService,
     private readonly refDataService: RefDataService,
+    private readonly appealsService: AppealsService,
   ) {
     super(
       courtAppearanceService,
@@ -249,6 +258,17 @@ export default class AppealHearingInformationRoutesHandler extends BaseRoutes {
       req.flash('overallCaseOutcomeForm', { ...overallCaseOutcomeForm })
       return res.redirect(AppealsJourneyUrls.overallCaseOutcome(urlParameters, 'true', submitToCheckAnswers))
     }
+
+    if (
+      config.featureToggles.appealRetrial &&
+      this.isRepeatJourney(urlParameters) &&
+      AppealHearingInformationRoutesHandler.anyChargesRetrialedOutcomeUuids.includes(
+        overallCaseOutcomeForm.overallCaseOutcome,
+      )
+    ) {
+      return res.redirect(AppealsJourneyUrls.anyChargesRetrialed(urlParameters))
+    }
+
     return this.submitRedirect(
       res,
       urlParameters,
@@ -277,6 +297,43 @@ export default class AppealHearingInformationRoutesHandler extends BaseRoutes {
     const urlParameters = req.params as unknown as UrlParameters
     this.courtAppearanceService.setAppearanceInformationAcceptedTrue(req.session, urlParameters)
     return res.redirect(AppealsJourneyUrls.taskList(urlParameters))
+  }
+
+  public getAnyChargesRetrialed: RequestHandler = async (req, res): Promise<void> => {
+    const urlParameters = req.params as unknown as UrlParameters
+    const { username } = res.locals.user
+    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
+    const appearanceOutcome = await this.refDataService.getAppearanceOutcomeByUuid(
+      courtAppearance.appearanceOutcomeUuid,
+      username,
+    )
+    const anyChargesRetrialedForm = (req.flash('anyChargesRetrialedForm')[0] || {}) as AppealAnyChargesRetrialedForm
+
+    const backLink = AppealsJourneyUrls.overallCaseOutcome(urlParameters)
+    return res.render('pages/appeals/any-charges-retrialed', {
+      ...urlParameters,
+      anyChargesRetrialedForm,
+      appearanceOutcome,
+      errors: req.flash('errors') || [],
+      backLink,
+      showHearingDetails: false,
+    })
+  }
+
+  public submitAnyChargesRetrialed: RequestHandler = async (req, res): Promise<void> => {
+    const urlParameters = req.params as unknown as UrlParameters
+    const anyChargesRetrialedForm = trimForm<AppealAnyChargesRetrialedForm>(req.body)
+    const errors = this.appealsService.checkAnyChargesRetrialed(anyChargesRetrialedForm)
+    if (errors.length > 0) {
+      req.flash('errors', errors)
+      req.flash('anyChargesRetrialedForm', { ...anyChargesRetrialedForm })
+      return res.redirect(AppealsJourneyUrls.anyChargesRetrialed(urlParameters, 'true'))
+    }
+
+    if (anyChargesRetrialedForm.anyRetrialed === 'true') {
+      return res.redirect(AppealsJourneyUrls.overallRetrialOutcome(urlParameters))
+    }
+    return res.redirect(AppealsJourneyUrls.checkHearingAnswers(urlParameters))
   }
 
   private submitRedirect(res, urlParameters: UrlParameters, submitToCheckAnswers, fallbackUrl) {

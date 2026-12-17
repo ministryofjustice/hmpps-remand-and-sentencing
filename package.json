@@ -130,7 +130,7 @@
       "js-yaml": "^4.3.3"
     },
     "execa@4.1.0": {
-      "cross-spawn": "^7.0.6"
+      "cross-spawn": "^7.1.2"
     }
   }
 }

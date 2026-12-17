@@ -1,0 +1,50 @@
+{% extends "../../partials/hearingDetailsLayout.njk" %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "components/cancelHearingButton/macro.njk" import cancelToConfirm %}
+
+{% set pageTitle = applicationName + " - Any offences sent to retrial" %}
+
+{% block pageContent %}
+    {{ super() }}
+    <form method="post" autocomplete="off">
+        <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+        {% include "../../partials/hearingCaption.njk" %}
+
+        {{ govukRadios({
+            id: "anyRetrialed",
+            errorMessage: errors | findError('anyRetrialed'),
+            name: "anyRetrialed",
+            fieldset: {
+                legend: {
+                    text: "Within this appeal order, have any of the offences been sent for a retrial?",
+                    isPageHeading: true,
+                    classes: "govuk-fieldset__legend--l"
+                }
+            },
+            hint: {
+                text: appearanceOutcome.outcomeName
+            },
+            items: [
+                {
+                    value: "true",
+                    text: "Yes",
+                    checked: anyChargesRetrialedForm.anyRetrialed === 'true'
+                },
+                {
+                    value: "false",
+                    text: "No",
+                    checked: anyChargesRetrialedForm.anyRetrialed === 'false'
+                }
+            ]
+        }) }}
+
+        <div class="govuk-button-group">
+            {{ govukButton({
+                text: "Continue",
+                attributes: {  'data-qa': 'continue-button' }
+            }) }}
+            {{ cancelToConfirm(nomsId, addOrEditCourtCase, courtCaseReference, addOrEditCourtAppearance, appearanceReference, currentPageUrl) }}
+        </div>
+    </form>
+{% endblock %}

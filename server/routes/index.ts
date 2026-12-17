@@ -152,6 +152,7 @@ export default function routes(services: Services): Router {
     services.documentManagementService,
     services.courtRegisterService,
     services.refDataService,
+    services.appealsService,
   )
 
   const appealRecordAppealRoutesHandler = new AppealRecordAppealRoutesHandler(
@@ -1336,6 +1337,16 @@ export default function routes(services: Services): Router {
   router.post(
     '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/appeals/overall-case-outcome',
     appealsHearingInformationRoutesHandler.submitOverallCaseOutcome,
+  )
+
+  router.get(
+    '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/appeals/any-charges-retrialed',
+    appealsHearingInformationRoutesHandler.getAnyChargesRetrialed,
+  )
+
+  router.post(
+    '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/appeals/any-charges-retrialed',
+    appealsHearingInformationRoutesHandler.submitAnyChargesRetrialed,
   )
 
   router.get(

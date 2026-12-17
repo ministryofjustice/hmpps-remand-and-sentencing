@@ -40,18 +40,18 @@
     "npm": "^11"
   },
   "dependencies": {
-    "@aws-sdk/client-sqs": "^3.1185.0",
+    "@aws-sdk/client-sqs": "^3.1187.0",
     "@microsoft/applicationinsights-clickanalytics-js": "^3.4.6",
     "@microsoft/applicationinsights-web": "^3.4.6",
     "@ministryofjustice/frontend": "^13.0.0",
     "@ministryofjustice/hmpps-auth-clients": "^3.1.0",
-    "@ministryofjustice/hmpps-azure-telemetry": "^1.3.0",
-    "@ministryofjustice/hmpps-court-cases-release-dates-design": "5.5.0",
+    "@ministryofjustice/hmpps-azure-telemetry": "^2.0.0",
+    "@ministryofjustice/hmpps-court-cases-release-dates-design": "5.5.1",
     "@ministryofjustice/hmpps-monitoring": "^2.2.0",
     "@ministryofjustice/hmpps-rest-client": "^2.3.0",
     "accessible-autocomplete": "3.0.2",
     "body-parser": "^2.4.0",
-    "brace-expansion": "^5.1.2",
+    "brace-expansion": "^5.1.4",
     "bunyan": "^1.8.15",
     "bunyan-format": "^0.2.1",
     "compression": "^1.8.2",
@@ -62,7 +62,7 @@
     "express": "^5.3.0",
     "express-session": "^1.19.0",
     "govuk-frontend": "^6.6.0",
-    "helmet": "^8.3.0",
+    "helmet": "^9.0.0",
     "http-errors": "^2.0.1",
     "jwt-decode": "^4.0.0",
     "multer": "^2.5.0",
@@ -79,7 +79,7 @@
     "@hey-api/openapi-ts": "0.99.0",
     "@jgoz/esbuild-plugin-typecheck": "^5.0.0",
     "@ministryofjustice/eslint-config-hmpps": "2.0.0-alpha.3",
-    "@ministryofjustice/frontend-types": "2.1.0",
+    "@ministryofjustice/frontend-types": "2.1.1",
     "@ministryofjustice/hmpps-npm-script-allowlist": "0.1.0",
     "@ministryofjustice/hmpps-precommit-hooks": "^3.1.0",
     "@tsconfig/node24": "^24.0.6",
@@ -102,7 +102,7 @@
     "aws-sdk-client-mock": "^4.1.0",
     "axe-core": "^4.14.1",
     "cheerio": "^1.2.0",
-    "cypress": "^16.5.0",
+    "cypress": "^16.5.1",
     "cypress-axe": "^1.7.0",
     "del": "9.0.1",
     "esbuild": "^0.28.1",
@@ -113,7 +113,7 @@
     "jest-html-reporter": "^4.4.3",
     "jest-junit": "^17.0.0",
     "jsonwebtoken": "^9.0.3",
-    "lint-staged": "^17.6.3",
+    "lint-staged": "^17.7.0",
     "nock": "^15.0.7",
     "supertest": "^7.3.2",
     "ts-jest": "^29.4.15",
@@ -122,6 +122,11 @@
   "overrides": {
     "cypress-axe": {
       "cypress": "$cypress"
+    },
+    "cross-spawn": "^7.1.2",
+    "tar": "^8.1.5",
+    "@hey-api/json-schema-ref-parser": {
+      "js-yaml": "^4.3.3"
     }
   }
 }

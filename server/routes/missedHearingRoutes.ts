@@ -64,7 +64,7 @@ export default class MissedHearingRoutes extends BaseRoutes {
       username,
     )
     const hearings = [previousHearing, nextHearing]
-    const charges = this.getCharges(previousHearing, nextHearing)
+    const charges = this.getEligibleCharges(courtAppearance.warrantDate, previousHearing, nextHearing)
     const offenceDescriptions = charges
       .filter(charge => charge.legacyData?.offenceDescription)
       .map(charge => [charge.offenceCode, charge.legacyData.offenceDescription]) as [string, string][]
@@ -106,7 +106,7 @@ export default class MissedHearingRoutes extends BaseRoutes {
       courtAppearance.warrantDate,
       username,
     )
-    const selectedOffences = this.getCharges(previousHearing, nextHearing)
+    const selectedOffences = this.getEligibleCharges(courtAppearance.warrantDate, previousHearing, nextHearing)
       .filter(charge => submitted.includes(charge.chargeUuid))
       .map((charge, index) => ({ ...chargeToOffence(charge, index), sentence: undefined, outcomeUuid: undefined }))
 
@@ -124,16 +124,20 @@ export default class MissedHearingRoutes extends BaseRoutes {
     )
   }
 
-  private getSelectableHearings(allAppearances: CourtAppearance[], missedHearingDate: Date): SelectableHearings {
-    const allDateSortedAppearances: CourtAppearance[] = [...allAppearances].sort((a, b) =>
-      dayjs(a.appearanceDate).diff(dayjs(b.appearanceDate)),
-    )
+  public getSelectableHearings(allAppearances: CourtAppearance[], missedHearingDate: Date): SelectableHearings {
+    const dateSortedAppearancesWithFilteredCharges = [...allAppearances]
+      .map((appearance: CourtAppearance) => ({
+        ...appearance,
+        charges: this.filterByOffenceStartDateAfterMissedHearing(missedHearingDate, appearance.charges),
+      }))
+      .sort((a, b) => dayjs(a.appearanceDate).diff(dayjs(b.appearanceDate)))
+
     // Get first hearing on or before the missedHearingDate
-    const previousAppearance = allDateSortedAppearances
+    const previousAppearance = dateSortedAppearancesWithFilteredCharges
       .filter(appearance => !dayjs(appearance.appearanceDate).isAfter(missedHearingDate, 'day'))
       .at(-1)
     // Get first hearing after the missedHearingDate
-    const nextAppearance = allDateSortedAppearances.find(appearance =>
+    const nextAppearance = dateSortedAppearancesWithFilteredCharges.find(appearance =>
       dayjs(appearance.appearanceDate).isAfter(missedHearingDate, 'day'),
     )
 
@@ -160,8 +164,19 @@ export default class MissedHearingRoutes extends BaseRoutes {
     return this.getSelectableHearings(courtCase.appearances, dayjs(warrantDate).toDate())
   }
 
-  private getCharges = (...hearings: (SelectableHearing | null)[]): Charge[] =>
-    hearings.flatMap(hearing => hearing?.charges ?? [])
+  public getEligibleCharges = (missedHearingDate: Date, ...hearings: (SelectableHearing | null)[]): Charge[] => {
+    return hearings.flatMap(hearing =>
+      this.filterByOffenceStartDateAfterMissedHearing(missedHearingDate, hearing?.charges),
+    )
+  }
+
+  private filterByOffenceStartDateAfterMissedHearing(missedHearingDate: Date, charges: Charge[]): Charge[] {
+    return (
+      charges?.filter(
+        charge => !charge.offenceStartDate || !dayjs(charge.offenceStartDate).isAfter(missedHearingDate, 'day'),
+      ) ?? []
+    )
+  }
 
   private filterByInterimChargeHearing = (
     appearance: CourtAppearance,

@@ -270,4 +270,61 @@ describe('GET Select missed hearing offences', () => {
         expect($('input[type=checkbox]').length).toBe(0)
       })
   })
+
+  it('should hide offences with a start date after the missed hearing date', () => {
+    defaultServices.remandAndSentencingService.getCourtCaseDetails.mockResolvedValue({
+      appearances: [
+        {
+          appearanceUuid: 'before',
+          appearanceDate: '2025-05-01',
+          courtCode: 'ACCRYC',
+          charges: [
+            {
+              chargeUuid: 'earlier-charge',
+              offenceCode: 'CJ88001',
+              offenceStartDate: '2025-05-01',
+              outcome: { dispositionCode: 'INTERIM' },
+            },
+            {
+              chargeUuid: 'same-day-charge',
+              offenceCode: 'CJ88001',
+              offenceStartDate: '2025-06-15',
+              outcome: { dispositionCode: 'INTERIM' },
+            },
+            {
+              chargeUuid: 'later-charge',
+              offenceCode: 'CJ88001',
+              offenceStartDate: '2025-06-16',
+              outcome: { dispositionCode: 'INTERIM' },
+            },
+          ],
+        },
+        {
+          appearanceUuid: 'after',
+          appearanceDate: '2025-07-01',
+          courtCode: 'ACCRYC',
+          charges: [
+            {
+              chargeUuid: 'later-charge-on-next',
+              offenceCode: 'CJ88001',
+              offenceStartDate: '2025-06-30',
+              outcome: { dispositionCode: 'INTERIM' },
+            },
+          ],
+        },
+      ],
+    } as CourtCase)
+
+    return request(app)
+      .get(selectOffencesUrl)
+      .expect('Content-Type', /html/)
+      .expect(res => {
+        const $ = cheerio.load(res.text)
+        expect($('[data-qa=previous-hearing-offences] [data-qa=offence-checkbox-earlier-charge]').length).toBe(1)
+        expect($('[data-qa=previous-hearing-offences] [data-qa=offence-checkbox-same-day-charge]').length).toBe(1)
+        expect($('[data-qa=offence-checkbox-later-charge]').length).toBe(0)
+        expect($('[data-qa=offence-checkbox-later-charge-on-next]').length).toBe(0)
+        expect($('[data-qa=next-hearing-no-offences]').text()).toContain('There are no available offences to select')
+      })
+  })
 })

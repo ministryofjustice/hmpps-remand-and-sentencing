@@ -1,5 +1,7 @@
+import type { AppealAnyChargesRetrialedForm } from 'forms'
 import RemandAndSentencingApiClient from '../data/remandAndSentencingApiClient'
 import logger from '../../logger'
+import validate from '../validation/validation'
 
 export default class AppealsService {
   constructor(private readonly remandAndSentencingApiClient: RemandAndSentencingApiClient) {}
@@ -41,5 +43,18 @@ export default class AppealsService {
       )
       return false
     }
+  }
+
+  public checkAnyChargesRetrialed(anyChargesRetrialedForm: AppealAnyChargesRetrialedForm): {
+    text?: string
+    html?: string
+    href: string
+  }[] {
+    const errors = validate(
+      anyChargesRetrialedForm,
+      { anyRetrialed: 'required' },
+      { 'required.anyRetrialed': 'You must select whether any of the offences have been sent to retrial' },
+    )
+    return errors
   }
 }

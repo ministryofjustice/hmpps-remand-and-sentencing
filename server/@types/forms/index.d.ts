@@ -296,6 +296,10 @@ declare module 'forms' {
     finishedRecordAppeal?: string
   }
 
+  export interface AppealAnyChargesRetrialedForm {
+    anyRetrialed?: string
+  }
+
   export interface BreachTypeForm {
     breachType?: string
   }

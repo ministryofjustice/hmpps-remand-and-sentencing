@@ -25,6 +25,14 @@ export default class AppealsJourneyUrls {
     return `${AppealsJourneyUrls.basePath(urlParameters)}/overall-case-outcome${AppealsJourneyUrls.getQueryParameters(hasErrors, submitToCheckAnswers)}`
   }
 
+  static anyChargesRetrialed = (urlParameters: UrlParameters, hasErrors?: string) => {
+    return `${AppealsJourneyUrls.basePath(urlParameters)}/any-charges-retrialed${AppealsJourneyUrls.getQueryParameters(hasErrors)}`
+  }
+
+  static overallRetrialOutcome = (urlParameters: UrlParameters, hasErrors?: string, submitToCheckAnswers?: string) => {
+    return `${AppealsJourneyUrls.basePath(urlParameters)}/overall-retrial-outcome${AppealsJourneyUrls.getQueryParameters(hasErrors, submitToCheckAnswers)}`
+  }
+
   static checkHearingAnswers = (urlParameters: UrlParameters) => {
     return `${AppealsJourneyUrls.basePath(urlParameters)}/check-hearing-answers`
   }

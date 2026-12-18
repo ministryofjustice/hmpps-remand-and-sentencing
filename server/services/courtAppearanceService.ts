@@ -3,7 +3,6 @@ import type {
   AppealCourtNameForm,
   AppealDateForm,
   AppealOverallCaseOutcomeForm,
-  AppealOverallRetrialOutcomeForm,
   BreachCourtNameForm,
   BreachDateForm,
   BreachOffenceDateForm,

@@ -6,6 +6,7 @@ import type {
   AppealDateForm,
   AppealOverallCaseOutcomeForm,
   AppealOverallRetrialOutcomeForm,
+  AppealRetrialOutcomeAppliedAllForm,
   CriminalOfficeReferenceForm,
 } from 'forms'
 import AuditService from '../../../services/auditService'
@@ -347,7 +348,7 @@ export default class AppealHearingInformationRoutesHandler extends BaseRoutes {
     const { submitToCheckAnswers, backTo } = req.query as { submitToCheckAnswers: string; backTo: string }
     let overallRetrialOutcomeForm = (req.flash('overallRetrialOutcomeForm')[0] || {}) as AppealOverallRetrialOutcomeForm
     const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
-    const { courtAppearance: retrialCourtAppearance } = this.courtAppearanceService.getSessionRetrialCourtAppearance(
+    const { retrialAppearance: retrialCourtAppearance } = this.courtAppearanceService.getSessionRetrialCourtAppearance(
       req.session,
       urlParameters,
     )
@@ -359,7 +360,9 @@ export default class AppealHearingInformationRoutesHandler extends BaseRoutes {
     const { appearanceOutcomeUuid } = courtAppearance
     const caseOutcomes = await this.refDataService.getAllAppearanceOutcomes(req.user.username)
     const outcomes = caseOutcomes
-      .filter(caseOutcome => caseOutcome.outcomeType === 'REMAND')
+      .filter(caseOutcome =>
+        ['REMAND', 'BAIL'].some(expectedOutcomeType => expectedOutcomeType === caseOutcome.outcomeType),
+      )
       .sort((a, b) => a.displayOrder - b.displayOrder)
     const courtAppearanceOutcome = caseOutcomes.find(caseOutcome => caseOutcome.outcomeUuid === appearanceOutcomeUuid)
 
@@ -400,8 +403,65 @@ export default class AppealHearingInformationRoutesHandler extends BaseRoutes {
       res,
       urlParameters,
       submitToCheckAnswers,
-      AppealsJourneyUrls.retrialOutcomeSameForAllOffences(urlParameters, undefined, submitToCheckAnswers, backTo),
+      AppealsJourneyUrls.retrialOutcomeAppliedAll(urlParameters, undefined, undefined, backTo),
     )
+  }
+
+  public getRetrialOutcomeAppliedAll: RequestHandler = async (req, res): Promise<void> => {
+    const urlParameters = req.params as unknown as UrlParameters
+    const { submitToCheckAnswers, backTo } = req.query as { submitToCheckAnswers: string; backTo: string }
+    const { username } = res.locals.user
+    const { retrialAppearance } = this.courtAppearanceService.getSessionRetrialCourtAppearance(
+      req.session,
+      urlParameters,
+    )
+    const retrialOutcome = await this.refDataService.getAppearanceOutcomeByUuid(
+      retrialAppearance.appearanceOutcomeUuid,
+      username,
+    )
+    let retrialOutcomeAppliedAllForm = (req.flash('retrialOutcomeAppliedAllForm')[0] ||
+      {}) as AppealRetrialOutcomeAppliedAllForm
+
+    if (Object.keys(retrialOutcomeAppliedAllForm).length === 0) {
+      retrialOutcomeAppliedAllForm = {
+        outcomeAppliedAll: retrialAppearance.caseOutcomeAppliedAll,
+      }
+    }
+
+    let backLink = AppealsJourneyUrls.overallRetrialOutcome(urlParameters, undefined, undefined, backTo)
+
+    if (submitToCheckAnswers) {
+      backLink = AppealsJourneyUrls.hearingDetails(urlParameters)
+    }
+
+    return res.render('pages/appeals/retrial-outcome-applied-all', {
+      ...urlParameters,
+      retrialOutcomeAppliedAllForm,
+      retrialOutcome,
+      errors: req.flash('errors') || [],
+      backLink,
+      showHearingDetails: false,
+    })
+  }
+
+  public submitRetrialOutcomeAppliedAll: RequestHandler = async (req, res): Promise<void> => {
+    const urlParameters = req.params as unknown as UrlParameters
+    const { submitToCheckAnswers, backTo } = req.query as { submitToCheckAnswers: string; backTo: string }
+    const retrialOutcomeAppliedAllForm = trimForm<AppealRetrialOutcomeAppliedAllForm>(req.body)
+    const errors = this.appealsService.setRetrialOutcomeAppliedAll(
+      req.session,
+      urlParameters,
+      retrialOutcomeAppliedAllForm,
+    )
+    if (errors.length > 0) {
+      req.flash('errors', errors)
+      req.flash('retrialOutcomeAppliedAllForm', { ...retrialOutcomeAppliedAllForm })
+      return res.redirect(
+        AppealsJourneyUrls.retrialOutcomeAppliedAll(urlParameters, 'true', submitToCheckAnswers, backTo),
+      )
+    }
+
+    return res.redirect(AppealsJourneyUrls.checkHearingAnswers(urlParameters))
   }
 
   private submitRedirect(res, urlParameters: UrlParameters, submitToCheckAnswers, fallbackUrl) {

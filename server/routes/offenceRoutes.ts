@@ -3349,7 +3349,7 @@ export default class OffenceRoutes extends BaseRoutes {
           if (outcome.outcomeType === 'SENTENCING') {
             return [unchangedList, [...custodialList, { ...offence, index }], nonCustodialList]
           }
-          if (outcome.outcomeType === 'NON_CUSTODIAL') {
+          if (['NON_CUSTODIAL', 'BAIL'].includes(outcome.outcomeType)) {
             return [unchangedList, custodialList, [...nonCustodialList, { ...offence, index }]]
           }
         }

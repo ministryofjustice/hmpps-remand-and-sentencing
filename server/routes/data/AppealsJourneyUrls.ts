@@ -38,13 +38,13 @@ export default class AppealsJourneyUrls {
     return `${AppealsJourneyUrls.basePath(urlParameters)}/overall-retrial-outcome${AppealsJourneyUrls.getQueryParameters(hasErrors, submitToCheckAnswers, backTo)}`
   }
 
-  static retrialOutcomeSameForAllOffences = (
+  static retrialOutcomeAppliedAll = (
     urlParameters: UrlParameters,
     hasErrors?: string,
     submitToCheckAnswers?: string,
     backTo?: string,
   ) => {
-    return `${AppealsJourneyUrls.basePath(urlParameters)}/overall-retrial-outcome${AppealsJourneyUrls.getQueryParameters(hasErrors, submitToCheckAnswers, backTo)}`
+    return `${AppealsJourneyUrls.basePath(urlParameters)}/retrial-outcome-applied-all${AppealsJourneyUrls.getQueryParameters(hasErrors, submitToCheckAnswers, backTo)}`
   }
 
   static checkHearingAnswers = (urlParameters: UrlParameters) => {

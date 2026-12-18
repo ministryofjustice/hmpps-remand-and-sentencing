@@ -460,7 +460,7 @@ export default class CourtAppearanceService {
 
       const appearanceOutcome = await this.refDataService.getAppearanceOutcomeByUuid(appearanceOutcomeUuid, username)
 
-      if (appearanceOutcome.outcomeType === 'NON_CUSTODIAL') {
+      if (['NON_CUSTODIAL', 'BAIL'].includes(appearanceOutcome.outcomeType)) {
         const chargeOutcomeUuids = courtAppearance.offences
           .filter(offence => offence.outcomeUuid)
           .map(offence => offence.outcomeUuid)
@@ -1001,7 +1001,7 @@ export default class CourtAppearanceService {
   getSessionRetrialCourtAppearance(
     session: Partial<SessionData>,
     urlParameters: UrlParameters,
-  ): { courtAppearance: CourtAppearance; urlParameters: UrlParameters } {
+  ): { retrialAppearance: CourtAppearance; urlParameters: UrlParameters } {
     const sessionCourtApperance = this.getSessionCourtAppearance(session, urlParameters)
     let retrialUrlParameters: UrlParameters = {
       ...urlParameters,
@@ -1016,7 +1016,7 @@ export default class CourtAppearanceService {
       }
     }
     return {
-      courtAppearance: this.getSessionCourtAppearance(session, retrialUrlParameters),
+      retrialAppearance: this.getSessionCourtAppearance(session, retrialUrlParameters),
       urlParameters: retrialUrlParameters,
     }
   }

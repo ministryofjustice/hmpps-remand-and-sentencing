@@ -153,15 +153,15 @@ export default class RefDataService {
       appearanceOutcomePromise,
       this.getAllChargeOutcomes(username),
     ])
-    let outcomeTypes = ['REMAND', 'NON_CUSTODIAL']
+    let outcomeTypes = ['REMAND', 'BAIL', 'NON_CUSTODIAL']
     let includeReplacedWithAnother = false
-    if (appearanceOutcome.outcomeType === 'NON_CUSTODIAL') {
-      outcomeTypes = ['NON_CUSTODIAL']
+    if (['NON_CUSTODIAL', 'BAIL'].includes(appearanceOutcome.outcomeType)) {
+      outcomeTypes = ['NON_CUSTODIAL', 'BAIL']
     } else if (appearanceOutcome.outcomeType === 'SENTENCING') {
-      outcomeTypes = ['SENTENCING', 'NON_CUSTODIAL']
+      outcomeTypes = ['SENTENCING', 'NON_CUSTODIAL', 'BAIL']
     } else if (appearanceOutcome.outcomeType === 'APPEAL') {
       if (isReplacingOffence) {
-        outcomeTypes = ['SENTENCING', 'NON_CUSTODIAL']
+        outcomeTypes = ['SENTENCING', 'NON_CUSTODIAL', 'BAIL']
       } else {
         includeReplacedWithAnother = true
         outcomeTypes = ['APPEAL']
@@ -177,8 +177,8 @@ export default class RefDataService {
       )
       .sort((a, b) => a.displayOrder - b.displayOrder)
 
-    const primaryOutcomes = allOutcomes.filter(o => o.outcomeType !== 'NON_CUSTODIAL')
-    const nonCustodialOutcomes = allOutcomes.filter(o => o.outcomeType === 'NON_CUSTODIAL')
+    const primaryOutcomes = allOutcomes.filter(o => !['NON_CUSTODIAL', 'BAIL'].includes(o.outcomeType))
+    const nonCustodialOutcomes = allOutcomes.filter(o => ['NON_CUSTODIAL', 'BAIL'].includes(o.outcomeType))
     return { primaryOutcomes, nonCustodialOutcomes, allOutcomes }
   }
 

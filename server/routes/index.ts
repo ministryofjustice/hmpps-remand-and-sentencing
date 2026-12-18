@@ -1360,6 +1360,16 @@ export default function routes(services: Services): Router {
   )
 
   router.get(
+    '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/appeals/retrial-outcome-applied-all',
+    appealsHearingInformationRoutesHandler.getRetrialOutcomeAppliedAll,
+  )
+
+  router.post(
+    '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/appeals/retrial-outcome-applied-all',
+    appealsHearingInformationRoutesHandler.submitRetrialOutcomeAppliedAll,
+  )
+
+  router.get(
     '/person/:nomsId/:addOrEditCourtCase/:courtCaseReference/:addOrEditCourtAppearance/:appearanceReference/appeals/check-hearing-answers',
     appealsHearingInformationRoutesHandler.getCheckHearingAnswers,
   )

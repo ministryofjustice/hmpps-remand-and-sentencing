@@ -1,0 +1,50 @@
+{% extends "../../partials/hearingDetailsLayout.njk" %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "components/cancelHearingButton/macro.njk" import cancelToConfirm %}
+
+{% set pageTitle = applicationName + " - retrial outcome same for all offences" %}
+
+{% block pageContent %}
+    {{ super() }}
+    <form method="post" autocomplete="off">
+        <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+        {% include "../../partials/hearingCaption.njk" %}
+
+        {{ govukRadios({
+            id: "outcomeAppliedAll",
+            errorMessage: errors | findError('outcomeAppliedAll'),
+            name: "outcomeAppliedAll",
+            fieldset: {
+                legend: {
+                    text: "Is the outcome the same for all offences?",
+                    isPageHeading: true,
+                    classes: "govuk-fieldset__legend--l"
+                }
+            },
+            hint: {
+                text: retrialOutcome.outcomeName
+            },
+            items: [
+                {
+                    value: "true",
+                    text: "Yes",
+                    checked: retrialOutcomeAppliedAllForm.outcomeAppliedAll === 'true'
+                },
+                {
+                    value: "false",
+                    text: "No",
+                    checked: retrialOutcomeAppliedAllForm.outcomeAppliedAll === 'false'
+                }
+            ]
+        }) }}
+
+        <div class="govuk-button-group">
+            {{ govukButton({
+                text: "Continue",
+                attributes: {  'data-qa': 'continue-button' }
+            }) }}
+            {{ cancelToConfirm(nomsId, addOrEditCourtCase, courtCaseReference, addOrEditCourtAppearance, appearanceReference, currentPageUrl) }}
+        </div>
+    </form>
+{% endblock %}

@@ -304,6 +304,10 @@ declare module 'forms' {
     overallRetrialOutcome?: string
   }
 
+  export interface AppealRetrialOutcomeAppliedAllForm {
+    outcomeAppliedAll?: string
+  }
+
   export interface BreachTypeForm {
     breachType?: string
   }

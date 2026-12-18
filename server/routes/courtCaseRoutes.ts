@@ -1808,7 +1808,9 @@ export default class CourtCaseRoutes extends BaseRoutes {
     const caseOutcomes = await this.refDataService.getAllAppearanceOutcomes(req.user.username)
     const [subListOutcomes, mainOutcomes] = caseOutcomes
       .filter(caseOutcome =>
-        ['REMAND', 'NON_CUSTODIAL'].some(expectedOutcomeType => expectedOutcomeType === caseOutcome.outcomeType),
+        ['REMAND', 'BAIL', 'NON_CUSTODIAL'].some(
+          expectedOutcomeType => expectedOutcomeType === caseOutcome.outcomeType,
+        ),
       )
       .sort((a, b) => a.displayOrder - b.displayOrder)
       .reduce(

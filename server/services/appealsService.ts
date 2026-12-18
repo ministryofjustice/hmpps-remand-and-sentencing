@@ -1,4 +1,8 @@
-import type { AppealAnyChargesRetrialedForm, AppealOverallRetrialOutcomeForm } from 'forms'
+import type {
+  AppealAnyChargesRetrialedForm,
+  AppealOverallRetrialOutcomeForm,
+  AppealRetrialOutcomeAppliedAllForm,
+} from 'forms'
 import type { SessionData } from 'express-session'
 import type { UrlParameters } from 'models'
 import RemandAndSentencingApiClient from '../data/remandAndSentencingApiClient'
@@ -100,7 +104,7 @@ export default class AppealsService {
     )
     if (errors.length === 0) {
       const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(session, urlParameters)
-      const { courtAppearance: retrialCourtAppearance, urlParameters: retrialUrlParameters } =
+      const { retrialAppearance: retrialCourtAppearance, urlParameters: retrialUrlParameters } =
         this.courtAppearanceService.getSessionRetrialCourtAppearance(session, urlParameters)
       retrialCourtAppearance.appearanceOutcomeUuid = appealOverallRetrialOutcomeForm.overallRetrialOutcome
       this.courtAppearanceService.setSessionCourtAppearance(session, retrialUrlParameters, retrialCourtAppearance)
@@ -110,6 +114,34 @@ export default class AppealsService {
       }
       this.courtAppearanceService.setSessionCourtAppearance(session, urlParameters, courtAppearance)
     }
+    return errors
+  }
+
+  setRetrialOutcomeAppliedAll(
+    session: Partial<SessionData>,
+    urlParameters: UrlParameters,
+    retrialOutcomeAppliedAllForm: AppealRetrialOutcomeAppliedAllForm,
+  ): {
+    text?: string
+    html?: string
+    href: string
+  }[] {
+    const errors = validate(
+      retrialOutcomeAppliedAllForm,
+      {
+        outcomeAppliedAll: 'required',
+      },
+      {
+        'required.outcomeAppliedAll': 'You must select the overall remand or bail outcome ',
+      },
+    )
+    if (errors.length === 0) {
+      const { retrialAppearance, urlParameters: retrialUrlParameters } =
+        this.courtAppearanceService.getSessionRetrialCourtAppearance(session, urlParameters)
+      retrialAppearance.caseOutcomeAppliedAll = retrialOutcomeAppliedAllForm.outcomeAppliedAll
+      this.courtAppearanceService.setSessionCourtAppearance(session, retrialUrlParameters, retrialAppearance)
+    }
+
     return errors
   }
 }

@@ -45,6 +45,10 @@ declare module 'models' {
     hmctsCourtHearingId?: string
     initialPrepopulatedHmctsAppearanceInformationDataValid?: boolean
     initialPrepopulatedHmctsOverallWarrantInformationDatavalid?: boolean
+    retrialAppearance?: {
+      courtCaseUuid: string
+      appearanceUuid: string
+    }
   }
 
   export interface Offence {
@@ -72,6 +76,7 @@ declare module 'models' {
     hmctsChargeId?: string
     offenceValue?: number
     hasOffenceValue?: string
+    retrialChargeUuid?: string
   }
 
   export interface Sentence {

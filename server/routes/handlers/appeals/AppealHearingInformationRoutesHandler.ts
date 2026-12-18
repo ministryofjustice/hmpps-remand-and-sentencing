@@ -5,6 +5,7 @@ import type {
   AppealCourtNameForm,
   AppealDateForm,
   AppealOverallCaseOutcomeForm,
+  AppealOverallRetrialOutcomeForm,
   CriminalOfficeReferenceForm,
 } from 'forms'
 import AuditService from '../../../services/auditService'
@@ -23,12 +24,10 @@ import logger from '../../../../logger'
 import JourneyUrls from '../../data/JourneyUrls'
 import AppealsService from '../../../services/appealsService'
 import config from '../../../config'
+import { ANY_CHARGES_RETRIALED_OUTCOME_UUIDS, OVERALL_RETRIAL_ORDERED_OUTCOME_UUID } from '../../../utils/constants'
 
 export default class AppealHearingInformationRoutesHandler extends BaseRoutes {
-  private static readonly anyChargesRetrialedOutcomeUuids = [
-    '019daf9e-0d4d-7282-8293-d929687afe5b',
-    '019daf9f-942d-72fe-bc0a-2d504d86a942',
-  ]
+  private static readonly backToAnyChargesRetrialed = 'anyChargesRetrialed'
 
   constructor(
     courtAppearanceService: CourtAppearanceService,
@@ -259,14 +258,14 @@ export default class AppealHearingInformationRoutesHandler extends BaseRoutes {
       return res.redirect(AppealsJourneyUrls.overallCaseOutcome(urlParameters, 'true', submitToCheckAnswers))
     }
 
-    if (
-      config.featureToggles.appealRetrial &&
-      this.isRepeatJourney(urlParameters) &&
-      AppealHearingInformationRoutesHandler.anyChargesRetrialedOutcomeUuids.includes(
-        overallCaseOutcomeForm.overallCaseOutcome,
-      )
-    ) {
-      return res.redirect(AppealsJourneyUrls.anyChargesRetrialed(urlParameters))
+    if (config.featureToggles.appealRetrial && this.isRepeatJourney(urlParameters)) {
+      if (ANY_CHARGES_RETRIALED_OUTCOME_UUIDS.includes(overallCaseOutcomeForm.overallCaseOutcome)) {
+        return res.redirect(AppealsJourneyUrls.anyChargesRetrialed(urlParameters))
+      }
+
+      if (overallCaseOutcomeForm.overallCaseOutcome === OVERALL_RETRIAL_ORDERED_OUTCOME_UUID) {
+        return res.redirect(AppealsJourneyUrls.overallRetrialOutcome(urlParameters))
+      }
     }
 
     return this.submitRedirect(
@@ -331,9 +330,78 @@ export default class AppealHearingInformationRoutesHandler extends BaseRoutes {
     }
 
     if (anyChargesRetrialedForm.anyRetrialed === 'true') {
-      return res.redirect(AppealsJourneyUrls.overallRetrialOutcome(urlParameters))
+      return res.redirect(
+        AppealsJourneyUrls.overallRetrialOutcome(
+          urlParameters,
+          undefined,
+          undefined,
+          AppealHearingInformationRoutesHandler.backToAnyChargesRetrialed,
+        ),
+      )
     }
     return res.redirect(AppealsJourneyUrls.checkHearingAnswers(urlParameters))
+  }
+
+  public getOverallRetrialOutcome: RequestHandler = async (req, res): Promise<void> => {
+    const urlParameters = req.params as unknown as UrlParameters
+    const { submitToCheckAnswers, backTo } = req.query as { submitToCheckAnswers: string; backTo: string }
+    let overallRetrialOutcomeForm = (req.flash('overallRetrialOutcomeForm')[0] || {}) as AppealOverallRetrialOutcomeForm
+    const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(req.session, urlParameters)
+    const { courtAppearance: retrialCourtAppearance } = this.courtAppearanceService.getSessionRetrialCourtAppearance(
+      req.session,
+      urlParameters,
+    )
+    if (Object.keys(overallRetrialOutcomeForm).length === 0) {
+      overallRetrialOutcomeForm = {
+        overallRetrialOutcome: `${retrialCourtAppearance.appearanceOutcomeUuid}`,
+      }
+    }
+    const { appearanceOutcomeUuid } = courtAppearance
+    const caseOutcomes = await this.refDataService.getAllAppearanceOutcomes(req.user.username)
+    const outcomes = caseOutcomes
+      .filter(caseOutcome => caseOutcome.outcomeType === 'REMAND')
+      .sort((a, b) => a.displayOrder - b.displayOrder)
+    const courtAppearanceOutcome = caseOutcomes.find(caseOutcome => caseOutcome.outcomeUuid === appearanceOutcomeUuid)
+
+    let backLink = AppealsJourneyUrls.overallCaseOutcome(urlParameters)
+    if (submitToCheckAnswers) {
+      backLink = AppealsJourneyUrls.checkHearingAnswers(urlParameters)
+    } else if (backTo === AppealHearingInformationRoutesHandler.backToAnyChargesRetrialed) {
+      backLink = AppealsJourneyUrls.anyChargesRetrialed(urlParameters)
+    }
+    return res.render('pages/appeals/overall-retrial-outcome', {
+      ...urlParameters,
+      overallRetrialOutcomeForm,
+      courtAppearanceOutcome,
+      outcomes,
+      errors: req.flash('errors') || [],
+      backLink,
+      showHearingDetails: false,
+    })
+  }
+
+  public submitOverallRetrialOutcome: RequestHandler = async (req, res): Promise<void> => {
+    const urlParameters = req.params as unknown as UrlParameters
+    const { submitToCheckAnswers, backTo } = req.query as { submitToCheckAnswers: string; backTo: string }
+    const appealOverallRetrialOutcomeForm = trimForm<AppealOverallRetrialOutcomeForm>(req.body)
+    const errors = this.courtAppearanceService.setAppealRetrialOutcome(
+      req.session,
+      urlParameters,
+      appealOverallRetrialOutcomeForm,
+    )
+
+    if (errors.length > 0) {
+      req.flash('errors', errors)
+      req.flash('appealOverallRetrialOutcomeForm', { ...appealOverallRetrialOutcomeForm })
+      return res.redirect(AppealsJourneyUrls.overallRetrialOutcome(urlParameters, 'true', submitToCheckAnswers, backTo))
+    }
+
+    return this.submitRedirect(
+      res,
+      urlParameters,
+      submitToCheckAnswers,
+      AppealsJourneyUrls.retrialOutcomeSameForAllOffences(urlParameters, undefined, submitToCheckAnswers, backTo),
+    )
   }
 
   private submitRedirect(res, urlParameters: UrlParameters, submitToCheckAnswers, fallbackUrl) {

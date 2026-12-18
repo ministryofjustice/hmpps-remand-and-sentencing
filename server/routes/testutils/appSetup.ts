@@ -74,7 +74,7 @@ export const defaultServices = {
   courtCasesReleaseDatesService: new CourtCasesReleaseDatesService(null) as jest.Mocked<CourtCasesReleaseDatesService>,
   refDataService: new RefDataService(null) as jest.Mocked<RefDataService>,
   courtDataIngestionService: new CourtDataIngestionService(null) as jest.Mocked<CourtDataIngestionService>,
-  appealsService: new AppealsService(null) as jest.Mocked<AppealsService>,
+  appealsService: new AppealsService(null, null) as jest.Mocked<AppealsService>,
 }
 
 export const user: HmppsUser = {

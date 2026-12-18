@@ -1,0 +1,50 @@
+{% extends "../../partials/hearingDetailsLayout.njk" %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "components/cancelHearingButton/macro.njk" import cancelToConfirm %}
+
+{% set pageTitle = applicationName + " - Add appeal overall retrial outcome" %}
+
+{% set radiosData = {
+    id: "overallRetrialOutcome",
+    errorMessage: errors | findError('overallRetrialOutcome'),
+    name: "overallRetrialOutcome",
+    fieldset: {
+        legend: {
+            text: "Select the overall outcome for the retrial",
+            isPageHeading: true,
+            classes: "govuk-fieldset__legend--l"
+        }
+    },
+    hint: {
+        text: courtAppearanceOutcome.outcomeName
+    },
+    items: []
+} %}
+
+{% for caseOutcome in outcomes %}
+    {%- set caseOutcomeRow = {
+        value: caseOutcome.outcomeUuid,
+        text: caseOutcome.outcomeName,
+        checked: caseOutcome.outcomeUuid === overallRetrialOutcomeForm.overallRetrialOutcome
+    } -%}
+    {{ radiosData.items.push(caseOutcomeRow) }}
+{% endfor %}
+
+{% block pageContent %}
+    {{ super() }}
+    <form method="post" autocomplete="off">
+        <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+        {% include "../../partials/hearingCaption.njk" %}
+
+        {{ govukRadios(radiosData) }}
+
+        <div class="govuk-button-group">
+            {{ govukButton({
+                text: "Continue",
+                attributes: {  'data-qa': 'continue-button' }
+            }) }}
+            {{ cancelToConfirm(nomsId, addOrEditCourtCase, courtCaseReference, addOrEditCourtAppearance, appearanceReference, currentPageUrl) }}
+        </div>
+    </form>
+{% endblock %}

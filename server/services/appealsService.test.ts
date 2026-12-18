@@ -1,10 +1,13 @@
 import RemandAndSentencingApiClient from '../data/remandAndSentencingApiClient'
 import AppealsService from './appealsService'
+import CourtAppearanceService from './courtAppearanceService'
 
 jest.mock('../data/remandAndSentencingApiClient')
+jest.mock('./courtAppearanceService')
 
 describe('Appeals service', () => {
   let remandAndSentencingApiClient: jest.Mocked<RemandAndSentencingApiClient>
+  let courtAppearanceService: jest.Mocked<CourtAppearanceService>
   let appealsService: AppealsService
 
   beforeEach(() => {
@@ -12,7 +15,8 @@ describe('Appeals service', () => {
       getCourtCaseByUuid: jest.fn(),
       hasSentenceVariedChargeOutcomeData: jest.fn(),
     } as unknown as jest.Mocked<RemandAndSentencingApiClient>
-    appealsService = new AppealsService(remandAndSentencingApiClient)
+    courtAppearanceService = new CourtAppearanceService(null, null) as jest.Mocked<CourtAppearanceService>
+    appealsService = new AppealsService(remandAndSentencingApiClient, courtAppearanceService)
   })
 
   describe('showImportantInformation', () => {

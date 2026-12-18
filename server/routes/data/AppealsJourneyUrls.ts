@@ -29,8 +29,22 @@ export default class AppealsJourneyUrls {
     return `${AppealsJourneyUrls.basePath(urlParameters)}/any-charges-retrialed${AppealsJourneyUrls.getQueryParameters(hasErrors)}`
   }
 
-  static overallRetrialOutcome = (urlParameters: UrlParameters, hasErrors?: string, submitToCheckAnswers?: string) => {
-    return `${AppealsJourneyUrls.basePath(urlParameters)}/overall-retrial-outcome${AppealsJourneyUrls.getQueryParameters(hasErrors, submitToCheckAnswers)}`
+  static overallRetrialOutcome = (
+    urlParameters: UrlParameters,
+    hasErrors?: string,
+    submitToCheckAnswers?: string,
+    backTo?: string,
+  ) => {
+    return `${AppealsJourneyUrls.basePath(urlParameters)}/overall-retrial-outcome${AppealsJourneyUrls.getQueryParameters(hasErrors, submitToCheckAnswers, backTo)}`
+  }
+
+  static retrialOutcomeSameForAllOffences = (
+    urlParameters: UrlParameters,
+    hasErrors?: string,
+    submitToCheckAnswers?: string,
+    backTo?: string,
+  ) => {
+    return `${AppealsJourneyUrls.basePath(urlParameters)}/overall-retrial-outcome${AppealsJourneyUrls.getQueryParameters(hasErrors, submitToCheckAnswers, backTo)}`
   }
 
   static checkHearingAnswers = (urlParameters: UrlParameters) => {
@@ -85,13 +99,16 @@ export default class AppealsJourneyUrls {
     return `/person/${urlParameters.nomsId}/${urlParameters.addOrEditCourtCase}/${urlParameters.courtCaseReference}/${urlParameters.addOrEditCourtAppearance}/${urlParameters.appearanceReference}/appeals`
   }
 
-  private static getQueryParameters(hasErrors?: string, submitToCheckAnswers?: string): string {
+  private static getQueryParameters(hasErrors?: string, submitToCheckAnswers?: string, backTo?: string): string {
     const queryParameters = []
     if (hasErrors) {
       queryParameters.push('hasErrors=true')
     }
     if (submitToCheckAnswers) {
       queryParameters.push('submitToCheckAnswers=true')
+    }
+    if (backTo) {
+      queryParameters.push(`backTo=${backTo}`)
     }
     return queryParameters.length ? `?${queryParameters.join('&')}` : ''
   }

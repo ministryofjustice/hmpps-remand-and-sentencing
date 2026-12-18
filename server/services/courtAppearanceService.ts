@@ -45,8 +45,10 @@ import periodLengthTypeHeadings from '../resources/PeriodLengthTypeHeadings'
 import logger from '../../logger'
 import RefDataService from './refDataService'
 import REPLACEMENT_OUTCOME_UUID, {
+  ANY_CHARGES_RETRIALED_OUTCOME_UUIDS,
   BREACH_OF_IMPRISONABLE_OFFENCE_OFFENCE_CODE,
   DETENTION_TRAINING_ORDER_OUTCOME_UUID,
+  OVERALL_RETRIAL_ORDERED_OUTCOME_UUID,
 } from '../utils/constants'
 import { CourtAppearance as PageCourtCaseAppearance } from '../@types/remandAndSentencingApi'
 
@@ -996,6 +998,29 @@ export default class CourtAppearanceService {
     return this.getCourtAppearance(session, urlParameters)
   }
 
+  getSessionRetrialCourtAppearance(
+    session: Partial<SessionData>,
+    urlParameters: UrlParameters,
+  ): { courtAppearance: CourtAppearance; urlParameters: UrlParameters } {
+    const sessionCourtApperance = this.getSessionCourtAppearance(session, urlParameters)
+    let retrialUrlParameters: UrlParameters = {
+      ...urlParameters,
+      courtCaseReference: crypto.randomUUID(),
+      appearanceReference: crypto.randomUUID(),
+    }
+    if (sessionCourtApperance.retrialAppearance) {
+      retrialUrlParameters = {
+        ...urlParameters,
+        courtCaseReference: sessionCourtApperance.retrialAppearance.courtCaseUuid,
+        appearanceReference: sessionCourtApperance.retrialAppearance.appearanceUuid,
+      }
+    }
+    return {
+      courtAppearance: this.getSessionCourtAppearance(session, retrialUrlParameters),
+      urlParameters: retrialUrlParameters,
+    }
+  }
+
   getSentenceUuidsInChain(session: Partial<SessionData>, urlParameters: UrlParameters, chargeUuid: string): string[] {
     const courtAppearance = this.getCourtAppearance(session, urlParameters)
     const { offences } = courtAppearance
@@ -1499,6 +1524,12 @@ export default class CourtAppearanceService {
     }
   }
 
+  public deleteCourtAppearance(session: Partial<SessionData>, urlParameters: UrlParameters) {
+    const appearanceId = this.getAppearanceId(urlParameters)
+    // eslint-disable-next-line no-param-reassign
+    delete session.courtAppearances[appearanceId]
+  }
+
   private getAppearanceId(urlParameters: UrlParameters): string {
     return `${urlParameters.nomsId}-${urlParameters.courtCaseReference}-${urlParameters.appearanceReference}`
   }
@@ -1671,6 +1702,20 @@ export default class CourtAppearanceService {
     if (errors.length === 0) {
       const courtAppearance = this.getCourtAppearance(session, urlParameters)
       courtAppearance.appearanceOutcomeUuid = overallCaseOutcomeForm.overallCaseOutcome
+      if (
+        courtAppearance.retrialAppearance &&
+        ![...ANY_CHARGES_RETRIALED_OUTCOME_UUIDS, OVERALL_RETRIAL_ORDERED_OUTCOME_UUID].includes(
+          overallCaseOutcomeForm.overallCaseOutcome,
+        )
+      ) {
+        const retrialUrlParameters: UrlParameters = {
+          ...urlParameters,
+          courtCaseReference: courtAppearance.retrialAppearance.courtCaseUuid,
+          appearanceReference: courtAppearance.retrialAppearance.appearanceUuid,
+        }
+        this.deleteCourtAppearance(session, retrialUrlParameters)
+        delete courtAppearance.retrialAppearance
+      }
       this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
     }
     return errors

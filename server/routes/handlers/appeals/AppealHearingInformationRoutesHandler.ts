@@ -322,7 +322,7 @@ export default class AppealHearingInformationRoutesHandler extends BaseRoutes {
   public submitAnyChargesRetrialed: RequestHandler = async (req, res): Promise<void> => {
     const urlParameters = req.params as unknown as UrlParameters
     const anyChargesRetrialedForm = trimForm<AppealAnyChargesRetrialedForm>(req.body)
-    const errors = this.appealsService.checkAnyChargesRetrialed(anyChargesRetrialedForm)
+    const errors = this.appealsService.checkAnyChargesRetrialed(req.session, urlParameters, anyChargesRetrialedForm)
     if (errors.length > 0) {
       req.flash('errors', errors)
       req.flash('anyChargesRetrialedForm', { ...anyChargesRetrialedForm })
@@ -384,7 +384,7 @@ export default class AppealHearingInformationRoutesHandler extends BaseRoutes {
     const urlParameters = req.params as unknown as UrlParameters
     const { submitToCheckAnswers, backTo } = req.query as { submitToCheckAnswers: string; backTo: string }
     const appealOverallRetrialOutcomeForm = trimForm<AppealOverallRetrialOutcomeForm>(req.body)
-    const errors = this.courtAppearanceService.setAppealRetrialOutcome(
+    const errors = this.appealsService.setAppealRetrialOutcome(
       req.session,
       urlParameters,
       appealOverallRetrialOutcomeForm,

@@ -1,10 +1,16 @@
-import type { AppealAnyChargesRetrialedForm } from 'forms'
+import type { AppealAnyChargesRetrialedForm, AppealOverallRetrialOutcomeForm } from 'forms'
+import type { SessionData } from 'express-session'
+import type { UrlParameters } from 'models'
 import RemandAndSentencingApiClient from '../data/remandAndSentencingApiClient'
 import logger from '../../logger'
 import validate from '../validation/validation'
+import CourtAppearanceService from './courtAppearanceService'
 
 export default class AppealsService {
-  constructor(private readonly remandAndSentencingApiClient: RemandAndSentencingApiClient) {}
+  constructor(
+    private readonly remandAndSentencingApiClient: RemandAndSentencingApiClient,
+    private readonly courtAppearanceService: CourtAppearanceService,
+  ) {}
 
   public async showImportantInformation(
     isEditJourney: boolean,
@@ -45,7 +51,11 @@ export default class AppealsService {
     }
   }
 
-  public checkAnyChargesRetrialed(anyChargesRetrialedForm: AppealAnyChargesRetrialedForm): {
+  public checkAnyChargesRetrialed(
+    session: Partial<SessionData>,
+    urlParameters: UrlParameters,
+    anyChargesRetrialedForm: AppealAnyChargesRetrialedForm,
+  ): {
     text?: string
     html?: string
     href: string
@@ -55,6 +65,51 @@ export default class AppealsService {
       { anyRetrialed: 'required' },
       { 'required.anyRetrialed': 'You must select whether any of the offences have been sent to retrial' },
     )
+    if (errors.length === 0) {
+      const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(session, urlParameters)
+      if (anyChargesRetrialedForm.anyRetrialed === 'false' && courtAppearance.retrialAppearance) {
+        const { urlParameters: retrialUrlParameters } = this.courtAppearanceService.getSessionRetrialCourtAppearance(
+          session,
+          urlParameters,
+        )
+        this.courtAppearanceService.deleteCourtAppearance(session, retrialUrlParameters)
+        delete courtAppearance.retrialAppearance
+        this.courtAppearanceService.setSessionCourtAppearance(session, urlParameters, courtAppearance)
+      }
+    }
+    return errors
+  }
+
+  setAppealRetrialOutcome(
+    session: Partial<SessionData>,
+    urlParameters: UrlParameters,
+    appealOverallRetrialOutcomeForm: AppealOverallRetrialOutcomeForm,
+  ): {
+    text?: string
+    html?: string
+    href: string
+  }[] {
+    const errors = validate(
+      appealOverallRetrialOutcomeForm,
+      {
+        overallRetrialOutcome: 'required',
+      },
+      {
+        'required.overallRetrialOutcome': 'You must select the overall outcome for the retrial',
+      },
+    )
+    if (errors.length === 0) {
+      const courtAppearance = this.courtAppearanceService.getSessionCourtAppearance(session, urlParameters)
+      const { courtAppearance: retrialCourtAppearance, urlParameters: retrialUrlParameters } =
+        this.courtAppearanceService.getSessionRetrialCourtAppearance(session, urlParameters)
+      retrialCourtAppearance.appearanceOutcomeUuid = appealOverallRetrialOutcomeForm.overallRetrialOutcome
+      this.courtAppearanceService.setSessionCourtAppearance(session, retrialUrlParameters, retrialCourtAppearance)
+      courtAppearance.retrialAppearance = {
+        courtCaseUuid: retrialUrlParameters.courtCaseReference,
+        appearanceUuid: retrialUrlParameters.appearanceReference,
+      }
+      this.courtAppearanceService.setSessionCourtAppearance(session, urlParameters, courtAppearance)
+    }
     return errors
   }
 }

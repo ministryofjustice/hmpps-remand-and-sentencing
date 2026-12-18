@@ -47,7 +47,7 @@ export const services = () => {
   const unknownRecallSentenceService = new UnknownRecallSentenceService()
   const aggravatingFactorsService = new AggravatingFactorsService(offenceService, refDataService)
   const courtDataIngestionService = new CourtDataIngestionService(data.courtDataIngestionApiClient)
-  const appealsService = new AppealsService(data.remandAndSentencingApiClient)
+  const appealsService = new AppealsService(data.remandAndSentencingApiClient, courtAppearanceService)
 
   return {
     applicationInfo: data.applicationInfo,

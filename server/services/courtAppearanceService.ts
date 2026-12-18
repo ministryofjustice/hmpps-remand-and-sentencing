@@ -1022,39 +1022,6 @@ export default class CourtAppearanceService {
     }
   }
 
-  setAppealRetrialOutcome(
-    session: Partial<SessionData>,
-    urlParameters: UrlParameters,
-    appealOverallRetrialOutcomeForm: AppealOverallRetrialOutcomeForm,
-  ): {
-    text?: string
-    html?: string
-    href: string
-  }[] {
-    const errors = validate(
-      appealOverallRetrialOutcomeForm,
-      {
-        overallRetrialOutcome: 'required',
-      },
-      {
-        'required.overallRetrialOutcome': 'You must select the overall case outcome',
-      },
-    )
-    if (errors.length === 0) {
-      const courtAppearance = this.getCourtAppearance(session, urlParameters)
-      const { courtAppearance: retrialCourtAppearance, urlParameters: retrialUrlParameters } =
-        this.getSessionRetrialCourtAppearance(session, urlParameters)
-      retrialCourtAppearance.appearanceOutcomeUuid = appealOverallRetrialOutcomeForm.overallRetrialOutcome
-      this.setSessionCourtAppearance(session, retrialUrlParameters, retrialCourtAppearance)
-      courtAppearance.retrialAppearance = {
-        courtCaseUuid: retrialUrlParameters.courtCaseReference,
-        appearanceUuid: retrialUrlParameters.appearanceReference,
-      }
-      this.setSessionCourtAppearance(session, urlParameters, courtAppearance)
-    }
-    return errors
-  }
-
   getSentenceUuidsInChain(session: Partial<SessionData>, urlParameters: UrlParameters, chargeUuid: string): string[] {
     const courtAppearance = this.getCourtAppearance(session, urlParameters)
     const { offences } = courtAppearance
@@ -1558,7 +1525,7 @@ export default class CourtAppearanceService {
     }
   }
 
-  private deleteCourtAppearance(session: Partial<SessionData>, urlParameters: UrlParameters) {
+  public deleteCourtAppearance(session: Partial<SessionData>, urlParameters: UrlParameters) {
     const appearanceId = this.getAppearanceId(urlParameters)
     // eslint-disable-next-line no-param-reassign
     delete session.courtAppearances[appearanceId]

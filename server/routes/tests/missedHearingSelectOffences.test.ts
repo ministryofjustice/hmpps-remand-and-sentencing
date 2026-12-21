@@ -27,6 +27,62 @@ afterEach(() => {
 })
 
 describe('GET Select missed hearing offences', () => {
+  it('should only show the value for monetary value offences', () => {
+    const monetaryValueOffences: string[] = ['TH68010', 'CD71039']
+
+    defaultServices.remandAndSentencingService.getCourtCaseDetails.mockResolvedValue({
+      appearances: [
+        {
+          appearanceUuid: 'before',
+          appearanceDate: '2025-06-01',
+          courtCode: 'ACCRYC',
+          charges: [
+            {
+              chargeUuid: 'ea9d4f4a-1f15-49e5-976e-141570868547',
+              offenceCode: monetaryValueOffences[0],
+              value: 25,
+              outcome: { dispositionCode: 'INTERIM' },
+            },
+            {
+              chargeUuid: 'fa9d4f4a-1f15-49e5-976e-141570868548',
+              offenceCode: monetaryValueOffences[1],
+              value: 50,
+              outcome: { dispositionCode: 'INTERIM' },
+            },
+            {
+              chargeUuid: '460d38ad-cc53-4f53-926f-0b1f781b3b5d',
+              offenceCode: 'CJ88001',
+              value: 25,
+              outcome: { dispositionCode: 'INTERIM' },
+            },
+          ],
+        },
+      ],
+    } as CourtCase)
+
+    return request(app)
+      .get(selectOffencesUrl)
+      .expect('Content-Type', /html/)
+      .expect(res => {
+        const $ = cheerio.load(res.text)
+        expect(
+          $('[data-qa=offence-checkbox-ea9d4f4a-1f15-49e5-976e-141570868547]')
+            .closest('.govuk-checkboxes__item')
+            .text(),
+        ).toContain('Value - £25')
+        expect(
+          $('[data-qa=offence-checkbox-fa9d4f4a-1f15-49e5-976e-141570868548]')
+            .closest('.govuk-checkboxes__item')
+            .text(),
+        ).toContain('Value - £50')
+        expect(
+          $('[data-qa=offence-checkbox-460d38ad-cc53-4f53-926f-0b1f781b3b5d]')
+            .closest('.govuk-checkboxes__item')
+            .text(),
+        ).not.toContain('Value')
+      })
+  })
+
   it('should show the hearings directly before and after the missed hearing date', () => {
     defaultServices.remandAndSentencingService.getCourtCaseDetails.mockResolvedValue({
       appearances: [

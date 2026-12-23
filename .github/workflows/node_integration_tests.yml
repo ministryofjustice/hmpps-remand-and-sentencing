@@ -81,7 +81,7 @@ jobs:
       - name: publish test report
         if: ${{ !cancelled() && github.event.repository.visibility == 'public' }}
         continue-on-error: true
-        uses: dorny/test-reporter@cfe4f467e06cc05e761e95598cef167f4cdde525 # v3
+        uses: dorny/test-reporter@14de1c42f731ff496d1e7aab59552145f4d84f13 # v3
         with:
           artifact: npm_integration_test_artifacts_${{ matrix.folder }}
           name: Test Report

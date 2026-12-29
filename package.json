@@ -128,7 +128,7 @@
     "tar": "^8.1.7",
     "semver": "^7.8.6",
     "parse5": "^8.1.1",
-    "glob": "^14.0.9",
+    "glob": "^15.0.9",
     "minimatch": "^11.0.20",
     "@hey-api/json-schema-ref-parser": {
       "js-yaml": "^4.3.3"

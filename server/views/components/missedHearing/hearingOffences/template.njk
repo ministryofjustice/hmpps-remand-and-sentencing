@@ -4,7 +4,13 @@
 {% if hearing %}
   {% set offenceItems = [] %}
   {% for charge in hearing.charges %}
-    {% set offenceHintHtml %}Committed on {{ charge.offenceStartDate | formatDate }}{% if charge.offenceEndDate %} to {{ charge.offenceEndDate | formatDate }}{% endif %}{% if charge.value !== null and charge.value !== undefined %}<br>Value - £{{ charge.value }}{% endif %}{% endset %}
+    {% set offenceHintHtml -%}
+      Committed on {{ charge.offenceStartDate | formatDate }}
+      {%- if charge.offenceEndDate %} to {{ charge.offenceEndDate | formatDate }}{% endif -%}
+      {%- if charge.value !== null and charge.value !== undefined and charge.offenceCode | isMonetaryValueOffence -%}
+        <br/>Value - £{{ charge.value | formatDecimal }}
+      {%- endif %}
+    {%- endset %}
     {% set offenceItems = (offenceItems.push({
       value: charge.chargeUuid,
       text: charge.offenceCode + " - " + (offenceMap[charge.offenceCode] or ""),
